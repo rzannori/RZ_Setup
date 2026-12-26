@@ -1,5 +1,10 @@
 # Storia delle modifiche
 
+## V2.3 (26/12/2026)
+- Modello → Progetto (era Riferimento): tutti i valori del costruttore in una pagina, compreso il peso e la tolleranza delle escursioni.
+- Set Up è il «come costruito»: baricentro e peso, escursioni e butterfly mostrano progetto, costruito e differenza con un codice colori. Il costruito viene dalle misure o si scrive a mano.
+- Elettronica spostata in Set Up.
+
 ## V2.2 (26/12/2026)
 - «Salva» e «Annulla» in tutte le sezioni da compilare a mano. Uscendo senza salvare l'app chiede cosa fare; se si chiude, le modifiche si possono recuperare alla riapertura.
 - Le righe aggiunte hanno il nome sopra il campo, come le altre voci. Toccando il nome si cambia o si toglie la riga.

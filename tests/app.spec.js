@@ -1,7 +1,7 @@
 const { test, expect } = require('@playwright/test');
 const { modello, file, modelli } = require('./finto');
 const importa = async (p, f) => { await p.setInputFiles('#f_jeti', f); await p.click('[data-a=doimport]'); };
-const DOVE = { gen: 'modello', rif: 'modello', ele: 'modello', man: 'modello', note: 'modello', cdg: 'setup', esc: 'setup' };
+const DOVE = { gen: 'modello', rif: 'modello', ele: 'setup', bfly: 'setup', man: 'modello', note: 'modello', cdg: 'setup', esc: 'setup' };
 const apri = async (p, s) => { await p.click(`#rail [data-v=${DOVE[s] || 'radio'}]`); if (await p.locator(`.chips [data-v=${s}]`).count()) await p.click(`.chips [data-v=${s}]`); await expect(p.locator(`section[data-s=${s}]`)).toBeVisible(); };
 const salva = async p => { await p.click('[data-a=salva]'); await expect(p.locator('#salva')).toBeHidden(); };
 const csv = (name, txt) => ({ name, mimeType: 'text/csv', buffer: Buffer.from('\ufeff' + txt) });
@@ -64,7 +64,7 @@ test('sullo schermo del telefono la pagina non scorre di lato', async ({ page })
 test('la scheda nasce dalla bilancia, poi radio e RZ Angle la completano', async ({ page }) => {
   await importa(page, csv('bilancia.csv', HB + '02/11/2026;10:00;;PROVA 1;1500;96,5;900;600;hub-1\r\n09/11/2026;9:05;;PROVA 1;1510;98,25;905;605;hub-2\r\n'));
   const id = Object.keys((await db(page)).cards)[0]; await expect(page.locator('section[data-s=cdg] .big')).toContainText('98,25');
-  for (const s of ['gen', 'cdg', 'esc', 'rif', 'ele', 'man', 'note', 'servi']) await apri(page, s);
+  for (const s of ['gen', 'cdg', 'esc', 'bfly', 'rif', 'ele', 'man', 'note', 'servi']) await apri(page, s);
   await importa(page, file());
   await importa(page, csv('escursioni.csv', HE + '10/11/2026;11:00;;PROVA 1;Alettoni;50;12,5;12;-0,5;-8;-8,2;0,2;0;angle-1\r\n'));
   const d = await db(page); expect(Object.keys(d.cards)).toEqual([id]); const c = d.cards[id];
@@ -76,10 +76,10 @@ test('le stesse misure non si ripetono e resta lo storico', async ({ page }) => 
   const c = Object.values((await db(page)).cards)[0]; expect(c.misure.cdg.map(x => x.cdg)).toEqual([96.5, 95]);
   await page.click('details.old summary'); await expect(page.locator('details.old tbody tr')).toHaveCount(1);
 });
-test('riferimento: dice quanto e da che parte è spostato il baricentro', async ({ page }) => {
+test('progetto: dice quanto e da che parte è spostato il baricentro', async ({ page }) => {
   await importa(page, csv('bilancia.csv', HB + '02/11/2026;10:00;;PROVA 1;1500;96,5;900;600;hub-1\r\n')); await apri(page, 'rif');
   await page.fill('#rif_cdg', '95'); await page.locator('#rif_cdg').press('Tab'); await expect(page.locator('#rif_tol')).toBeFocused(); await page.fill('#rif_tol', '1'); await salva(page); await apri(page, 'cdg');
-  await expect(page.locator('section[data-s=cdg]')).toContainText('1,5 mm più indietro'); await expect(page.locator('section[data-s=cdg]')).toContainText('fuori tolleranza');
+  await expect(page.locator('section[data-s=cdg]')).toContainText('! +1,5 più indietro'); await expect(page.locator('section[data-s=cdg]')).toContainText('95 ± 1');
 });
 test('nome diverso: lo chiede una volta e poi lo ricorda; togliendolo richiede', async ({ page }) => {
   await page.setInputFiles('#f_jeti', modelli); await expect(page.locator('#msg')).toContainText('Elenco dei modelli aggiornato'); await page.setInputFiles('#f_jeti', file({ nome: 'XYZ' })); await expect(page.locator('#t0')).toHaveValue(''); await page.selectOption('#t0', 'mtest2'); await page.click('[data-a=doimport]');
@@ -116,7 +116,7 @@ test('benvenuto: la tendina apre il modello, Set up cambia aspetto e lo ricorda;
 });
 test('menu Azioni, sito del costruttore, righe aggiunte e contatore aggiornato', async ({ page }) => {
   await importa(page, file()); await apri(page, 'gen'); const sum = page.locator('.sum'); await expect(sum).toHaveText('da completare');
-  await page.fill('#gen_pesokg', '6,5'); await expect(sum).toHaveText('1 compilato');
+  await page.fill('#gen_apertura', '4500'); await expect(sum).toHaveText('1 compilato');
   await page.fill('#gen_link', 'javascript:alert(1)'); await expect(page.locator('.lnk')).toHaveCount(0); await page.fill('#gen_link', 'www.esempio.it/arcus'); await expect(page.locator('.lnk')).toHaveAttribute('href', 'https://www.esempio.it/arcus');
   await salva(page);
   const righe = async () => Object.values((await db(page)).cards)[0].manuale.righe;
@@ -139,7 +139,7 @@ test('un servo per superficie, copia rapida, dati della V2.0 convertiti', async 
   await page.fill('#srv_257', 'HS-125'); await page.locator('[data-a=copia]').first().click(); await expect(page.locator('#srv_258')).toHaveValue('HS-125'); await expect(page.locator('#srv_261')).toHaveValue(''); await salva(page);
   await page.evaluate(() => { const d = JSON.parse(localStorage.rzSetup), m = Object.values(d.cards)[0].manuale; m.ele.servi = 'vecchi'; m.ele.altro = 'x'; m.gen.peso = '6500'; localStorage.rzSetup = JSON.stringify(d); });
   await page.reload(); await apri(page, 'ele'); await expect(page.locator('#ele_altro')).toHaveValue('x · Servi: vecchi'); await expect(page.locator('#srv_257')).toHaveValue('HS-125');
-  await apri(page, 'gen'); await expect(page.locator('#gen_pesokg')).toHaveValue('6,5');
+  await apri(page, 'rif'); await expect(page.locator('#rif_pesokg')).toHaveValue('6,5');
   await page.goto('./'); await page.selectOption('#scegli', '+'); await page.fill('#n_n', 'Senza radio'); await page.click('[data-a=docreate]'); await apri(page, 'rif'); await page.selectOption('#tipo_fla', '2'); await salva(page); await apri(page, 'ele'); await expect(page.locator('.srv')).toHaveCount(6);
 });
 test('Salva e Annulla: niente si registra prima, uscendo chiede, e la bozza si recupera', async ({ page }) => {
@@ -147,10 +147,10 @@ test('Salva e Annulla: niente si registra prima, uscendo chiede, e la bozza si r
   await expect(page.locator('#salva')).toBeHidden(); await page.fill('#gen_costruttore', 'Uno'); await expect(page.locator('#salva')).toBeVisible(); expect((await man()).gen).toEqual({});
   await page.fill('#gen_costruttore', ''); await expect(page.locator('#salva')).toBeHidden();
   await page.fill('#gen_costruttore', 'Uno'); await page.click('[data-a=annulla]'); await expect(page.locator('#gen_costruttore')).toHaveValue(''); expect((await man()).gen).toEqual({});
-  await page.fill('#gen_costruttore', 'Due'); await page.click('.chips [data-v=ele]'); await expect(dlg).toContainText('Salvare le modifiche?'); await page.click('dialog [data-a=close]'); await expect(page.locator('#gen_costruttore')).toHaveValue('Due');
-  await page.click('.chips [data-v=ele]'); await page.click('[data-a=pno]'); await expect(page.locator('section[data-s=ele]')).toBeVisible(); expect((await man()).gen).toEqual({});
+  await page.fill('#gen_costruttore', 'Due'); await page.click('.chips [data-v=note]'); await expect(dlg).toContainText('Salvare le modifiche?'); await page.click('dialog [data-a=close]'); await expect(page.locator('#gen_costruttore')).toHaveValue('Due');
+  await page.click('.chips [data-v=note]'); await page.click('[data-a=pno]'); await expect(page.locator('section[data-s=note]')).toBeVisible(); expect((await man()).gen).toEqual({}); await apri(page, 'ele');
   await page.fill('#ele_motore', 'M'); await page.click('#rail [data-a=home]'); await page.click('[data-a=psalva]'); await expect(page.locator('.wpil')).toBeVisible(); expect((await man()).ele.motore).toBe('M');
-  await page.selectOption('#scegli', { index: 1 }); await page.fill('#gen_costruttore', 'Tre'); await page.goBack(); await expect(dlg).toContainText('Salvare le modifiche?'); await page.click('dialog [data-a=close]'); expect(page.url()).toBe(u); await expect(page.locator('#gen_costruttore')).toHaveValue('Tre');
+  await page.selectOption('#scegli', { index: 1 }); await expect(page.locator('section[data-s=gen]')).toBeVisible(); await page.fill('#gen_costruttore', 'Tre'); await page.goBack(); await expect(dlg).toContainText('Salvare le modifiche?'); await page.click('dialog [data-a=close]'); expect(page.url()).toBe(u); await expect(page.locator('#gen_costruttore')).toHaveValue('Tre');
   await page.goto('./'); await page.click('[data-a=precupera]'); await expect(page.locator('#gen_costruttore')).toHaveValue('Tre'); await expect(page.locator('h1')).toHaveText('PROVA 1'); await salva(page); expect((await man()).gen.costruttore).toBe('Tre');
   await page.reload(); await expect(dlg).toBeHidden(); await apri(page, 'man'); await page.fill('#nlav', 'Cerniera'); await page.reload(); await page.click('[data-a=pbutta]'); expect((await man()).lavori).toEqual([]);
   await apri(page, 'man'); await page.fill('#nlav', 'Cerniera'); await salva(page); expect((await man()).lavori[0].t).toBe('Cerniera'); await expect(page.locator('#nlav')).toHaveValue('');
@@ -161,4 +161,15 @@ test('il tipo scelto in Riferimento aggiorna Elettronica; i servi nascosti torna
   await page.selectOption('#tipo_ali', '1'); await page.selectOption('#tipo_fla', '4'); await page.selectOption('#tipo_coda', 'v'); await salva(page); await apri(page, 'ele');
   expect((await cod()).replace('256,', '')).toBe('257,261,262,263,264,267,268'); await expect(page.locator('section')).toContainText('Alettone 2: HS-125'); await expect(page.locator('.srv', { has: page.locator('#srv_268') })).toContainText('Coda a V 2'); await expect(page.locator('.srv', { has: page.locator('#srv_257') })).toContainText('uscita 1');
   await apri(page, 'rif'); await page.click('[data-a=tiporadio]'); await salva(page); await apri(page, 'ele'); await expect(page.locator('#srv_258')).toHaveValue('HS-125'); await expect(page.locator('#srv_263')).toHaveCount(0);
+});
+test('Set Up: progetto in sola lettura, costruito a mano o dalle misure, differenza a colori', async ({ page }) => {
+  await importa(page, file()); await apri(page, 'rif'); for (const [k, v] of [['pesokg', '1,5'], ['cdg', '95'], ['tol', '1'], ['su0', '20'], ['giu0', '10'], ['bf', '40'], ['be', '2']]) await page.fill('#rif_' + k, v); await salva(page);
+  await expect(page.locator('.chips button')).toHaveText(['Dati generali', 'Progetto', 'Manutenzione', 'Note e dubbi']); await apri(page, 'cdg'); await expect(page.locator('.chips button')).toHaveText(['Baricentro e peso', 'Escursioni', 'Butterfly', 'Elettronica']);
+  const df = k => page.locator('#df_' + k); await page.fill('#cos_cdg', '94,5'); await expect(df('cdg')).toHaveText('✓ −0,5 più avanti'); await expect(df('cdg')).toHaveClass(/ok/); await page.fill('#cos_pesokg', '1,625'); await expect(df('pesokg')).toHaveText('+0,125'); await salva(page);
+  await apri(page, 'esc'); await expect(page.locator('section')).not.toContainText('V-tail'); await page.fill('#cos_su0S', '18,5'); await expect(df('su0S')).toHaveText('! −1,5'); await expect(df('su0S')).toHaveClass(/fuori/); await page.fill('#cos_su0D', '20'); await expect(df('su0D')).toHaveText('✓ uguale'); await salva(page);
+  await apri(page, 'bfly'); await page.fill('#cos_bf', '39'); await expect(df('bf')).toHaveText('✓ −1'); await page.fill('#cos_be', '-2'); await expect(df('be')).toHaveText('! −4'); await page.reload(); await page.click('[data-a=precupera]'); await expect(page.locator('section[data-s=bfly] #cos_bf')).toHaveValue('39'); await salva(page);
+  await apri(page, 'rif'); await page.fill('#rif_tole', '2'); await salva(page); await apri(page, 'esc'); await expect(df('su0S')).toHaveText('✓ −1,5');
+  await importa(page, csv('escursioni.csv', HE + '10/11/2026;11:00;;PROVA 1;Alettoni;50;12,5;21;-0,5;-8;-10;0,2;0;angle-1\r\n')); await apri(page, 'esc');
+  await expect(page.locator('#cos_su0S')).toHaveCount(0); const s = page.locator('section'); await expect(s).toContainText('12,5'); await expect(s).toContainText('! −7,5'); await expect(s).toContainText('a mano: 18,5'); await expect(s).toContainText('✓ uguale');
+  await apri(page, 'rif'); await page.selectOption('#tipo_ali', '4'); await salva(page); await apri(page, 'esc'); await expect(page.locator('#cos_suaeS')).toBeVisible(); await expect(s).toContainText('non dice se è la coppia esterna o interna');
 });
