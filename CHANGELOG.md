@@ -1,5 +1,8 @@
 # Storia delle modifiche
 
+## V2.4 (26/12/2026)
+- Tolta la Manutenzione: resta «Note». I lavori già scritti passano nelle Note, con data e stato.
+
 ## V2.3 (26/12/2026)
 - Modello → Progetto (era Riferimento): tutti i valori del costruttore in una pagina, compreso il peso e la tolleranza delle escursioni.
 - Set Up è il «come costruito»: baricentro e peso, escursioni e butterfly mostrano progetto, costruito e differenza con un codice colori. Il costruito viene dalle misure o si scrive a mano.

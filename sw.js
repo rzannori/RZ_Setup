@@ -1,5 +1,5 @@
 // Uso offline. Incrementa VERSION a ogni rilascio. Tocca solo le proprie cache: su github.io l'origine è condivisa con le altre app RZ.
-const PRE='rz-setup-',VERSION=PRE+'v2.3';
+const PRE='rz-setup-',VERSION=PRE+'v2.4';
 const FILES=['./','./index.html','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./icons/logo.webp','./icons/pilot.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith(PRE)&&x!==VERSION).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});

@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-aZP5rS9Ql49LceQFFYV+WXKUSFqJYZ2yodC/ZQl69wg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-6UmpXOmFqM/V43d/hV+nag1Y9gYDIx1ah0fQcAOqg7c='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>RZ Setup</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -143,7 +143,7 @@ body.wel main{max-width:none;min-height:100vh;min-height:100dvh;padding:calc(env
 const THEMES={blue:'Blu',light:'Chiaro',dark:'Scuro'};
 let theme='blue';try{const v=localStorage.getItem('rzSetupAspetto');if(THEMES[v])theme=v}catch(e){}
 document.documentElement.dataset.theme=theme;
-const VER='2.3';
+const VER='2.4';
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -246,8 +246,10 @@ function cleanCard(c){c=obj(c);if(!okId(c.id))return null;const m=obj(c.manuale)
   return {app:'rz-setup',schema:1,id:c.id,name:str(c.name)||c.id,alias:[...new Set(arr(c.alias).map(str).filter(Boolean))].slice(0,20),nata:str(c.nata),updatedAt:num(c.updatedAt),importedAt:num(c.importedAt),jeti:j,
     foto:typeof c.foto==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(c.foto)?c.foto:'',
     misure:{cdg:cleanMis(obj(c.misure).cdg,['peso','cdg','ant','post']),esc:cleanMis(obj(c.misure).esc,['r','suS','suD','giuS','giuD','zero'])},
-    manuale:{nomi:texts(m.nomi),note:texts(m.note),tipo:cleanTipo(m.tipo),cos:texts(m.cos),servi:texts(m.servi),righe:Object.fromEntries(['gen','rif','ele'].map(g=>[g,arr(obj(m.righe)[g]).filter(x=>x&&(str(x.n)||str(x.v))).slice(0,100).map(x=>({n:str(x.n).slice(0,80),v:str(x.v).slice(0,300)}))])),controlli:/* tolti dalle pagine nella V2.0: i testi già scritti restano nei dati */arr(m.controlli).filter(x=>x&&typeof x.t==='string'&&x.t.trim()).map(x=>({t:x.t.slice(0,500),ok:!!x.ok})),testo:typeof m.testo==='string'?m.testo.slice(0,20000):'',
-      ...oldPeso(texts(m.gen),texts(m.rif)),ele:oldServi(texts(m.ele)),lavori:arr(m.lavori).filter(x=>x&&typeof x.t==='string'&&x.t.trim()).map(x=>({d:/^\d{4}-\d\d-\d\d$/.test(x.d)?x.d:'',t:x.t.slice(0,1000),ok:!!x.ok}))}}}
+    manuale:{nomi:texts(m.nomi),note:texts(m.note),tipo:cleanTipo(m.tipo),cos:texts(m.cos),servi:texts(m.servi),righe:Object.fromEntries(['gen','rif','ele'].map(g=>[g,arr(obj(m.righe)[g]).filter(x=>x&&(str(x.n)||str(x.v))).slice(0,100).map(x=>({n:str(x.n).slice(0,80),v:str(x.v).slice(0,300)}))])),controlli:/* tolti dalle pagine nella V2.0: i testi già scritti restano nei dati */arr(m.controlli).filter(x=>x&&typeof x.t==='string'&&x.t.trim()).map(x=>({t:x.t.slice(0,500),ok:!!x.ok})),testo:noteLavori(typeof m.testo==='string'?m.testo.slice(0,20000):'',m.lavori),
+      ...oldPeso(texts(m.gen),texts(m.rif)),ele:oldServi(texts(m.ele))}}}
+/* la Manutenzione non c’è più (V2.4): i lavori già scritti passano nelle Note */
+const noteLavori=(s,l)=>[s,...arr(l).filter(x=>x&&typeof x.t==='string'&&x.t.trim()).map(x=>'- '+x.t.slice(0,1000)+' ('+(/^\d{4}-\d\d-\d\d$/.test(x.d)?x.d.split('-').reverse().join('/')+', ':'')+(x.ok?'fatto':'da fare')+')')].filter(Boolean).join('\n');
 const cleanTipo=o=>Object.fromEntries(Object.entries(texts(o)).filter(([k,v])=>TIPO[k]&&TIPO[k][1][v]));
 /* versioni precedenti: il peso era tra i dati generali (in grammi, poi in kg) e ora è un valore di progetto; i servi erano in un campo solo */
 function oldPeso(gen,rif){const x=dec(gen.peso),v=gen.pesokg||(gen.peso?x===null?gen.peso:it(x>=50?x/1000:x):'');if(v&&!rif.pesokg)rif.pesokg=v;delete gen.peso;delete gen.pesokg;return {gen,rif}}
@@ -265,7 +267,7 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(DB));noStore=false;r
 function touch(c){if(B&&c===B.c)return tieni();c.updatedAt=Math.max(Date.now(),c.updatedAt+1);save()}
 /* Bozza: ciò che si scrive nelle sezioni resta qui finché non si tocca «Salva». Se l’app si chiude, alla riapertura si può recuperare. */
 const KB='rzSetupBozza';
-let B=null;   // {id, c: copia della scheda, lav: lavoro scritto ma non ancora aggiunto}
+let B=null;   // {id, c: copia della scheda}
 const vista=id=>B&&B.id===id?B.c:DB.cards[id];
 const ord=(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.entries(x).sort()):x;
 const firma=c=>JSON.stringify([c.manuale,c.foto,c.misure.cdg.concat(c.misure.esc).filter(x=>x.no).map(x=>x.uid)],ord);
@@ -273,16 +275,16 @@ const nuova=id=>{const m=modelOf(id);return newCard(id,m?m.name:id)};
 function unisci(a,b){a.manuale=clone(b.manuale);a.foto=b.foto;['cdg','esc'].forEach(g=>a.misure[g].forEach(x=>{const y=b.misure[g].find(z=>z.uid===x.uid);if(y&&y.no)x.no=true;else if(y)delete x.no}));return a}
 function barra(){$('salva').hidden=!B;document.documentElement.classList.toggle('mod',!!B)}
 function butta(){B=null;try{localStorage.removeItem(KB)}catch(e){}barra()}
-function tieni(){if(!(B.lav&&B.lav.t)&&firma(B.c)===firma(DB.cards[B.id]||nuova(B.id)))return butta();
-  try{localStorage.setItem(KB,JSON.stringify({id:B.id,lav:B.lav,tab,sub:sub[tab],c:Object.assign({},B.c,{jeti:null})}))}catch(e){}barra()}
-function registra(){if(!B)return;const {id,c,lav}=B;if(lav&&lav.t)c.manuale.lavori.push({d:lav.d,t:lav.t,ok:false});
+function tieni(){if(firma(B.c)===firma(DB.cards[B.id]||nuova(B.id)))return butta();
+  try{localStorage.setItem(KB,JSON.stringify({id:B.id,tab,sub:sub[tab],c:Object.assign({},B.c,{jeti:null})}))}catch(e){}barra()}
+function registra(){if(!B)return;const {id,c}=B;
   const d=DB.cards[id]=unisci(DB.cards[id]||nuova(id),c);if(!d.nata)d.nata='a mano';butta();d.updatedAt=Math.max(Date.now(),d.updatedAt+1);if(save())toast('Salvato.')}
 /* prima di lasciare una sezione con modifiche: chiede cosa farne */
 let poi=null;
 function chiedi(f){if(!B)return f();poi=f;dlg('<h2>Salvare le modifiche?</h2><p>In questa sezione ci sono modifiche non salvate.</p><button class="act pri" data-a="psalva">Salva</button><button class="act danger" data-a="pno">Non salvare</button><button class="act" data-a="close">Continua a modificare</button>')}
 function recupera(){let o;try{o=JSON.parse(localStorage.getItem(KB))}catch(e){}const c=o&&cleanCard(o.c);if(!c)return;if(!DB.cards[c.id]&&!modelOf(c.id))return butta();
-  const base=clone(DB.cards[c.id]||nuova(c.id)),l=obj(o.lav),lav=str(l.t)?{t:str(l.t),d:str(l.d)}:null;unisci(base,c);if(!lav&&firma(base)===firma(DB.cards[c.id]||nuova(c.id)))return butta();
-  poi=()=>{B={id:c.id,c:base,lav};if(TABS[o.tab]){tab=o.tab;sub[tab]=str(o.sub)}if(cur===c.id)page(cur);else go(c.id);barra()};
+  const base=clone(DB.cards[c.id]||nuova(c.id));unisci(base,c);if(firma(base)===firma(DB.cards[c.id]||nuova(c.id)))return butta();
+  poi=()=>{B={id:c.id,c:base};if(TABS[o.tab]){tab=o.tab;sub[tab]=str(o.sub)}if(cur===c.id)page(cur);else go(c.id);barra()};
   dlg(`<h2>Modifiche non salvate</h2><p>L’ultima volta hai modificato «${esc(cardName(base))}» senza salvare. Vuoi recuperare le modifiche?</p><button class="act pri" data-a="precupera">Recupera</button><button class="act danger" data-a="pbutta">Elimina le modifiche</button>`)}
 
 /* ================= 3. Nomi e testi ================= */
@@ -488,16 +490,14 @@ function parts(k){const R=k.manuale.rif,te=dec(R.tole)===null?1:Math.abs(dec(R.t
   const esc_=LEG+SF.map(blocco).join('')+fuori.filter(s=>s!==CR).map(altra).join('')+(E.length?'':'<p class="muted">Scrivi i valori a mano, oppure importa le misure di RZ Angle o dell’hub (escursioni.csv).</p>');
   const BF=(rifCampi(k).find(g=>g[0]==='Butterfly')||[0,[]])[1];
   const bfly=BF.length?LEG+cfTab(['mm','Progetto','Costruito'],BF.map(([q,l])=>{const n=l.replace('Compensazione elevatore (mm, + giù)','Elevatore (+ giù)').replace(' (mm)','');return `<tr><td>${esc(n)}</td><td>${prog(R[q])}</td>${cella(k,null,q,R[q],te,q==='be'?'seg':'abs','Butterfly, '+n)}</tr>`})):'<p class="muted">Il tipo di modello scelto non ha alettoni né flap.</p>';
-  const L=k.manuale.lavori,n=L.filter(x=>!x.ok).length,m=modelOf(k.id),j=k.jeti,S2=j?sections(j).filter(s=>s.rows.length):[],W=j?warnings(j).concat(tipoDiverso(k)):[];
+  const j=k.jeti,S2=j?sections(j).filter(s=>s.rows.length):[],W=j?warnings(j).concat(tipoDiverso(k)):[];
   const live=new Set(S2.flatMap(s=>s.rows.map(r=>r.k))),lost=[...new Set([...Object.keys(k.manuale.nomi),...Object.keys(k.manuale.note)])].filter(x=>!live.has(x));
-  const TR=tipoRadio(j),TT=tipo(k),lv=B&&B.id===k.id?B.lav:null;
+  const TR=tipoRadio(j),TT=tipo(k);
   return {al:W.length,modello:[sec('gen','Dati generali',contati(k,'gen'),`${fields('gen',GEN,k.manuale.gen,1,righe(k,'gen'))}<div id="sito">${sito(k)}</div>${piu('gen')}`),
     sec('rif','Valori di progetto',contati(k,'rif'),`<p class="muted" style="margin:0">I valori del costruttore: si scrivono qui una volta sola. In Set Up li ritrovi in <span class="pg">azzurro</span>, accanto al costruito.</p>
     <h3>Tipo di modello</h3>${Object.entries(TIPO).map(([q,[l,O]])=>`<label class="f" for="tipo_${q}">${l}</label><select id="tipo_${q}" data-tipo="${q}">${TR?`<option value="">${esc(O[TR[q]])} (dalla radio)</option>`:''}${Object.entries(O).map(([v,x])=>`<option value="${v}"${(TR?k.manuale.tipo[q]:TT[q])===v?' selected':''}>${esc(x)}</option>`).join('')}</select>`).join('')}${tipoDiverso(k).length?`<div class="warn" style="margin:12px 0 0">${tipoDiverso(k).map(esc).join('<br>')}</div>`:''}${TR&&Object.keys(k.manuale.tipo).length?'<button class="act" data-a="tiporadio">Torna al tipo della radio</button>':''}
     ${rifCampi(k).map(([h,F])=>`<h3>${esc(h)}</h3>${fields('rif',F,R,1)}`).join('')}${k.manuale.righe.rif.length?`<h3>Altre voci</h3><div class="grid">${righe(k,'rif')}</div>`:''}${piu('rif')}`),
-    sec('man','Manutenzione',L.length?n?n+' da fare':'tutto fatto':'vuota',`${L.map((x,i)=>[x,i]).sort((a,b)=>a[0].ok-b[0].ok||b[0].d.localeCompare(a[0].d)).map(([x,i])=>`<div class="chk"><label><input type="checkbox" data-l="${i}"${x.ok?' checked':''}><span>${esc(x.t)}<span class="orig">${x.d?esc(x.d.split('-').reverse().join('/')):'senza data'} · ${x.ok?'fatto':'da fare'}</span></span></label><button class="x" data-a="dellav" data-i="${i}" aria-label="Togli il lavoro: ${esc(x.t)}">Togli</button></div>`).join('')}
-    <label class="f" for="nlav">Nuova riparazione, modifica o lavoro da fare</label><input type="text" id="nlav" maxlength="1000" value="${esc(lv?lv.t:'')}"><label class="f" for="ndata">Data</label><input type="date" id="ndata" value="${lv?esc(lv.d):new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10)}"><button class="act" data-a="addlav">Aggiungi</button>`),
-    sec('note','Note e dubbi','',`<label class="f" for="testo" style="margin-top:0">Scrivi e poi tocca «Salva»</label><textarea id="testo" maxlength="20000">${esc(k.manuale.testo)}</textarea>`)].flat(),
+    sec('note','Note','',`<label class="f" for="testo" style="margin-top:0">Scrivi e poi tocca «Salva»</label><textarea id="testo" maxlength="20000">${esc(k.manuale.testo)}</textarea>`)].flat(),
     setup:[sec('cdg','Baricentro e peso','',bar+cb+escluse(k,'cdg')),sec('esc','Escursioni','',esc_+escluse(k,'esc')),sec('bfly','Butterfly','',bfly+fuori.filter(s=>s===CR).map(altra).join('')),
     sec('ele','Elettronica',contati(k,'ele'),`<h3 style="margin-top:0">Servi</h3><p class="muted" style="margin:0">Le righe seguono il tipo di modello scelto in Progetto.</p>${serviRighe(k).map(([h,F])=>`<h4>${esc(h)}</h4>${F.map(x=>{const own=x.ok&&k.manuale.nomi['servo:'+x.c];return `<div class="srv"><label for="srv_${x.c}">${esc(own||x.l)}<span class="orig">${x.o?'uscita '+x.o+(own&&own!==x.l?' · '+esc(x.l):''):j?'non è nel file radio':''}</span></label><input type="text" id="srv_${x.c}" data-s1="${x.c}" maxlength="120" placeholder="Tipo di servo" value="${esc(k.manuale.servi[x.c]||'')}"></div>`}).join('')}${F.length>1?`<button class="x" data-a="copia" data-c="${F.map(x=>x.c).join()}">Copia il primo nelle righe vuote</button>`:''}`).join('')||'<p class="muted">Scegli il tipo di modello in Progetto, o importa il file della radio.</p>'}${serviNascosti(k).length?`<p class="muted">Conservati, di superfici che ora non ci sono: ${esc(serviNascosti(k).join(' · '))}</p>`:''}
     <h3>Componenti</h3>${fields('ele',ELE,k.manuale.ele,0,righe(k,'ele'))}${piu('ele')}`)].flat(),
@@ -517,7 +517,7 @@ function go(id,push){if(push!==false)try{history.pushState(null,'',id?'?m='+enco
 function route(){const q=new URLSearchParams(location.search),m=q.get('m');m?page(m):q.get('p')==='setup'?setupPage():home()}
 function goSetup(){try{history.pushState(null,'','?p=setup')}catch(e){}setupPage();scrollTo(0,0)}
 /* si scrive sulla bozza; la scheda nasce al primo «Salva» o alla prima importazione */
-function card(){if(!B||B.id!==cur)B={id:cur,c:clone(DB.cards[cur]||nuova(cur)),lav:null};return B.c}
+function card(){if(!B||B.id!==cur)B={id:cur,c:clone(DB.cards[cur]||nuova(cur))};return B.c}
 function dlg(h){if($('dlg').open)$('dlg').close();$('dlg').innerHTML=h;$('dlg').showModal()}
 /* tutte le azioni sulla scheda in un solo menu */
 function azioni(){const c=DB.cards[cur],m=modelOf(cur),b=(a,l,x)=>`<button class="act${x||''}" data-a="${a}" data-m="1">${l}</button>`;
@@ -628,15 +628,12 @@ function azione(D){
     saveedit:()=>saveEdit(D.k,D.ctl),close:()=>$('dlg').close(),doimport:doImport,link:linkDlg,dolink:doLink,newcard:()=>newDlg(),alias:aliasDlg,excl:()=>{const c=card(),x=c.misure[D.g].find(y=>y.uid===D.u);if(!x)return;if(x.no)delete x.no;else x.no=true;touch(c);refresh()},delalias:()=>{const c=DB.cards[cur];c.alias.splice(+D.i,1);touch(c);$('dlg').close();refresh()},docreate:doCreate,rename:()=>newDlg(1),dorename:doRename,pickfoto:()=>$('f_foto').click(),delfoto:()=>{const c=card();c.foto='';sub.modello='gen';touch(c);refresh()},
     azioni,riga:()=>rigaDlg(D.g,D.i),doriga:()=>doRiga(D.g,D.i),delriga:()=>{const c=card();c.manuale.righe[D.g].splice(+D.i,1);touch(c);$('dlg').close();refresh()},
     copia:()=>{const C=D.c.split(','),c=card(),S=c.manuale.servi,v=S[C[0]];if(!v)return toast('Scrivi prima il servo nella prima riga.');C.forEach(x=>{if(!S[x])S[x]=v});touch(c);refresh()},
-    addlav:()=>{const x=$('nlav').value.trim();if(!x)return $('nlav').focus();const c=card();c.manuale.lavori.push({d:$('ndata').value,t:x,ok:false});B.lav=null;touch(c);refresh()},
-    dellav:()=>{const c=card();c.manuale.lavori.splice(+D.i,1);touch(c);refresh()},
     delcard:()=>dlg('<h2>Eliminare la scheda?</h2><p>Si perdono i dati importati, le misure, la foto e le note di questo modello su questo dispositivo. Il file Jeti e modelli.json non vengono toccati.</p><div class="two"><button class="act pri" data-a="close">Annulla</button><button class="act danger" data-a="dodel">Elimina</button></div>'),
     dodel:()=>{delete DB.cards[cur];save();$('dlg').close();go(null)}}[D.a]||(()=>{}))()}
 document.addEventListener('change',e=>{const t=e.target;
   if(t.dataset.t)return showDiff(+t.dataset.t);
   if(t.id==='scegli'){const v=t.value;t.value='';if(v==='+')return newDlg();if(v){tab='modello';sub.modello='gen';go(v)}return}
   if(t.id==='tema'){theme=t.value;document.documentElement.dataset.theme=theme;try{localStorage.setItem('rzSetupAspetto',theme)}catch(e){}return}
-  if(t.dataset.l){const c=card();c.manuale.lavori[+t.dataset.l].ok=t.checked;touch(c);return refresh()}
   if(t.dataset.tipo){const c=card();if(t.value)c.manuale.tipo[t.dataset.tipo]=t.value;else delete c.manuale.tipo[t.dataset.tipo];touch(c);refresh();$('tipo_'+t.dataset.tipo).focus();return}
   if(t.dataset.p||t.dataset.x||t.dataset.s1)return;
   const h={f_foto:f=>setFoto(f[0]),f_jeti:f=>readJeti(f),f_bak:f=>restore(f[0])}[t.id];
@@ -645,8 +642,7 @@ document.addEventListener('input',e=>{const {p,x,s1}=e.target.dataset;
   if(cur&&(p||x||s1)){const c=card(),M=c.manuale,v=e.target.value.trim(),put=(o,k)=>{if(v)o[k]=v;else delete o[k]};let g='ele';
     if(p){const q=p.split('.');g=q[0];put(M[g],q[1])}else if(x){const q=x.split('.');g=q[0];M.righe[g][+q[1]].v=v}else put(M.servi,s1);
     touch(c);const s=document.querySelector('#app .sum'),d=p&&$('df_'+p.split('.')[1]);if(d&&g==='cos'){const [a,b]=diffe(dec(v),d.dataset.r,dec(d.dataset.tol),d.dataset.m);d.className='df '+a;d.textContent=b}if(s&&g!=='cos')s.textContent=contati(c,g);if(p==='gen.link')$('sito').innerHTML=sito(c)}
-  if(e.target.id==='testo'&&cur){const c=card();c.manuale.testo=e.target.value;touch(c)}
-  if((e.target.id==='nlav'||e.target.id==='ndata')&&cur){const c=card();B.lav={t:$('nlav').value.trim(),d:$('ndata').value};touch(c)}});
+  if(e.target.id==='testo'&&cur){const c=card();c.manuale.testo=e.target.value;touch(c)}});
 addEventListener('popstate',()=>{if($('dlg').open)$('dlg').close();if(!B)return route();
   const u=location.pathname+location.search;history.pushState(null,'','?m='+encodeURIComponent(cur));chiedi(()=>{history.pushState(null,'',u);route()})});
 load();route();recupera();
