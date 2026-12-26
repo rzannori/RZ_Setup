@@ -17,7 +17,7 @@ Il template è uguale per tutti: dati generali, baricentro, escursioni, valori d
 RZ Ballast Archive non è necessario: serve solo ai modelli con zavorra. Se il nome non è riconosciuto l'app chiede una volta a quale modello appartiene e lo ricorda (`alias`).
 
 ## Stato
-- **Fase 1 (V2.1)**: scheda completa e importazione dei file scelti a mano. I dati restano sul dispositivo (con backup). Le app che leggono `modelli.json` non vedono ancora i modelli nati qui.
+- **Fase 1 (V2.2)**: scheda completa e importazione dei file scelti a mano. I dati restano sul dispositivo (con backup). Le app che leggono `modelli.json` non vedono ancora i modelli nati qui.
 - Fase 2: collegamento a «RZ Dati», aggiunta dei modelli nuovi a `modelli.json`, tag NFC (il link `?m=<id modello>` funziona già).
 - Fase 3: voli e misure letti da soli.
 

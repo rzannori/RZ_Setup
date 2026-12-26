@@ -1,5 +1,10 @@
 # Storia delle modifiche
 
+## V2.2 (26/12/2026)
+- «Salva» e «Annulla» in tutte le sezioni da compilare a mano. Uscendo senza salvare l'app chiede cosa fare; se si chiude, le modifiche si possono recuperare alla riapertura.
+- Le righe aggiunte hanno il nome sopra il campo, come le altre voci. Toccando il nome si cambia o si toglie la riga.
+- Il tipo di modello scelto in Riferimento aggiorna Elettronica e Set Up; avviso se è diverso dal file radio e pulsante per tornare al tipo della radio.
+
 ## V2.1 (26/12/2026)
 - Dati generali: azioni raccolte in un menu, sito del costruttore, peso in kg (i valori in grammi vengono convertiti).
 - Riferimento: i campi seguono il tipo di ala e di coda, letto dal file radio o scelto a mano. Butterfly con alettoni, flap e compensazione dell'elevatore.
