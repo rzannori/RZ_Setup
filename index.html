@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-ZHXBe2Nldtpz0n/TOivBxNad9gJ1Zy1vJoQX9oNSslM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RZ Setup</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0c1e30">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="RZ Setup">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+/* Colori e pulsanti come RZ Ballast Archive v25 */
+:root{color-scheme:light dark;--bg:#e9eff5;--card:#fff;--ink:#0f2233;--muted:#566a7e;--acc:#0f8a40;--led:#19b956;--line:#dbe4ed;--h1:#0c1e30;--h2:#14405f;--warn:#9a5b00;--warnbg:#fff3dc;--shadow:0 4px 16px rgba(12,30,48,.08);
+--metal:linear-gradient(#5d7390,#2c3d52 48%,#1f2e40 52%,#33465c);--metal-sh:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -2px 3px rgba(0,0,0,.5),0 4px 0 #0a1420,0 8px 12px rgba(0,0,0,.35);--metal-dn:inset 0 2px 5px rgba(0,0,0,.6),0 1px 0 #0a1420,0 3px 6px rgba(0,0,0,.35)}
+@media(prefers-color-scheme:dark){:root{--bg:#0b1622;--card:#132333;--ink:#e6eef6;--muted:#9db0c3;--acc:#35d073;--line:#26394c;--warn:#ffc561;--warnbg:#33270f;--shadow:none}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font:16px/1.4 -apple-system,system-ui,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);padding-bottom:calc(env(safe-area-inset-bottom) + 24px)}
+header{position:sticky;top:0;z-index:5;background:linear-gradient(135deg,var(--h1),var(--h2));color:#fff;padding:calc(env(safe-area-inset-top) + 6px) 16px 6px}
+header button{display:flex;align-items:center;gap:10px;min-height:44px;background:none;border:0;color:#fff;font:inherit;font-weight:800;letter-spacing:.08em;font-size:15px;text-transform:uppercase;padding:0}
+main{max-width:760px;margin:0 auto;padding:14px}
+h1{font-size:26px;line-height:1.15;margin:0 0 4px;overflow-wrap:anywhere}
+.card{background:var(--card);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}
+.muted{color:var(--muted);font-size:14px}
+.warn{background:var(--warnbg);color:var(--warn);border-radius:12px;padding:10px 12px;margin:10px 0 0;font-size:14px}
+.warn ul{margin:4px 0 0;padding-left:20px}
+h2{margin:0 0 8px;font-size:14px;color:var(--acc)}
+.mod{display:flex;align-items:center;gap:10px;width:100%;min-height:58px;padding:10px 0;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:left}
+.mod:last-child{border:0}.mod b{display:block;font-size:18px;overflow-wrap:anywhere}.mod span.g{flex:1;min-width:0}
+.mod::after{content:"›";font-size:24px;color:var(--muted)}
+button.act{position:relative;background:var(--metal);color:#e9f4ff;border:1px solid #0a1420;border-radius:12px;font:inherit;font-size:15px;font-weight:800;text-shadow:0 -1px 0 rgba(0,0,0,.6);box-shadow:var(--metal-sh);width:100%;padding:13px 14px 13px 32px;margin-top:12px;transition:transform .08s}
+button.act:active{transform:translateY(3px);box-shadow:var(--metal-dn)}
+button.act::before{content:"";position:absolute;left:14px;top:50%;width:9px;height:9px;margin-top:-4.5px;border-radius:50%;background:#173a26;box-shadow:inset 0 1px 2px rgba(0,0,0,.8)}
+button.act.pri::before{background:var(--led);box-shadow:0 0 8px 2px rgba(25,185,86,.8)}
+button.act.danger{color:#ffb0b0}button.act.danger::before{background:#dc3f3f}
+button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #4aa3ff;outline-offset:2px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+details.card{padding:0}
+summary{list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:54px;padding:12px 16px;font-weight:700;font-size:17px;cursor:pointer}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";width:9px;height:9px;border:solid var(--muted);border-width:0 2.5px 2.5px 0;transform:rotate(45deg);margin-right:4px;transition:transform .15s}
+details[open]>summary::after{transform:rotate(225deg)}
+.in{padding:0 16px 16px}
+.tw{overflow-x:auto;margin:0 -16px;padding:0 16px}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--muted);font-weight:600;white-space:nowrap}
+td:first-child,th:first-child{padding-left:0}
+td.n{white-space:nowrap}
+button.nm{display:inline-block;min-height:32px;text-align:left;background:none;border:0;padding:0;font:inherit;font-weight:650;color:inherit;text-decoration:underline;text-decoration-color:var(--acc);text-decoration-thickness:2px;text-underline-offset:4px}
+/* tabelle a colonne: nome sopra, valori sotto, così 3 fasi stanno nello schermo */
+table.st{table-layout:fixed}table.st td,table.st th{padding-left:0;white-space:normal;overflow-wrap:anywhere}table.st tr.h td{border-bottom:0;padding-bottom:0}table.st tr.v td{padding-top:3px}
+.th{width:56px;height:42px;object-fit:cover;border-radius:8px;flex:none}.foto{display:block;width:100%;max-height:280px;object-fit:cover;border-radius:12px;margin:0 0 12px}
+.sum{margin-left:auto;padding:0 12px 0 8px;font-size:14px;font-weight:400;color:var(--muted);text-align:right}
+.big{font-size:32px;font-weight:750;line-height:1.1;font-variant-numeric:tabular-nums}.big small{font-size:16px;font-weight:500;color:var(--muted)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.grid label.f{display:flex;align-items:flex-end;min-height:38px}
+details.old{margin-top:8px}details.old summary{min-height:44px;padding:8px 0;font-size:15px;font-weight:600}
+h3{font-size:16px;margin:16px 0 4px}.grp{margin:22px 2px 8px;font-size:15px;font-weight:700;color:var(--muted)}
+.orig,.nt{display:block;font-size:13px;color:var(--muted)}.nt{color:var(--acc);white-space:pre-wrap;overflow-wrap:anywhere}
+.chk{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.chk label{flex:1;display:flex;gap:12px;min-height:32px}.chk input{width:24px;height:24px;flex:none;accent-color:var(--led);margin:0}
+.x{min-width:44px;min-height:36px;border:0;background:none;color:var(--muted);font:inherit;font-size:14px;text-decoration:underline}
+textarea,input[type=text],select{width:100%;font:inherit;font-size:16px;padding:10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+textarea{min-height:110px}
+label.f{display:block;font-size:14px;color:var(--muted);margin:12px 0 4px}
+dialog{width:min(94vw,560px);max-height:88vh;overflow:auto;border:0;border-radius:18px;padding:18px;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+dialog h2{font-size:19px;color:var(--ink)}
+.file{border-top:1px solid var(--line);padding:12px 0}
+.diff{font-size:14px;margin:8px 0 0;padding-left:20px}.diff del{color:var(--muted)}
+#msg{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 20px);transform:translateX(-50%);width:max-content;max-width:90vw;background:#0c1e30;color:#fff;border:1px solid #47617c;border-radius:12px;padding:12px 16px;z-index:20}
+#msg:empty{display:none}
+@media print{header,button.act,.x{display:none}.card{box-shadow:none;padding:0}details>*{display:block}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><button data-a="home" aria-label="RZ Setup, torna all'elenco"><span id="bk" aria-hidden="true"></span><span>RZ Setup</span></button></header>
+<main id="app"></main>
+<dialog id="dlg"></dialog>
+<div id="msg" role="status"></div>
+<input type="file" id="f_jeti" multiple hidden aria-label="File da importare">
+<input type="file" id="f_foto" accept="image/*" hidden aria-label="Foto del modello">
+<input type="file" id="f_bak" hidden aria-label="File di backup">
+<script>
+'use strict';
+const VER='1.2';
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clone=o=>JSON.parse(JSON.stringify(o));
+
+/* ================= 1. Lettura del file Jeti (.jsn, codifica cp1252) =================
+   Dal file si tengono solo i dati della scheda: niente numeri di serie di ricevente e trasmittente. */
+const arr=v=>Array.isArray(v)?v:[];
+const data=v=>Array.isArray(v)?v:arr(v&&v.Data);
+const num=v=>{const n=Number(v);return Number.isFinite(n)?n:0};
+const nums=v=>arr(v).map(num);
+const str=v=>typeof v==='string'?v.trim().slice(0,120):'';
+function parseJeti(buf,file,fileDate){
+  let d;try{d=JSON.parse(new TextDecoder('windows-1252').decode(buf))}catch(e){throw new Error('non è un file Jeti leggibile')}
+  if(!d||!d.Global||!d.Servos||!d.Functions)throw new Error('non è un modello Jeti (.jsn)');
+  const G=d.Global,T=d['Type-Specific']||{},C=d.Common||{};
+  const sens={},dev={};
+  data(d['Telem-Detect']).forEach(x=>{if(num(x.Param)===0)dev[x.ID]=str(x.Label);else sens[x.ID+':'+x.Param]={l:str(x.Label),u:str(x.Unit)}});
+  const sen=(id,p)=>num(id)===0?(num(p)===1?{l:'Tensione ricevente',u:'V'}:{l:'Ricevente, valore '+num(p),u:''}):sens[id+':'+p]||{l:'sensore non trovato nel file',u:''};
+  const timers=data(d.Timers).map(x=>({id:num(x.ID),label:str(x.Label),sw:str(x.Switch)}));
+  const modes=data(d['Flight-Modes']).map(m=>({id:num(m.ID),label:str(m.Label),sw:str(m.Switch),
+    trims:Object.fromEntries(arr(m.DigiTrim).filter(t=>num(t.FuncID)).map(t=>[num(t.FuncID),num(t.Value)])),
+    dP:nums(m.ADiffPos),dN:nums(m.ADiffNeg),bm:nums(m.BrakeMix),bs:str(m.BrakeSw),ba:nums(m.BrakeAdjust),bo:num(m.BkOffset),bd:nums(m.BrakeDiff),
+    bdp:num(m.BkDelayP),bdn:num(m.BkDelayN),bc:num((m.BrakeElevCurve||{})['Curve-Type'])?nums(m.BrakeElevCurve['Points-Out']):[],vt:nums(m['VTail-Delta-Ailv'])}));
+  const specs={};
+  arr(d['Function-Specs']).forEach(s=>{specs[num(s['Flight-Mode'])+':'+num(s['Function-Id'])]={pt:nums(s['Ph-Trim']),ep:nums(s['Expo-Pos']),en:nums(s['Expo-Neg']),
+    dp:nums(s['DR-Pos']),dn:nums(s['DR-Neg']),sw:str(s['DR-Switch']),cv:num(s['Curve-Type'])?nums(s['Points-Out']):[],del:[num(s['Delay-Pos']),num(s['Delay-Neg'])]}});
+  const byMode={};arr(d['Mixes-Values']).forEach(x=>(byMode[num(x['Flight-Mode'])]=byMode[num(x['Flight-Mode'])]||[]).push(x));
+  const mixes=data(d['Mixes-Main']).map((m,i)=>({m:num(m[0]),s:num(m[1]),v:modes.map((_,k)=>{const x=(byMode[k]||[])[i];return x?{i:num(x.Intensity),sw:str(x.Switch),
+    op:nums(x['S-Output']),on:nums(x['S-OutputN']),cv:num(x['Curve-Type'])?nums(x['Points-Out']):[],dir:num(x.Direction),del:[num(x.DelayP),num(x.DelayN)]}:null})}));
+  const va=d.Vario||{},vs=arr(va.Setting).find(x=>num(x.En));
+  return {v:1,file:str(file),fileDate:num(fileDate),name:str(G.Name),tx:str(G.TxVers),wing:num(T['Wing-Type']),tail:num(T['Tail-Type']),motors:num(T['Motor-Count']),
+    servos:data(d.Servos).filter(s=>num(s['Servo-Code'])!==256).map(s=>({o:num(s.Index)+1,c:num(s['Servo-Code']),mid:num(s.Middle),p:num(s['Max-Positive']),n:num(s['Max-Negative']),
+      lp:num(s['Max-Positive-Limit']),ln:num(s['Max-Negative-Limit']),r:num(s['Servo-Reverse']),d:[num(s['Delay-Positive']),num(s['Delay-Negative'])],cv:nums(s.Curve).some(Boolean)?nums(s.Curve):[]})),
+    funs:data(d.Functions).map(f=>({id:num(f.ID),label:str(f.Label),ctl:str(f.Control)})),modes,specs,mixes,timers,
+    logic:data(d.LogSwitch).filter(x=>num(x.Enabled)).map(x=>({i:num(x.Index),label:str(x.Label),a:str(x.Switch1),b:str(x.Switch2),ca:num(x.Cond1),cb:num(x.Cond2),va:num(x.Value1),vb:num(x.Value2),t:num(x['Log-Type']),up:num(x['Up-Time']),dn:num(x['Dn-Time'])})),
+    alarms:data(d.Alarms).map(x=>({on:num(x.Active),sw:str(x.Switch),gt:num(x['Var-Greater']),val:num(x.Value)/10**num(x.Decimals),dec:num(x.Decimals),file:str(x.File),rep:num(x.Repeat),s:sen(x['Sensor-ID'],x['Sensor-Param'])})),
+    voice:data(d['Telem-Voice']).map(x=>({sw:str(x.Sw),l:num(x.T)===1?'Timer'+(timers.find(t=>t.id===num(x.ID))?' «'+timers.find(t=>t.id===num(x.ID)).label+'»':''):sen(x.ID,x.Param).l})),
+    sounds:data(d['Event-Sounds']).map(x=>({sw:str(x.Switch),f:str(x.File),rep:num(x.Repeat),del:num(x.Delay)})),
+    vario:num(va.Mode)&&vs?{sw:str(va.Switch),l:sen(vs['Sensor-ID'],vs['Sensor-Par']).l,k:10**num(vs.Decimals),a:num(vs.Min),z:num(vs.Max),dn:num(vs.DeadZNeg),dp:num(vs.DeadZPos)}:null,
+    cut:{sw:str(C['Throtle-Cut-Switch']),val:num(C['Throtle-Cut-Value'])},idle:{sw:str(C['Throtle-Idle-Switch']),val:num(C['Throtle-Idle-Value'])},
+    trainer:str(C['Trainer-Switch']),autotrim:str(C['Autotrim-Switch']),logRx:num(C['Log-RX']),logAl:num(C['Log-Alms']),
+    lua:arr(d.Lua).flatMap(x=>{const a=arr(x.data),o=[];for(let i=2;i<a.length;i+=3)if(num(a[i-1])===2)o.push({l:str(a[i-2]),sw:str(a[i])});return o}),
+    screens:[...new Set(arr(d['Displayed-Telemetry']).filter(x=>num(x['Item-Type'])===2).map(x=>sen(x.ID,x.Param).l))],
+    sensors:Object.values(dev).filter(Boolean),
+    snap:arr(d.SnapRolls).some(x=>num(x.Mode)),seq:arr(d.Sequence).filter(x=>arr(x.Points).length).length,telctl:data(d['Tel-Ctrl']).filter(x=>num(x.Enabled)).length};
+}
+
+/* ================= 2. Dati: una scheda per modello =================
+   scheda = {app,schema,id,name,alias,updatedAt, jeti:{dal file radio}, misure:{cdg,esc}, manuale:{…}, foto}
+   La scheda nasce da qualunque fonte, già con l'id definitivo. Ogni fonte scrive solo nella sua parte:
+   il file radio sostituisce «jeti», le misure si aggiungono a «misure», «manuale» lo scrive solo l'utente. */
+const KEY='rzSetup';
+const EMPTY=()=>({schema:1,cards:{},radio:{nomi:{},updatedAt:0},models:[],tolti:[]});
+/* template: campi da compilare a mano, uguali per tutti */
+const GEN=[['costruttore','Costruttore'],['apertura','Apertura alare (mm)'],['peso','Peso in volo (g)'],['superficie','Superficie alare (dm²)']];
+const ELE=[['ricevente','Ricevente'],['servi','Servi'],['motore','Motore'],['regolatore','Regolatore'],['elica','Elica'],['batteria','Batteria motore'],['battrx','Batteria ricevente / BEC'],['altro','Altro']];
+const SUP=['Alettoni','Flap','Elevatore','Timone','V-tail','Crow/butterfly'];   // stessi nomi di RZ Angle e RZ Hub
+const RIF=[['cdg','Baricentro (mm dal bordo d’attacco)'],['tol','Tolleranza baricentro (± mm)']].concat(SUP.flatMap((s,i)=>[['su'+i,s+' su (mm)'],['giu'+i,s+' giù (mm)']]));
+const newId=()=>'rzs'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const dec=v=>{const s=String(v??'').trim().replace(',','.');return s!==''&&Number.isFinite(+s)?+s:null};
+let DB=EMPTY(),noStore=false;
+const obj=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{};
+const texts=v=>Object.fromEntries(Object.entries(obj(v)).filter(([k,x])=>typeof x==='string'&&x).map(([k,x])=>[k.slice(0,80),x.slice(0,2000)]));
+const okId=id=>typeof id==='string'&&/^[\w-]{1,40}$/.test(id)&&id!=='__proto__';
+function cleanCard(c){c=obj(c);if(!okId(c.id))return null;const m=obj(c.manuale);
+  const j=c.jeti&&Array.isArray(c.jeti.servos)&&Array.isArray(c.jeti.modes)&&Array.isArray(c.jeti.funs)&&Array.isArray(c.jeti.mixes)&&Array.isArray(c.jeti.logic)?c.jeti:null;
+  return {app:'rz-setup',schema:1,id:c.id,name:str(c.name)||c.id,alias:[...new Set(arr(c.alias).map(str).filter(Boolean))].slice(0,20),nata:str(c.nata),updatedAt:num(c.updatedAt),importedAt:num(c.importedAt),jeti:j,
+    foto:typeof c.foto==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(c.foto)?c.foto:'',
+    misure:{cdg:cleanMis(obj(c.misure).cdg,['peso','cdg','ant','post']),esc:cleanMis(obj(c.misure).esc,['r','suS','suD','giuS','giuD','zero'])},
+    manuale:{nomi:texts(m.nomi),note:texts(m.note),controlli:arr(m.controlli).filter(x=>x&&typeof x.t==='string'&&x.t.trim()).map(x=>({t:x.t.slice(0,500),ok:!!x.ok})),testo:typeof m.testo==='string'?m.testo.slice(0,20000):'',
+      gen:texts(m.gen),ele:texts(m.ele),rif:texts(m.rif),lavori:arr(m.lavori).filter(x=>x&&typeof x.t==='string'&&x.t.trim()).map(x=>({d:/^\d{4}-\d\d-\d\d$/.test(x.d)?x.d:'',t:x.t.slice(0,1000),ok:!!x.ok}))}}}
+/* dalla più recente; senza data in fondo */
+const mTime=x=>{const a=/^(\d\d)\/(\d\d)\/(\d{4})$/.exec(x.data);return a?a[3]+a[2]+a[1]+(x.ora||'').padStart(5,'0'):''};
+function cleanMis(l,f){const s=new Set();return arr(l).filter(x=>x&&typeof x.uid==='string'&&x.uid&&!s.has(x.uid)&&s.add(x.uid)).map(x=>{const o={uid:x.uid.slice(0,200),data:str(x.data),ora:str(x.ora)};if(x.sup)o.sup=str(x.sup);if(x.no)o.no=true;  /* no = esclusa dall’utente */
+  f.forEach(k=>o[k]=typeof x[k]==='number'&&Number.isFinite(x[k])?x[k]:null);return o}).sort((a,b)=>mTime(b).localeCompare(mTime(a)))}
+const newCard=(id,name)=>cleanCard({id,name});
+const cleanModels=l=>arr(l).filter(m=>m&&okId(m.id)&&!m.deleted).map(m=>({id:m.id,name:str(m.name)||m.id,alias:arr(m.alias).map(str).filter(Boolean)}));
+function cleanDB(o){o=obj(o);const r=EMPTY();Object.values(obj(o.cards)).forEach(c=>{const k=cleanCard(c);if(k)r.cards[k.id]=k});
+  r.radio={nomi:texts(obj(o.radio).nomi),updatedAt:num(obj(o.radio).updatedAt)};r.models=cleanModels(o.models);r.tolti=arr(o.tolti).filter(okId);return r}
+function load(){try{const t=localStorage.getItem(KEY);if(t)DB=cleanDB(JSON.parse(t))}catch(e){noStore=true}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(DB));noStore=false;return true}catch(e){noStore=true;toast('Attenzione: il telefono non ha salvato i dati. Fai subito un backup.');return false}}
+const daAgg=id=>!modelOf(id);   // non ancora nell'elenco comune modelli.json: lo aggiungerà il collegamento al Drive (fase 2)
+function touch(c){c.updatedAt=Math.max(Date.now(),c.updatedAt+1);save()}
+
+/* ================= 3. Nomi e testi ================= */
+const SERVO={257:'Alettone 1',258:'Alettone 2',259:'Alettone 3',260:'Alettone 4',261:'Flap 1',262:'Flap 2',263:'Flap 3',264:'Flap 4',265:'Direzionale',267:'Elevatore',268:'Elevatore 2',271:'Motore',279:'Aerofreno 1',280:'Aerofreno 2'};
+/* numero del comando -> nome; true = confermato sulla scheda ARCUS, false = presunto */
+const CTL={1:['P1',0],2:['P2',0],3:['P3',1],4:['P4',1],5:['P5',0],6:['P6',0],7:['P7',0],8:['P8',0],9:['SA',1],10:['SB',1],11:['SC',0],12:['SD',0],13:['SE',0],14:['SF',0],15:['SG',0],16:['SH',1],23:['SO su',1],24:['SP su',1],25:['SO giù',1],26:['SP giù',1]};
+const ctlName=n=>DB.radio.nomi[n]||(CTL[n]?CTL[n][0]:'Comando '+n);
+/* «9,0,0,0,1,-4000,-1,0» = comando, invertito, proporzionale, ?, ?, soglia, interruttore logico (-1 = nessuno), ? */
+const sw=s=>{const a=String(s||'').split(',').map(Number);return {c:a[0]||0,rev:a[1]===1,prop:a[2]===1,pos:a[5]||0,log:Number.isInteger(a[6])?a[6]:-1}};
+const swOn=s=>{const x=sw(s);return x.c>0||x.log>=0};
+function swTxt(j,s,name){const x=sw(s);
+  if(x.log>=0){const l=j.logic.find(y=>y.i===x.log);return 'L'+(x.log+1)+(l&&l.label?' '+l.label:'')+(x.rev?' non attivo':'')}
+  if(!x.c)return '–';
+  const n=name===undefined?ctlName(x.c):name;
+  return (n+(x.prop?'':x.pos===-4000?' (estremo −)':x.pos===4000?' (estremo +)':x.pos===0?' (centro)':' (soglia '+x.pos+')')+(x.rev?' invertito':'')).trim()}
+const it=(v,d)=>v.toLocaleString('it-IT',{minimumFractionDigits:d||0,maximumFractionDigits:d===undefined?2:d});
+const pair=(a,b)=>a===b?String(a):a+' / '+b;
+const vtail=j=>j.tail===1&&!j.servos.some(s=>s.c===265);
+const servoName=(j,c)=>vtail(j)&&(c===267||c===268)?'Coda a V '+(c-266):SERVO[c]||'Funzione (codice '+c+')';
+const funName=(j,id)=>{const f=j.funs.find(x=>x.id===id);return f?(f.label==='Direzion.'?'Direzionale':f.label||'Funzione '+id):'Sorgente '+id};
+const modeName=(j,i)=>j.modes[i].label==='Velocita'?'Velocità':j.modes[i].label||'Fase '+(i+1);
+/* quante uscite ha una funzione: dice quanti valori mostrare */
+function outs(j,id){const n=(a,b)=>j.servos.filter(s=>s.c>=a&&s.c<=b).length;const c=id===1?n(257,260):id===6?n(261,264)||2:id===2||id===3?1:id===5?n(279,280):1;return Math.max(1,Math.min(4,c))}
+const head=(a,n)=>{let k=n;for(let i=n;i<a.length;i++)if(a[i])k=i+1;return a.slice(0,k)};
+const inner=j=>j.wing===4;   // 4 alettoni: per il flap il primo valore è «alettoni interni», il secondo «flap» (verificato sull'ARCUS)
+
+/* ================= 4. Sezioni della scheda =================
+   Ogni riga ha una chiave stabile: serve per nomi e note scritti a mano e per il confronto quando si reimporta. */
+function sections(j){
+  const M=j.modes.map((_,i)=>modeName(j,i)),S=[];
+  const add=(id,title,cols,rows,extra)=>{if(rows.length)S.push(Object.assign({id,title,cols,rows},extra||{}))};
+  const perMode=(k,label,f,skip)=>{const v=j.modes.map((m,i)=>f(m,i));return v.every(x=>x===skip||x===''||x==='–')?null:{k,label,cells:v}};
+
+  add('servi','Uscite servo',['Uscita','Funzione','Centro','Corsa + / −','Limite','Inv.','Altro'],
+    j.servos.map(s=>({k:'servo:'+s.c,pre:String(s.o),label:servoName(j,s.c),cells:[String(s.mid),s.p+' / '+s.n,s.lp===-s.ln?'±'+s.lp:s.lp+' / '+s.ln,s.r?'sì':'no',
+      [s.d[0]||s.d[1]?'ritardo '+pair(...s.d):'',s.cv.length?'curva: '+s.cv.join(', '):''].filter(Boolean).join('; ')]})),{edit:1,w:[18,27,18,12,25]});
+
+  const F=[];
+  F.push({k:'fase:sw',label:'Si attiva con',cells:j.modes.map(m=>swOn(m.sw)?swTxt(j,m.sw):'predefinita')});
+  j.funs.forEach(f=>{const n=funName(j,f.id),sp=i=>j.specs[i+':'+f.id],nv=s=>swOn(s.sw)?3:1;
+    const list=(a,b,n)=>a.slice(0,n).map((x,i)=>pair(x,b[i])).join(' · ');
+    F.push(perMode('expo:'+f.id,'Expo '+n,(m,i)=>sp(i)?list(sp(i).ep,sp(i).en,nv(sp(i))):'','0'));
+    F.push(perMode('dr:'+f.id,'Dual rate '+n,(m,i)=>sp(i)?list(sp(i).dp,sp(i).dn,nv(sp(i))):'','100'));
+    F.push(perMode('drsw:'+f.id,'Dual rate / expo '+n+': comando',(m,i)=>sp(i)&&swOn(sp(i).sw)?swTxt(j,sp(i).sw):'–'));
+    F.push(perMode('ptrim:'+f.id,'Trim di fase '+(f.id===6&&inner(j)?'alettoni interni / flap':n),(m,i)=>sp(i)&&sp(i).pt.some(Boolean)?head(sp(i).pt,f.id===6&&inner(j)?2:outs(j,f.id)).join(' / '):'0','0'));
+    F.push(perMode('dtrim:'+f.id,'Trim digitale '+n,m=>String(m.trims[f.id]??0),'0'));
+    F.push(perMode('curva:'+f.id,'Curva '+n,(m,i)=>sp(i)&&sp(i).cv.length?sp(i).cv.join(', '):'–'));
+    F.push(perMode('rit:'+f.id,'Ritardo '+n,(m,i)=>sp(i)?pair(...sp(i).del):'0','0'))});
+  add('fasi','Fasi di volo',['Impostazione',...M],F.filter(Boolean),{modes:1,edit:1,foot:'Con due valori «a / b»: verso positivo / verso negativo. Il punto · separa le posizioni del dual rate.'});
+
+  const use={};const mark=(s,t)=>{const x=sw(s);if(x.c>0&&x.log<0)(use[x.c]=use[x.c]||new Set()).add(t)};
+  j.funs.forEach(f=>mark(f.ctl,f.label==='Direzion.'?'Direzionale':f.label));
+  j.modes.forEach((m,i)=>{mark(m.sw,'Fase '+modeName(j,i));mark(m.bs,'Butterfly')});
+  Object.entries(j.specs).forEach(([k,s])=>mark(s.sw,'Dual rate '+funName(j,+k.split(':')[1])));
+  j.logic.forEach(l=>[l.a,l.b].forEach(s=>mark(s,'Logico L'+(l.i+1)+(l.label?' '+l.label:''))));
+  j.mixes.forEach(m=>m.v.forEach(v=>v&&mark(v.sw,'Miscela '+funName(j,m.m)+' → '+funName(j,m.s))));
+  if(j.vario)mark(j.vario.sw,'Vario acustico');
+  j.voice.forEach(v=>mark(v.sw,'Annuncio '+v.l));j.timers.forEach(t=>mark(t.sw,'Timer «'+t.label+'»'));
+  j.sounds.forEach(s=>mark(s.sw,'Suono '+s.f));j.alarms.forEach(a=>a.on&&mark(a.sw,'Allarme '+a.s.l));
+  j.lua.forEach(l=>mark(l.sw,'App Lua ('+l.l+')'));mark(j.cut.sw,'Taglio gas');mark(j.idle.sw,'Minimo motore');mark(j.trainer,'Maestro/allievo');mark(j.autotrim,'Autotrim');
+  add('comandi','Comandi e interruttori',['N.','Comando','Uso'],Object.keys(use).map(Number).sort((a,b)=>a-b).map(n=>({k:'com:'+n,ctl:n,pre:String(n),
+    label:(CTL[n]?CTL[n][0]:'Comando '+n)+(CTL[n]&&CTL[n][1]?'':' (presunto)'),cells:[[...use[n]].join(', ')]})),{edit:1,foot:'I nomi dei comandi valgono per tutti i modelli; le note solo per questo.'});
+
+  const cond=(s,c,v)=>swTxt(j,s)+(sw(s).prop&&sw(s).log<0?' (prop., cond. '+c+', soglia '+v+')':'');
+  add('logici','Interruttori logici',['Logico','Ingresso 1','Ingresso 2','Unione','Ritardi on / off'],j.logic.map(l=>({k:'log:'+l.i,label:'L'+(l.i+1)+(l.label?' '+l.label:''),
+    cells:[cond(l.a,l.ca,l.va),cond(l.b,l.cb,l.vb),l.t===1?'entrambi':'tipo '+l.t,l.up+' / '+l.dn]})),{edit:1,w:[29,31,20,20]});
+
+  const seen={},X=[];
+  j.mixes.forEach(m=>{const b=m.m+'>'+m.s;seen[b]=(seen[b]||0)+1;const k='mix:'+b+'#'+seen[b],n=funName(j,m.m)+' → '+funName(j,m.s)+(seen[b]>1?' ('+seen[b]+')':'');
+    const g=f=>j.modes.map((_,i)=>m.v[i]?f(m.v[i]):'–'),o=(p,l,c)=>{if(c.some(x=>x!=='–'))X.push({k:k+p,label:n+': '+l,cells:c,sub:1})};
+    X.push({k,label:n,cells:g(v=>v.i+'%')});
+    o(':sw','comando',g(v=>swOn(v.sw)?swTxt(j,v.sw):'–'));
+    o(':curva','curva',g(v=>v.cv.length?v.cv.join(', '):'–'));
+    const q=m.s===6&&inner(j)?2:outs(j,m.s);
+    o(':perc','percentuali'+(m.s===6&&inner(j)?' alettoni interni · flap':' uscite'),g(v=>[...v.op,...v.on].some(x=>x!==100)?v.op.slice(0,q).map((x,i)=>x+' / '+v.on[i]).join(' · '):'–'));
+    o(':dir','direzione (codice nel file)',g(v=>v.dir?String(v.dir):'–'));
+    o(':rit','ritardo',g(v=>v.del[0]||v.del[1]?pair(...v.del):'–'))});
+  add('miscele','Miscelazioni',['Miscela',...M],X,{modes:1,edit:1});
+
+  const B=[],pm=(k,l,f,skip)=>B.push(perMode(k,l,f,skip)),na=Math.max(outs(j,1),j.servos.filter(s=>s.c>=257&&s.c<=260).length);
+  if(na>1){const same=a=>a.every(x=>x===100);if(!j.modes.every(m=>same(m.dP.slice(0,na))&&same(m.dN.slice(0,na)))){
+    B.push({k:'diff:p',label:'Differenziale, verso positivo',cells:j.modes.map(m=>m.dP.slice(0,na).join(', '))},{k:'diff:n',label:'Differenziale, verso negativo',cells:j.modes.map(m=>m.dN.slice(0,na).join(', '))})}}
+  if(j.modes.some(m=>m.bm.some(Boolean)||m.ba.some(Boolean))){
+    pm('bf:sw','Butterfly: si attiva con',m=>swOn(m.bs)?swTxt(j,m.bs):'–');
+    [['ail','alettoni 1–4',0],['flap','flap 1–4',4],['ele','elevatore',8]].forEach(([k,l,a])=>B.push({k:'bf:'+k,label:'Butterfly: '+l,cells:j.modes.map(m=>m.bm.slice(a,a+4).join(', '))}));
+    pm('bf:adj','Butterfly: regolazione',m=>m.ba.join(', '),'0, 0, 0, 0');pm('bf:off','Butterfly: offset',m=>String(m.bo),'0');
+    pm('bf:diff','Butterfly: differenziale',m=>m.bd.join(', '),'0, 0, 0, 0');pm('bf:rit','Butterfly: ritardo',m=>pair(m.bdp,m.bdn),'0');pm('bf:curva','Butterfly: curva elevatore',m=>m.bc.length?m.bc.join(', '):'–')}
+  if(vtail(j))pm('vtail','Miscela coda a V (valori nel file)',m=>m.vt.join(', '));
+  add('butterfly','Differenziale e butterfly',['Impostazione',...M],B.filter(Boolean),{modes:1,edit:1,foot:B.filter(Boolean).some(r=>r.k==='bf:ail')?'La divisione del butterfly in alettoni, flap ed elevatore è dedotta dal confronto dei file: da verificare nel menu della radio.':''});
+
+  const T=[],cnt={},t=(k,label,v)=>{cnt[k]=(cnt[k]||0)+1;T.push({k:k+(cnt[k]>1?'#'+cnt[k]:''),label,cells:[v]})};
+  if(j.sensors.length)t('sensori','Sensori',j.sensors.join(', '));
+  if(j.screens.length)t('schermi','Valori sulle schermate',j.screens.join(', '));
+  j.alarms.forEach(a=>t('all:'+a.s.l,'Allarme '+a.s.l,(a.gt?'sopra ':'sotto ')+it(a.val,a.dec)+(a.s.u?' '+a.s.u:'')+', suono '+a.file+(a.rep?', ripetuto':'')+(swOn(a.sw)?', con '+swTxt(j,a.sw):'')+(a.on?'':' (spento)')));
+  if(j.vario)t('vario','Vario acustico','sensore '+j.vario.l+', campo da '+it(j.vario.a/j.vario.k,1)+' a '+it(j.vario.z/j.vario.k,1)+' m/s, zona muta da '+it(j.vario.dn/j.vario.k)+' a '+it(j.vario.dp/j.vario.k)+' m/s, con '+swTxt(j,j.vario.sw));
+  j.voice.forEach(v=>t('voce:'+v.l,'Annuncio '+v.l,'con '+swTxt(j,v.sw)));
+  j.timers.forEach(x=>t('timer:'+x.id,'Timer «'+x.label+'»',swOn(x.sw)?'con '+swTxt(j,x.sw):'senza comando'));
+  j.sounds.forEach(s=>t('suono:'+s.f+':'+(sw(s.sw).log>=0?'L'+sw(s.sw).log:sw(s.sw).c),'Suono '+s.f,'con '+swTxt(j,s.sw)+(s.rep?', ripetuto':'')));
+  if(swOn(j.cut.sw))t('taglio','Taglio gas','con '+swTxt(j,j.cut.sw)+', valore '+j.cut.val/40+'%');
+  t('log','Registrazione dati','ricevente '+(j.logRx?'attiva':'spenta')+', allarmi '+(j.logAl?'attivi':'spenti'));
+  const no=[['Maestro/allievo',swOn(j.trainer)],['Snap roll',j.snap],['Sequenze',j.seq],['Controlli telemetrici',j.telctl],['Autotrim',swOn(j.autotrim)]].filter(x=>!x[1]).map(x=>x[0]);
+  if(j.telctl)t('telctl','Controlli telemetrici attivi',String(j.telctl));if(j.seq)t('seq','Sequenze usate',String(j.seq));
+  if(no.length)t('nonusati','Non usati',no.join(', '));
+  add('telemetria','Telemetria, voce e suoni',['Elemento','Impostazione'],T,{edit:1});
+  return S;
+}
+function warnings(j){const w=[];
+  j.servos.forEach(s=>{if(s.p>s.lp||s.n<s.ln)w.push('Uscita '+s.o+' ('+servoName(j,s.c)+'): corsa '+s.p+' / '+s.n+' oltre il limite '+s.lp+' / '+s.ln+'. Verifica l’eventuale taglio a fine corsa.')});
+  return w}
+/* differenze tra due importazioni, riga per riga */
+function diff(a,b){const flat=j=>{const o=new Map();sections(j).forEach(s=>s.rows.forEach(r=>o.set(s.id+'|'+r.k,{t:s.title,l:r.label,v:(r.pre&&s.id==='servi'?['uscita '+r.pre]:[]).concat(r.cells),c:(r.pre&&s.id==='servi'?['']:[]).concat(s.cols.slice(s.cols.length-r.cells.length))})));return o};
+  const A=flat(a),B=flat(b),out=[];
+  for(const [k,y] of B){const x=A.get(k);if(!x){out.push({w:y.t+' · '+y.l,a:'(assente)',b:y.v.filter(Boolean).join('; ')});continue}
+    if(x.v.length!==y.v.length){if(x.v.join()!==y.v.join())out.push({w:y.t+' · '+y.l,a:x.v.join('; '),b:y.v.join('; ')});continue}
+    y.v.forEach((v,i)=>{if(v!==x.v[i])out.push({w:y.t+' · '+y.l+(y.c[i]?' · '+y.c[i]:''),a:x.v[i]||'–',b:v||'–'})})}
+  for(const [k,x] of A)if(!B.has(k))out.push({w:x.t+' · '+x.l,a:x.v.filter(Boolean).join('; '),b:'(tolto)'});
+  return out}
+
+/* ================= 5. Pagine ================= */
+const p2=n=>String(n).padStart(2,'0');
+const day=t=>{if(!t)return '';const d=new Date(t);return p2(d.getDate())+'/'+p2(d.getMonth()+1)+'/'+d.getFullYear()+' '+p2(d.getHours())+':'+p2(d.getMinutes())};
+const norm=s=>String(s||'').normalize('NFD').replace(/[^\p{L}\p{N}]/gu,'').toUpperCase();
+let cur=null,open=new Set(['cdg']),toastT=0;
+function toast(t){$('msg').textContent=t;clearTimeout(toastT);toastT=setTimeout(()=>{$('msg').textContent=''},5000)}
+const modelOf=id=>DB.models.find(m=>m.id===id);
+const cardName=c=>(modelOf(c.id)||c).name;
+function rows(){const r=DB.models.map(m=>({id:m.id,name:m.name,c:DB.cards[m.id]}));
+  Object.values(DB.cards).forEach(c=>{if(!modelOf(c.id))r.push({id:c.id,name:c.name,c})});return r.sort((a,b)=>(!!b.c-!!a.c)||a.name.localeCompare(b.name,'it'))}
+function home(){cur=null;$('bk').textContent='';document.title='RZ Setup';
+  const r=rows().filter(x=>x.c);   // solo le schede: i modelli dell’elenco comune senza scheda servono solo a riconoscere i nomi
+  const src=c=>[c.jeti&&'radio',c.misure.cdg.length&&'baricentro',c.misure.esc.length&&'escursioni'].filter(Boolean).join(', ');
+  $('app').innerHTML=`<div class="card"><h1>I miei modelli</h1>${r.length?r.map(x=>`<button class="mod" data-a="open" data-id="${esc(x.id)}">${x.c&&x.c.foto?`<img class="th" src="${x.c.foto}" alt="">`:''}<span class="g"><b>${esc(x.name)}</b><span class="muted">${x.c?(src(x.c)?'Dati: '+src(x.c):'Scheda da completare'):'Scheda non ancora iniziata'}</span></span></button>`).join('')
+    :'<p class="muted">Non c’è ancora nessuna scheda. Importa un file: della radio (.jsn), della bilancia o di RZ Angle (.csv).</p>'}</div>
+  <div class="card"><button class="act pri" data-a="pickjeti" style="margin-top:0">Importa file</button><p class="muted">Scegli uno o più file: l’app capisce da sola di che tipo sono. Se il modello è nuovo crea la scheda, se c’è già la aggiorna.</p>
+  <button class="act" data-a="newcard">Nuova scheda a mano</button></div>
+  <div class="card"><h2>Copia di sicurezza</h2><p class="muted">Per ora i dati sono solo su questo dispositivo.</p><div class="two"><button class="act" data-a="backup">Salva backup</button><button class="act" data-a="pickbak">Apri backup</button></div></div>
+  <p class="muted">RZ Setup ${VER}</p>`}
+const btn=(k,t,ctl)=>`<button class="nm" data-a="edit" data-k="${esc(k)}"${ctl?` data-ctl="${ctl}"`:''}>${esc(t)}</button>`;
+function secHtml(s,c){const N=c.manuale.nomi,O=c.manuale.note,n=s.rows[0].cells.length,st=n>1,cols=st?s.cols.slice(-n):s.cols;
+  const body=s.rows.map(r=>{const own=r.ctl?DB.radio.nomi[r.ctl]:N[r.k];
+    const one=s.modes&&r.cells.length>1&&r.cells.every(x=>x===r.cells[0]);
+    const nm=btn(r.k,own||r.label,r.ctl)+(own&&own!==r.label?`<span class="orig">${esc(r.label)}</span>`:'')+(O[r.k]?`<span class="nt">${esc(O[r.k])}</span>`:'');
+    const vals=one?`<td colspan="${r.cells.length}">${esc(r.cells[0])} <span class="muted">(tutte le fasi)</span></td>`:r.cells.map(x=>`<td>${esc(x)}</td>`).join('');
+    return st?`<tr class="h"><td colspan="${r.cells.length}">${r.pre?`<span class="muted">Uscita ${esc(r.pre)} · </span>`:''}${nm}</td></tr><tr class="v">${vals}</tr>`:`<tr>${r.pre?`<td class="n">${esc(r.pre)}</td>`:''}<td>${nm}</td>${vals}</tr>`}).join('');
+  return `<details class="card" data-s="${s.id}"${open.has(s.id)?' open':''}><summary>${esc(s.title)}</summary><div class="in"><div class="tw"><table${st?` class="st"${n>4&&s.modes?` style="min-width:${n*92}px"`:''}`:''}><thead><tr>${cols.map((x,i)=>`<th scope="col"${st&&s.w?` style="width:${s.w[i]}%"`:''}>${esc(x)}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>${s.foot?`<p class="muted">${esc(s.foot)}</p>`:''}</div></details>`}
+const fmt=v=>v===null?'–':it(v);
+const srcOf=u=>u.startsWith('angle-')?'RZ Angle':u.startsWith('hub-')?'RZ Hub':'file';
+const quando=x=>[x.data==='senza data'?'senza data':x.data,x.ora,srcOf(x.uid)].filter(Boolean).join(' · ');
+const sec=(id,title,sum,body)=>`<details class="card" data-s="${id}"${open.has(id)?' open':''}><summary>${title}<span class="sum">${esc(sum)}</span></summary><div class="in">${body}</div></details>`;
+const fields=(g,F,v,two)=>`<div${two?' class="grid"':''}>${F.map(([k,l])=>`<div><label class="f" for="${g}_${k}">${esc(l)}</label><input type="text" id="${g}_${k}" data-p="${g}.${k}" maxlength="300"${g==='rif'||k==='peso'||k==='apertura'||k==='superficie'?' inputmode="decimal"':''} value="${esc(v[k]||'')}"></div>`).join('')}</div>`;
+const filled=(F,v)=>{const n=F.filter(([k])=>v[k]).length;return n?n+' di '+F.length:'da completare'};
+const vsRif=(v,rif)=>{const x=dec(rif);return v===null||x===null?'':' (rif. '+it(x)+', '+(Math.round((Math.abs(v)-Math.abs(x))*100)>=0?'+':'−')+it(Math.abs(Math.abs(v)-Math.abs(x)))+')'};
+const noBtn=(g,x)=>`<button class="x" data-a="excl" data-g="${g}" data-u="${esc(x.uid)}">${x.no?'Riammetti':'Escludi misura'}</button>`;
+const escluse=(k,g)=>{const L=k.misure[g].filter(x=>x.no);return L.length?`<details class="old"><summary>Misure escluse (${L.length})</summary>${L.map(x=>`<div class="chk"><span class="g">${g==='cdg'?fmt(x.cdg)+' mm, '+fmt(x.peso)+' g':esc(x.sup||'Superficie')+', su '+fmt(x.suS)+' / '+fmt(x.suD)}<span class="orig">${esc(quando(x))}</span></span>${noBtn(g,x)}</div>`).join('')}</details>`:''};
+/* sezioni del template: ci sono sempre, anche vuote */
+function tplTop(k){const R=k.manuale.rif,C=k.misure.cdg.filter(x=>!x.no),E=k.misure.esc.filter(x=>!x.no),ref=dec(R.cdg),tol=dec(R.tol);
+  const cg=x=>{if(ref===null||x.cdg===null)return '';const d=x.cdg-ref,ok=tol!==null&&Math.abs(d)<=tol+1e-9;return `<p style="margin:4px 0 0">${Math.abs(d)<.005?'Uguale al riferimento':it(Math.abs(d))+' mm più '+(d>0?'indietro':'avanti')+' del riferimento ('+it(ref)+' mm)'}${tol!==null?ok?', <b>in tolleranza</b>':', <b>fuori tolleranza</b>':''}.</p>`};
+  const c=C[0],bar=c?`<div class="big">${fmt(c.cdg)} <small>mm dal bordo d’attacco</small></div><p style="margin:4px 0 0">Peso ${fmt(c.peso)} g (anteriore ${fmt(c.ant)}, posteriore ${fmt(c.post)})</p>${cg(c)}<p class="muted" style="margin:4px 0 0">${esc(quando(c))} ${noBtn('cdg',c)}</p>${C.length>1?`<details class="old"><summary>Misure precedenti (${C.length-1})</summary><table><thead><tr><th>Quando</th><th>CdG mm</th><th>Peso g</th></tr></thead><tbody>${C.slice(1).map(x=>`<tr><td>${esc(quando(x))}</td><td>${fmt(x.cdg)}</td><td>${fmt(x.peso)}</td></tr>`).join('')}</tbody></table></details>`:''}`
+    :'<p class="muted">Nessuna misura. Arriva dalla bilancia (bilancia.csv).</p>';
+  const row=x=>`<tr><td>Su</td><td>${fmt(x.suS)}</td><td>${fmt(x.suD)}</td></tr><tr><td>Giù</td><td>${fmt(x.giuS)}</td><td>${fmt(x.giuD)}</td></tr>`;
+  const S=[...new Set(E.map(x=>x.sup||'Superficie'))].sort((a,b)=>(SUP.indexOf(a)+1||99)-(SUP.indexOf(b)+1||99));
+  const esc_=S.length?S.map(s=>{const L=E.filter(x=>(x.sup||'Superficie')===s),x=L[0],i=SUP.indexOf(s),rs=R['su'+i],rg=R['giu'+i];
+    return `<h3>${esc(s)}</h3><table class="st"><thead><tr><th></th><th>SX mm</th><th>DX mm</th></tr></thead><tbody><tr><td>Su</td><td>${fmt(x.suS)}${vsRif(x.suS,rs)}</td><td>${fmt(x.suD)}${vsRif(x.suD,rs)}</td></tr><tr><td>Giù</td><td>${fmt(x.giuS)}${vsRif(x.giuS,rg)}</td><td>${fmt(x.giuD)}${vsRif(x.giuD,rg)}</td></tr></tbody></table><p class="muted" style="margin:4px 0 0">${esc(quando(x))}${x.r!==null?' · raggio '+fmt(x.r)+' mm':''} ${noBtn('esc',x)}</p>
+    ${L.length>1?`<details class="old"><summary>Misure precedenti (${L.length-1})</summary>${L.slice(1).map(y=>`<p class="muted" style="margin:8px 0 0">${esc(quando(y))}</p><table class="st"><tbody>${row(y)}</tbody></table>`).join('')}</details>`:''}`}).join(''):'<p class="muted">Nessuna misura. Arrivano da RZ Angle o dal hub (escursioni.csv).</p>';
+  return sec('gen','Dati generali',filled(GEN,k.manuale.gen),`${fields('gen',GEN,k.manuale.gen,1)}<button class="act" data-a="pickfoto">${k.foto?'Cambia foto':'Aggiungi foto'}</button>${k.foto?'<button class="act" data-a="delfoto">Togli foto</button>':''}`)
+    +sec('cdg','Baricentro',c?fmt(c.cdg)+' mm':'nessuna misura',bar+escluse(k,'cdg'))+sec('esc','Escursioni',S.length?S.length===1?S[0]:S.length+' superfici':'nessuna misura',esc_+escluse(k,'esc'))
+    +sec('rif','Valori di riferimento',filled(RIF,R).replace(/ di .*/,' valori'),'<p class="muted" style="margin:0">Quelli consigliati, dal manuale o scelti da te. Compila solo ciò che serve.</p>'+fields('rif',RIF,R,1))}
+/* dopo aver scritto in un campo: aggiorna confronti e riassunti senza ridisegnare i campi (la tastiera resta aperta) */
+function soft(){const k=DB.cards[cur],b=document.createElement('template');if(!k)return;b.innerHTML=tplTop(k)+tplEnd(k);
+  b.content.querySelectorAll('details[data-s]').forEach(n=>{const o=document.querySelector(`#app>details[data-s="${n.dataset.s}"]`);if(!o)return;if(['cdg','esc'].includes(n.dataset.s)){n.open=o.open;o.replaceWith(n)}else o.querySelector('.sum').textContent=n.querySelector('.sum').textContent})}
+function tplEnd(k){const L=k.manuale.lavori,n=L.filter(x=>!x.ok).length;
+  return sec('ele','Elettronica',filled(ELE,k.manuale.ele),fields('ele',ELE,k.manuale.ele))
+    +sec('man','Manutenzione',L.length?n?n+' da fare':'tutto fatto':'vuota',`${L.map((x,i)=>[x,i]).sort((a,b)=>a[0].ok-b[0].ok||b[0].d.localeCompare(a[0].d)).map(([x,i])=>`<div class="chk"><label><input type="checkbox" data-l="${i}"${x.ok?' checked':''}><span>${esc(x.t)}<span class="orig">${x.d?esc(x.d.split('-').reverse().join('/')):'senza data'} · ${x.ok?'fatto':'da fare'}</span></span></label><button class="x" data-a="dellav" data-i="${i}" aria-label="Togli il lavoro: ${esc(x.t)}">Togli</button></div>`).join('')}
+    <label class="f" for="nlav">Nuova riparazione, modifica o lavoro da fare</label><input type="text" id="nlav" maxlength="1000"><label class="f" for="ndata">Data</label><input type="date" id="ndata" value="${new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10)}"><button class="act" data-a="addlav">Aggiungi</button>`)
+    +sec('voli','Voli','non collegati','<p class="muted">I voli di RZ Flight Dashboard arriveranno qui con il collegamento al Drive.</p>')}
+function page(id){const m=modelOf(id),c=DB.cards[id];
+  if(!m&&!c){cur=null;$('bk').textContent='‹';$('app').innerHTML=`<div class="card"><h1>Modello non trovato</h1><p>Su questo dispositivo non c’è un modello con id «${esc(id)}».</p><button class="act pri" data-a="home">Vai all’elenco</button></div>`;return}
+  cur=id;$('bk').textContent='‹';const name=m?m.name:c.name;document.title=name+' – RZ Setup';
+  const k=c||newCard(id,name),j=k.jeti,S=j?sections(j):[],W=j?warnings(j):[];
+  const live=new Set(S.flatMap(s=>s.rows.map(r=>r.k))),lost=[...new Set([...Object.keys(k.manuale.nomi),...Object.keys(k.manuale.note)])].filter(x=>!live.has(x));
+  const L=k.manuale.controlli;
+  $('app').innerHTML=`<div class="card">${k.foto?`<img class="foto" src="${k.foto}" alt="Foto di ${esc(name)}">`:''}<h1>${esc(name)}</h1>${k.alias.length?`<p class="muted" style="margin:0 0 4px">Riconosciuto anche come: ${esc(k.alias.join(', '))} <button class="x" data-a="alias">Modifica</button></p>`:''}<p class="muted" style="margin:0">${j?`Radio: ${esc(j.name)} · file ${esc(j.file)}${j.fileDate?' del '+day(j.fileDate):''}<br>Importato il ${day(k.importedAt)} · firmware radio ${esc(j.tx)}`:'Nessun file della radio importato.'}</p>
+  ${W.length?`<div class="warn"><b>Da controllare</b><ul>${W.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
+  <button class="act${j?'':' pri'}" data-a="pickjeti">Importa file</button>
+  ${c&&daAgg(id)?'<button class="act" data-a="rename">Cambia nome</button>':''}${c&&daAgg(id)&&DB.models.some(x=>!DB.cards[x.id])?'<button class="act" data-a="link">È un modello già in elenco</button>':''}</div>
+  ${tplTop(k)}
+  <p class="grp">Radio</p>
+  ${j?'<p class="muted" style="margin-top:0">Tocca un nome sottolineato per cambiarlo o aggiungere una nota.</p>':'<div class="card"><p class="muted" style="margin:0">Da completare: importa il file .jsn della radio.</p></div>'}
+  ${S.map(s=>secHtml(s,k)).join('')}
+  ${lost.length?`<details class="card" data-s="lost" open><summary>Note senza riga nel file</summary><div class="in"><p class="muted">Queste voci non ci sono più nel file Jeti. I tuoi testi sono stati conservati.</p><table><tbody>${lost.map(x=>`<tr><td>${btn(x,k.manuale.nomi[x]||x)}${k.manuale.note[x]?`<span class="nt">${esc(k.manuale.note[x])}</span>`:''}</td></tr>`).join('')}</tbody></table></div></details>`:''}
+  <p class="grp">Cura del modello</p>
+  ${tplEnd(k)}
+  <details class="card" data-s="controlli"${open.has('controlli')?' open':''}><summary>Controlli a terra${L.length?` (${L.filter(x=>x.ok).length} di ${L.length})`:''}</summary><div class="in"><p class="muted">Sempre con l’elica smontata.</p>
+  ${L.map((x,i)=>`<div class="chk"><label><input type="checkbox" data-c="${i}"${x.ok?' checked':''}><span>${esc(x.t)}</span></label><button class="x" data-a="delchk" data-i="${i}" aria-label="Togli il controllo: ${esc(x.t)}">Togli</button></div>`).join('')}
+  <label class="f" for="nchk">Nuovo controllo</label><input type="text" id="nchk" maxlength="500"><button class="act" data-a="addchk">Aggiungi controllo</button>${L.some(x=>x.ok)?'<button class="act" data-a="rstchk">Azzera le spunte</button>':''}</div></details>
+  <div class="card"><h2><label for="testo">Note sul campo e dubbi</label></h2><textarea id="testo" maxlength="20000">${esc(k.manuale.testo)}</textarea><p class="muted" style="margin:6px 0 0">Si salva da sola mentre scrivi.</p></div>
+  ${c?'<button class="act danger" data-a="delcard">Elimina questa scheda</button>':''}`}
+const refresh=()=>{const y=scrollY;cur?page(cur):home();scrollTo(0,y)};
+function go(id,push){if(push!==false)try{history.pushState(null,'',id?'?m='+encodeURIComponent(id):location.pathname)}catch(e){}
+  open=new Set(['cdg']);id?page(id):home();scrollTo(0,0)}
+const fromUrl=()=>new URLSearchParams(location.search).get('m');
+/* la scheda nasce alla prima cosa scritta o importata */
+function card(){const m=modelOf(cur);return DB.cards[cur]=DB.cards[cur]||newCard(cur,m?m.name:cur)}
+function dlg(h){$('dlg').innerHTML=h;$('dlg').showModal()}
+
+function edit(k,ctl,label){const c=DB.cards[cur],own=ctl?DB.radio.nomi[ctl]:c.manuale.nomi[k];
+  dlg(`<h2>${esc(label)}</h2><label class="f" for="e_n">Nome scritto da te${ctl?' (vale per tutti i modelli)':''}</label><input type="text" id="e_n" maxlength="120" value="${esc(own||'')}" placeholder="${esc(label)}">
+  <label class="f" for="e_t">Nota</label><textarea id="e_t" maxlength="2000">${esc(c.manuale.note[k]||'')}</textarea>
+  <p class="muted">Lascia vuoto il nome per usare quello della radio.</p><div class="two"><button class="act" data-a="close">Annulla</button><button class="act pri" data-a="saveedit" data-k="${esc(k)}" data-ctl="${ctl||''}">Salva</button></div>`)}
+function saveEdit(k,ctl){const c=card(),n=$('e_n').value.trim(),t=$('e_t').value.trim(),put=(o,k,v)=>{if(v)o[k]=v;else delete o[k]};
+  if(ctl){put(DB.radio.nomi,ctl,n);DB.radio.updatedAt=Date.now()}else put(c.manuale.nomi,k,n);
+  put(c.manuale.note,k,t);touch(c);$('dlg').close();refresh()}
+
+/* ================= 6. Importazione ================= */
+let pend=[];
+/* Riconosce il modello: id, poi nome o nomi già ricordati. Se non è sicuro lo chiede una volta e ricorda la risposta (alias della scheda). */
+const namesOf=id=>{const m=modelOf(id),c=DB.cards[id];return [m&&m.name,...(m?m.alias:[]),c&&c.name,...(c?c.alias:[]),c&&c.jeti&&c.jeti.name].filter(Boolean)};
+function guess(name,id){if(id&&(DB.cards[id]||modelOf(id)))return {id,sure:true};
+  if(id&&DB.tolti.includes(id))return {id:'!',sure:false,tolto:true};
+  const n=norm(name),A=rows().map(r=>r.id),e=A.filter(x=>namesOf(x).some(y=>norm(y)===n));if(e.length===1)return {id:e[0],sure:true};
+  if(cur&&!id)return {id:cur,sure:false};
+  const p=n.length>3?A.filter(x=>namesOf(x).some(y=>norm(y).includes(n)||(norm(y).length>3&&n.includes(norm(y))))):[];
+  return p.length===1?{id:p[0],sure:false}:{id:'',sure:false}}
+/* misure/bilancia.csv ed escursioni.csv (formato rz-dati-formato.md): righe raggruppate per modello */
+function parseCsv(txt,file){const L=txt.replace(/^\uFEFF/,'').split(/\r?\n/).filter(x=>x.trim()),H=(L.shift()||'').split(';').map(x=>x.trim()),ix=n=>H.indexOf(n);
+  const kind=ix('cdg_mm')>=0?'cdg':ix('superficie')>=0?'esc':'';if(!kind||ix('modello')<0)throw new Error('non è un file della bilancia o delle escursioni');
+  const G=new Map();L.forEach(l=>{const a=l.split(';'),g=n=>(a[ix(n)]||'').trim(),nome=str(g('modello')),id=okId(g('id_modello'))?g('id_modello'):'';if(!nome&&!id)return;
+    const x={uid:g('uid')||'riga:'+l.slice(0,180),data:g('data'),ora:g('ora')};
+    if(kind==='cdg')Object.assign(x,{peso:dec(g('peso_g')),cdg:dec(g('cdg_mm')),ant:dec(g('anteriore_g')),post:dec(g('posteriore_g'))});
+    else Object.assign(x,{sup:g('superficie'),r:dec(g('R_mm')),suS:dec(g('max_sx_mm')),suD:dec(g('max_dx_mm')),giuS:dec(g('min_sx_mm')),giuD:dec(g('min_dx_mm')),zero:dec(g('zero_dx_sx_mm'))});
+    const key=id||norm(nome);if(!G.has(key))G.set(key,{kind,file,nome:nome||id,mid:id,righe:[]});G.get(key).righe.push(x)});
+  return [...G.values()]}
+const KIND={jeti:'radio',cdg:'baricentro',esc:'escursioni'};
+/* elenco comune delle app RZ (modelli.json), solo lettura: serve a dare alla scheda lo stesso id delle altre app */
+function readModels(b){let o;try{o=JSON.parse(new TextDecoder().decode(b).replace(/^\uFEFF/,''))}catch(e){return false}
+  if(!o||!Array.isArray(o.models)||o.app==='rz-setup-backup')return false;
+  DB.models=cleanModels(o.models);DB.tolti=o.models.filter(m=>m&&m.deleted&&okId(m.id)).map(m=>m.id);save();return true}
+async function readJeti(files){pend=[];const bad=[];let elenco=false;files=[...files].sort((a,b)=>/\.json$/i.test(b.name)-/\.json$/i.test(a.name));
+  for(const f of files)try{if(f.size>2e6)throw new Error('troppo grande');const b=await f.arrayBuffer();
+      if(/\.json$/i.test(f.name)&&readModels(b)){elenco=true;continue}
+      if(/\.csv$/i.test(f.name))parseCsv(new TextDecoder().decode(b),f.name).forEach(g=>pend.push(Object.assign(g,guess(g.nome,g.mid))));
+      else{const j=parseJeti(b,f.name,f.lastModified);pend.push(Object.assign({kind:'jeti',j,file:f.name,nome:j.name||f.name,mid:''},guess(j.name)))}}
+    catch(e){bad.push(f.name+': '+e.message)}
+  if(!pend.length&&elenco&&!bad.length){refresh();return toast('Elenco dei modelli aggiornato.')}
+  if(!pend.length)return toast('Non importato. '+(bad.join(' · ')||'Nessun dato nel file.'));
+  dlg(`<h2>A quale modello appartiene?</h2><p class="muted">Ogni file completa solo la sua parte della scheda. I nomi scelti qui vengono ricordati.</p>
+  ${bad.length?`<div class="warn">${bad.map(esc).join('<br>')}</div>`:''}${pend.map((p,i)=>`<div class="file"><b>${esc(p.nome)}</b> <span class="muted">${esc(p.file)} · ${p.kind==='jeti'?'radio':KIND[p.kind]+', '+p.righe.length+(p.righe.length===1?' misura':' misure')}</span><select id="t${i}" data-t="${i}" aria-label="Modello per ${esc(p.nome)}, ${KIND[p.kind]}" style="margin-top:8px">
+    <option value="">Nuova scheda «${esc(p.nome)}»</option>${rows().map(r=>`<option value="${esc(r.id)}"${r.id===p.id?' selected':''}>${esc(r.name)}</option>`).join('')}<option value="!"${p.id==='!'?' selected':''}>Non importare</option></select><div id="d${i}"></div></div>`).join('')}
+  <div class="two"><button class="act" data-a="close">Annulla</button><button class="act pri" data-a="doimport">Importa</button></div>`);
+  pend.forEach((_,i)=>showDiff(i))}
+function showDiff(i){const p=pend[i],v=$('t'+i).value,old=DB.cards[v];let h='';
+  if(v&&v!=='!'&&v===p.id&&!p.sure)h='<div class="warn">Il nome non è identico: controlla che il modello sia giusto.</div>';
+  if(p.tolto&&v==='!')h='<div class="warn">Questo modello è stato eliminato nelle altre app RZ.</div>';
+  if(p.kind!=='jeti'){$('d'+i).innerHTML=h;return}
+  if(old&&old.jeti){if(p.j.fileDate&&old.jeti.fileDate&&p.j.fileDate<old.jeti.fileDate)h+='<div class="warn">Questo file è più vecchio di quello già importato.</div>';
+    const d=diff(old.jeti,p.j);h+=d.length?`<p style="margin:8px 0 0">Cambia ${d.length===1?'un valore':d.length+' valori'}:</p><ul class="diff">${d.slice(0,30).map(x=>`<li>${esc(x.w)}: <del>${esc(x.a)}</del> → <b>${esc(x.b)}</b></li>`).join('')}</ul>${d.length>30?`<p class="muted">e altri ${d.length-30}.</p>`:''}`:'<p class="muted">Nessun valore cambiato.</p>'}
+  $('d'+i).innerHTML=h}
+function doImport(){const T=pend.map((_,i)=>$('t'+i).value),u=T.filter((x,i)=>x&&x!=='!'&&pend[i].kind==='jeti');
+  if(new Set(u).size!==u.length)return toast('Due file della radio sono assegnati allo stesso modello: correggi la scelta.');
+  const done=new Set(),nuove={};let mis=0;const now=Date.now();
+  pend.forEach((p,i)=>{let id=T[i];if(id==='!')return;const n=norm(p.nome);
+    if(!id){id=nuove[n];if(!id||(p.kind==='jeti'&&DB.cards[id].jeti)){id=p.mid&&!DB.cards[p.mid]&&!modelOf(p.mid)&&!DB.tolti.includes(p.mid)?p.mid:newId();nuove[n]=id;DB.cards[id]=newCard(id,p.nome);DB.cards[id].nata=KIND[p.kind]}}
+    const m=modelOf(id),c=DB.cards[id]=DB.cards[id]||newCard(id,m?m.name:p.nome);
+    if(!namesOf(id).some(x=>norm(x)===n))c.alias.push(p.nome);
+    if(p.kind==='jeti'){c.jeti=clone(p.j);c.importedAt=now}
+    else{const b=c.misure[p.kind].length;c.misure[p.kind]=c.misure[p.kind].concat(p.righe);DB.cards[id]=cleanCard(c);mis+=DB.cards[id].misure[p.kind].length-b}
+    DB.cards[id].updatedAt=Math.max(now,c.updatedAt+1);done.add(id)});
+  const csv=pend.some((p,i)=>p.kind!=='jeti'&&T[i]!=='!');pend=[];$('dlg').close();if(!done.size)return;
+  if(save())toast((done.size===1?'Scheda aggiornata':done.size+' schede aggiornate')+(csv?', misure nuove: '+mis:'')+'.');
+  const one=[...done][0];if(done.size===1&&one!==cur)go(one);else refresh()}
+const readText=async f=>JSON.parse((await f.text()).replace(/^\uFEFF/,''));
+function newDlg(ren){dlg(`<h2>${ren?'Cambia nome':'Nuova scheda'}</h2><label class="f" for="n_n">Nome del modello</label><input type="text" id="n_n" maxlength="80" value="${ren?esc(DB.cards[cur].name):''}"><div class="two"><button class="act" data-a="close">Annulla</button><button class="act pri" data-a="${ren?'dorename':'docreate'}">${ren?'Salva':'Crea'}</button></div>`)}
+const sameName=(n,not)=>rows().find(r=>r.id!==not&&namesOf(r.id).some(x=>norm(x)===norm(n)));
+function doCreate(){const n=str($('n_n').value);if(!n)return $('n_n').focus();const s=sameName(n);if(s){$('dlg').close();go(s.id);return toast('Questa scheda esiste già.')}
+  const id=newId();DB.cards[id]=newCard(id,n);DB.cards[id].nata='a mano';touch(DB.cards[id]);$('dlg').close();go(id)}
+function doRename(){const n=str($('n_n').value),c=DB.cards[cur];if(!n)return $('n_n').focus();if(sameName(n,cur))return toast('C’è già un modello con questo nome.');
+  if(norm(n)!==norm(c.name)&&!c.alias.includes(c.name))c.alias.push(c.name);c.name=n;touch(c);$('dlg').close();refresh()}
+async function setFoto(f){try{const u=URL.createObjectURL(f),im=new Image();await new Promise((ok,ko)=>{im.onload=ok;im.onerror=ko;im.src=u});const s=Math.min(1,900/Math.max(im.width,im.height)),v=document.createElement('canvas');v.width=Math.round(im.width*s);v.height=Math.round(im.height*s);v.getContext('2d').drawImage(im,0,0,v.width,v.height);URL.revokeObjectURL(u);
+    const c=card();c.foto=v.toDataURL('image/jpeg',.75);touch(c);refresh()}catch(e){toast('Questa immagine non si può leggere.')}}
+function aliasDlg(){dlg(`<h2>Nomi ricordati</h2><p class="muted">Se ne togli uno, al prossimo file con quel nome l’app chiederà di nuovo a quale modello appartiene.</p>${DB.cards[cur].alias.map((a,i)=>`<div class="chk"><span class="g">${esc(a)}</span><button class="x" data-a="delalias" data-i="${i}" aria-label="Togli il nome ${esc(a)}">Togli</button></div>`).join('')}<button class="act" data-a="close">Chiudi</button>`)}
+function linkDlg(){const c=DB.cards[cur],n=norm(c.jeti?c.jeti.name:c.name);
+  dlg(`<h2>«${esc(c.name)}» è già in elenco come…</h2><label class="f" for="l_m">Modello</label><select id="l_m">${DB.models.filter(m=>!DB.cards[m.id]).map(m=>`<option value="${esc(m.id)}"${norm(m.name)===n?' selected':''}>${esc(m.name)}</option>`).join('')}</select>
+  <p class="muted">La scheda si unisce a quel modello e tiene tutti i dati e le note.</p><div class="two"><button class="act" data-a="close">Annulla</button><button class="act pri" data-a="dolink">Collega</button></div>`)}
+function doLink(){const id=$('l_m').value,c=DB.cards[cur];if(!id||DB.cards[id])return;delete DB.cards[cur];const old=c.name;c.id=id;c.name=modelOf(id).name;if(norm(old)!==norm(c.name)&&!c.alias.includes(old))c.alias.push(old);DB.cards[id]=c;touch(c);$('dlg').close();cur=id;try{history.replaceState(null,'','?m='+encodeURIComponent(id))}catch(e){}refresh();toast('Scheda collegata.')}
+async function backup(){const t=JSON.stringify(Object.assign({app:'rz-setup-backup'},DB),null,1),d=new Date(),n='rz-setup-'+d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+'.json',f=new File([t],n,{type:'application/json'});
+  if(/iPhone|iPad/.test(navigator.userAgent)&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)}
+async function restore(f){let o;try{o=await readText(f)}catch(e){return toast('Il file non è leggibile.')}
+  if(!o||o.app!=='rz-setup-backup')return toast('Questo non è un backup di RZ Setup.');
+  const b=cleanDB(o);let n=0;Object.values(b.cards).forEach(c=>{const x=DB.cards[c.id];if(!x||c.updatedAt>x.updatedAt){DB.cards[c.id]=c;n++}});
+  if(b.radio.updatedAt>DB.radio.updatedAt)DB.radio=b.radio;b.models.forEach(m=>{if(!modelOf(m.id)&&!DB.tolti.includes(m.id))DB.models.push(m)});
+  if(save())toast(n?'Schede aggiornate dal backup: '+n+'.':'Le schede qui sono già le più recenti.');refresh()}
+
+/* ================= 7. Eventi ================= */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const D=b.dataset;
+  ({home:()=>go(null),open:()=>go(D.id),pickjeti:()=>$('f_jeti').click(),pickbak:()=>$('f_bak').click(),backup,
+    edit:()=>{const r=(DB.cards[cur].jeti?sections(DB.cards[cur].jeti):[]).flatMap(s=>s.rows).find(x=>x.k===D.k);edit(D.k,D.ctl,r?r.label:D.k)},
+    saveedit:()=>saveEdit(D.k,D.ctl),close:()=>$('dlg').close(),doimport:doImport,link:linkDlg,dolink:doLink,newcard:()=>newDlg(),alias:aliasDlg,excl:()=>{const c=card(),x=c.misure[D.g].find(y=>y.uid===D.u);if(!x)return;if(x.no)delete x.no;else x.no=true;touch(c);refresh()},delalias:()=>{const c=DB.cards[cur];c.alias.splice(+D.i,1);touch(c);$('dlg').close();refresh()},docreate:doCreate,rename:()=>newDlg(1),dorename:doRename,pickfoto:()=>$('f_foto').click(),delfoto:()=>{const c=card();c.foto='';touch(c);refresh()},
+    addlav:()=>{const x=$('nlav').value.trim();if(!x)return $('nlav').focus();const c=card();c.manuale.lavori.push({d:$('ndata').value,t:x,ok:false});touch(c);refresh()},
+    dellav:()=>{const c=card();c.manuale.lavori.splice(+D.i,1);touch(c);refresh()},
+    addchk:()=>{const t=$('nchk').value.trim();if(!t)return $('nchk').focus();const c=card();c.manuale.controlli.push({t,ok:false});touch(c);open.add('controlli');refresh()},
+    delchk:()=>{const c=card();c.manuale.controlli.splice(+D.i,1);touch(c);refresh()},
+    rstchk:()=>{const c=card();c.manuale.controlli.forEach(x=>x.ok=false);touch(c);refresh()},
+    delcard:()=>dlg('<h2>Eliminare la scheda?</h2><p>Si perdono i dati importati, le misure, la foto e le note di questo modello su questo dispositivo. Il file Jeti e modelli.json non vengono toccati.</p><div class="two"><button class="act pri" data-a="close">Annulla</button><button class="act danger" data-a="dodel">Elimina</button></div>'),
+    dodel:()=>{delete DB.cards[cur];save();$('dlg').close();go(null)}}[D.a]||(()=>{}))()});
+document.addEventListener('change',e=>{const t=e.target;
+  if(t.dataset.t)return showDiff(+t.dataset.t);
+  if(t.dataset.c){const c=card();c.manuale.controlli[+t.dataset.c].ok=t.checked;touch(c);return refresh()}
+  if(t.dataset.l){const c=card();c.manuale.lavori[+t.dataset.l].ok=t.checked;touch(c);return refresh()}
+  if(t.dataset.p)return soft();
+  const h={f_foto:f=>setFoto(f[0]),f_jeti:f=>readJeti(f),f_bak:f=>restore(f[0])}[t.id];
+  if(h&&t.files.length){const f=[...t.files];t.value='';h(f)}});
+document.addEventListener('input',e=>{const P=e.target.dataset.p;if(P&&cur){const [g,k]=P.split('.'),c=card(),v=e.target.value.trim();if(v)c.manuale[g][k]=v;else delete c.manuale[g][k];touch(c)}
+  if(e.target.id==='testo'&&cur){const c=card();c.manuale.testo=e.target.value;touch(c)}});
+document.addEventListener('toggle',e=>{const s=e.target.dataset&&e.target.dataset.s;if(s)e.target.open?open.add(s):open.delete(s)},true);
+addEventListener('popstate',()=>{if($('dlg').open)$('dlg').close();const m=fromUrl();open=new Set(['cdg']);m?page(m):home()});
+load();fromUrl()?page(fromUrl()):home();
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',()=>{const had=!!navigator.serviceWorker.controller;let done=false;
+  navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{});
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!done){done=true;toast('App aggiornata: chiudila e riaprila.')}})});
+</script>
+</body>
+</html>
