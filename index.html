@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-is3XAKVAHXhqjJiT5eKdjJI/HXQfd+kgIjDuXbnUgqk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-WsPcZsovO66p2phsBQ0CedQnt2cbkv1/5B1f9p3P6qc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>RZ Setup</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -83,6 +83,13 @@ header .crumb{margin-left:auto;font-size:12px;letter-spacing:.16em;color:#9fc0e6
 .chips button{flex:1 1 auto;min-height:44px;padding:8px 14px;border-radius:22px;border:1px solid #0a1420;background:var(--metal);color:#fff;font:inherit;font-size:15px;font-weight:700;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 3px 0 #0a1420}
 .chips button[aria-current=true]{background:linear-gradient(#158a45,#0c6a33);box-shadow:inset 0 2px 5px rgba(0,0,0,.4);transform:translateY(2px)}
 .al{display:inline-block;min-width:18px;height:18px;border-radius:9px;background:#ffd23f;color:#201800;font:800 13px/18px system-ui;text-align:center;margin-left:6px}
+.menu{float:right;position:relative;min-height:44px;margin:-4px 0 4px 12px;padding:8px 32px 8px 16px;border:1px solid #0a1420;border-radius:12px;background:var(--metal);box-shadow:var(--metal-sh);color:#fff;font:inherit;font-size:15px;font-weight:700}
+.menu::after{content:"";position:absolute;right:14px;top:50%;width:7px;height:7px;margin-top:-6px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.lnk{display:inline-block;padding:12px 0;color:var(--hd);font-weight:700}
+h4{font-size:15px;margin:14px 0 2px;color:var(--muted)}
+.srv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:12px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}.srv label{overflow-wrap:anywhere}
+.righe{margin-top:16px}.riga{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) auto;gap:8px;align-items:center;margin-top:8px}
+.x[data-a=copia]{padding:0;color:var(--hd)}
 /* barra in basso con i pomelli */
 .rail{position:fixed;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom) + 8px);z-index:20;display:flex;justify-content:space-around;max-width:520px;margin:0 auto;padding:8px 6px 6px;border-radius:28px;background:linear-gradient(180deg,#1c4a78,#0a1e34);border:1.5px solid #26507a;box-shadow:0 10px 30px rgba(0,0,0,.45)}
 .rail:empty{display:none}
@@ -125,7 +132,7 @@ body.wel main{max-width:none;min-height:100vh;min-height:100dvh;padding:calc(env
 const THEMES={blue:'Blu',light:'Chiaro',dark:'Scuro'};
 let theme='blue';try{const v=localStorage.getItem('rzSetupAspetto');if(THEMES[v])theme=v}catch(e){}
 document.documentElement.dataset.theme=theme;
-const VER='2.0';
+const VER='2.1';
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -180,10 +187,35 @@ function parseJeti(buf,file,fileDate){
 const KEY='rzSetup';
 const EMPTY=()=>({schema:1,cards:{},radio:{nomi:{},updatedAt:0},models:[],tolti:[]});
 /* template: campi da compilare a mano, uguali per tutti */
-const GEN=[['costruttore','Costruttore'],['apertura','Apertura alare (mm)'],['peso','Peso in volo (g)'],['superficie','Superficie alare (dm²)']];
-const ELE=[['ricevente','Ricevente'],['servi','Servi'],['motore','Motore'],['regolatore','Regolatore'],['elica','Elica'],['batteria','Batteria motore'],['battrx','Batteria ricevente / BEC'],['altro','Altro']];
+const GEN=[['costruttore','Costruttore'],['apertura','Apertura alare (mm)'],['pesokg','Peso in volo (kg)'],['superficie','Superficie alare (dm²)'],['link','Sito del costruttore']];
+const ELE=[['ricevente','Ricevente'],['motore','Motore'],['regolatore','Regolatore'],['elica','Elica'],['batteria','Batteria motore'],['battrx','Batteria ricevente / BEC'],['altro','Altro']];
 const SUP=['Alettoni','Flap','Elevatore','Timone','V-tail','Crow/butterfly'];   // stessi nomi di RZ Angle e RZ Hub
-const RIF=[['cdg','Baricentro (mm dal bordo d’attacco)'],['tol','Tolleranza baricentro (± mm)']].concat(SUP.flatMap((s,i)=>[['su'+i,s+' su (mm)'],['giu'+i,s+' giù (mm)']]));
+const CG=[['cdg','Baricentro (mm dal bordo d’attacco)'],['tol','Tolleranza baricentro (± mm)']];
+const sg=(n,l)=>[['su'+n,l+' su (mm)'],['giu'+n,l+' giù (mm)']];
+const CROW=[['su5','Crow/butterfly su (mm)'],['giu5','Crow/butterfly giù (mm)']];   // campi della V2.0, mostrati solo se compilati
+const TIPO={ali:['Alettoni',{0:'Nessuno',1:'1 servo',2:'2 servi',4:'4 servi'}],fla:['Flap',{0:'Nessuno',1:'1 servo',2:'2 servi',4:'4 servi'}],coda:['Coda',{n:'Normale',v:'A V',h2:'2 elevatori, 1 direzionale',h2v2:'2 elevatori, 2 direzionali',x:'Senza coda (delta)'}]};
+/* tipo di ala e di coda: dal file radio, oppure scelto a mano */
+function tipoRadio(j){if(!j)return null;const n=(a,b)=>new Set(j.servos.map(s=>s.c).filter(c=>c>=a&&c<=b)).size,W={0:[1,0],1:[2,0],3:[2,2],4:[4,2]}[j.wing]||[Math.min(4,n(257,260)),Math.min(4,n(261,264))],q=x=>x===3?4:x;
+  return {ali:String(q(W[0])),fla:String(q(W[1])),coda:j.tail===1?'v':!n(267,268)?'x':n(267,268)===2?(n(265,266)===2?'h2v2':'h2'):'n'}}
+const tipo=k=>Object.assign({ali:'2',fla:'0',coda:'n'},tipoRadio(k.jeti),k.manuale.tipo);
+/* campi di riferimento secondo il tipo di modello */
+function rifCampi(k){const T=tipo(k),R=k.manuale.rif,G=[['Baricentro',CG]];
+  if(T.ali==='4')G.push(['Alettoni',[...sg('ae','Esterni'),...sg('ai','Interni')]]);else if(T.ali!=='0')G.push(['Alettoni',sg(0,'Alettoni')]);
+  if(T.fla==='4')G.push(['Flap',[...sg('fe','Esterni'),...sg('fi','Interni')]]);else if(T.fla!=='0')G.push(['Flap',sg(1,'Flap')]);
+  if(T.coda==='v')G.push(['Coda a V',[...sg(4,'Come elevatore'),['vd','Come direzionale, per lato (mm)']]]);
+  else G.push([T.coda==='x'?'Elevatore (con le superfici dell’ala)':'Coda',T.coda==='x'?sg(2,'Elevatore'):[...sg(2,'Elevatore'),['su3','Direzionale, per lato (mm)']]]);
+  if(k.jeti&&k.jeti.servos.some(s=>s.c===279||s.c===280))G.push(['Aerofreni',[['aer','Apertura massima (mm)']]]);
+  if(T.ali!=='0'||T.fla!=='0'){const b=[];if(T.ali==='4')b.push(['bae','Alettoni esterni su (mm)'],['bai','Alettoni interni su (mm)']);else if(T.ali!=='0')b.push(['ba','Alettoni su (mm)']);
+    if(T.fla==='4')b.push(['bfe','Flap esterni giù (mm)'],['bfi','Flap interni giù (mm)']);else if(T.fla!=='0')b.push(['bf','Flap giù (mm)']);b.push(['be','Compensazione elevatore (mm, + giù)']);G.push(['Butterfly',b])}
+  const on=new Set(G.flatMap(g=>g[1].map(f=>f[0]))),ALL=[...sg(0,'Alettoni'),...sg('ae','Alettoni esterni'),...sg('ai','Alettoni interni'),...sg(1,'Flap'),...sg('fe','Flap esterni'),...sg('fi','Flap interni'),...sg(2,'Elevatore'),['su3','Direzionale (mm)'],['giu3','Direzionale, altro lato (mm)'],...sg(4,'Coda a V'),['vd','Coda a V, direzionale (mm)'],['aer','Aerofreni (mm)'],['ba','Butterfly, alettoni su (mm)'],['bae','Butterfly, alettoni esterni su (mm)'],['bai','Butterfly, alettoni interni su (mm)'],['bf','Butterfly, flap giù (mm)'],['bfe','Butterfly, flap esterni giù (mm)'],['bfi','Butterfly, flap interni giù (mm)'],['be','Butterfly, elevatore (mm)'],...CROW];
+  const old=ALL.filter(f=>!on.has(f[0])&&R[f[0]]);if(old.length)G.push(['Altri valori già scritti',old]);return G}
+/* un servo per ogni superficie: chiave = funzione, quindi resta giusto anche se cambia l’uscita */
+function serviRighe(k){const j=k.jeti,T=tipo(k),V=k.manuale.servi;let L;
+  if(j)L=j.servos.filter(s=>s.c!==271).map(s=>({c:s.c,o:s.o,l:servoName(j,s.c)}));
+  else{const n=(a,x)=>Array.from({length:+x},(_,i)=>a+i),C=[...n(257,T.ali),...n(261,T.fla),...({n:[267,265],v:[267,268],h2:[267,268,265],h2v2:[267,268,265,266],x:[]}[T.coda])];L=C.map(c=>({c,o:0,l:T.coda==='v'&&c>266?'Coda a V '+(c-266):SERVO[c]}))}
+  Object.keys(V).forEach(c=>{if(!L.some(x=>x.c===+c))L.push({c:+c,o:0,l:SERVO[c]||'Funzione '+c,no:1})});
+  const g=c=>c<=260?'Alettoni':c<=264?'Flap':c<=268?'Coda':c===279||c===280?'Aerofreni':'Altre funzioni',M=new Map();
+  L.sort((a,b)=>a.c-b.c).forEach(x=>{const y=g(x.c);if(!M.has(y))M.set(y,[]);M.get(y).push(x)});return [...M]}
 const newId=()=>'rzs'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const dec=v=>{const s=String(v??'').trim().replace(',','.');return s!==''&&Number.isFinite(+s)?+s:null};
 let DB=EMPTY(),noStore=false;
@@ -195,8 +227,12 @@ function cleanCard(c){c=obj(c);if(!okId(c.id))return null;const m=obj(c.manuale)
   return {app:'rz-setup',schema:1,id:c.id,name:str(c.name)||c.id,alias:[...new Set(arr(c.alias).map(str).filter(Boolean))].slice(0,20),nata:str(c.nata),updatedAt:num(c.updatedAt),importedAt:num(c.importedAt),jeti:j,
     foto:typeof c.foto==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(c.foto)?c.foto:'',
     misure:{cdg:cleanMis(obj(c.misure).cdg,['peso','cdg','ant','post']),esc:cleanMis(obj(c.misure).esc,['r','suS','suD','giuS','giuD','zero'])},
-    manuale:{nomi:texts(m.nomi),note:texts(m.note),controlli:/* tolti dalle pagine nella V2.0: i testi già scritti restano nei dati */arr(m.controlli).filter(x=>x&&typeof x.t==='string'&&x.t.trim()).map(x=>({t:x.t.slice(0,500),ok:!!x.ok})),testo:typeof m.testo==='string'?m.testo.slice(0,20000):'',
-      gen:texts(m.gen),ele:texts(m.ele),rif:texts(m.rif),lavori:arr(m.lavori).filter(x=>x&&typeof x.t==='string'&&x.t.trim()).map(x=>({d:/^\d{4}-\d\d-\d\d$/.test(x.d)?x.d:'',t:x.t.slice(0,1000),ok:!!x.ok}))}}}
+    manuale:{nomi:texts(m.nomi),note:texts(m.note),tipo:cleanTipo(m.tipo),servi:texts(m.servi),righe:Object.fromEntries(['gen','rif','ele'].map(g=>[g,arr(obj(m.righe)[g]).filter(x=>x&&(str(x.n)||str(x.v))).slice(0,100).map(x=>({n:str(x.n).slice(0,80),v:str(x.v).slice(0,300)}))])),controlli:/* tolti dalle pagine nella V2.0: i testi già scritti restano nei dati */arr(m.controlli).filter(x=>x&&typeof x.t==='string'&&x.t.trim()).map(x=>({t:x.t.slice(0,500),ok:!!x.ok})),testo:typeof m.testo==='string'?m.testo.slice(0,20000):'',
+      gen:oldPeso(texts(m.gen)),ele:oldServi(texts(m.ele)),rif:texts(m.rif),lavori:arr(m.lavori).filter(x=>x&&typeof x.t==='string'&&x.t.trim()).map(x=>({d:/^\d{4}-\d\d-\d\d$/.test(x.d)?x.d:'',t:x.t.slice(0,1000),ok:!!x.ok}))}}}
+const cleanTipo=o=>Object.fromEntries(Object.entries(texts(o)).filter(([k,v])=>TIPO[k]&&TIPO[k][1][v]));
+/* dati della V2.0: il peso era in grammi e i servi in un campo solo */
+function oldPeso(g){if(g.peso){const x=dec(g.peso);if(!g.pesokg)g.pesokg=x===null?g.peso:it(x>=50?x/1000:x);delete g.peso}return g}
+function oldServi(e){if(e.servi){e.altro=(e.altro?e.altro+' · ':'')+'Servi: '+e.servi;delete e.servi}return e}
 /* dalla più recente; senza data in fondo */
 const mTime=x=>{const a=/^(\d\d)\/(\d\d)\/(\d{4})$/.exec(x.data);return a?a[3]+a[2]+a[1]+(x.ora||'').padStart(5,'0'):''};
 function cleanMis(l,f){const s=new Set();return arr(l).filter(x=>x&&typeof x.uid==='string'&&x.uid&&!s.has(x.uid)&&s.add(x.uid)).map(x=>{const o={uid:x.uid.slice(0,200),data:str(x.data),ora:str(x.ora)};if(x.sup)o.sup=str(x.sup);if(x.no)o.no=true;  /* no = esclusa dall’utente */
@@ -365,8 +401,12 @@ const srcOf=u=>u.startsWith('angle-')?'RZ Angle':u.startsWith('hub-')?'RZ Hub':'
 const quando=x=>[x.data==='senza data'?'senza data':x.data,x.ora,srcOf(x.uid)].filter(Boolean).join(' · ');
 const sec=(id,title,sum,h)=>[{id,title,sum,h}];
 const imp='<button class="act pri" data-a="pickjeti">Importa file</button>';
-const fields=(g,F,v,two)=>`<div${two?' class="grid"':''}>${F.map(([k,l])=>`<div><label class="f" for="${g}_${k}">${esc(l)}</label><input type="text" id="${g}_${k}" data-p="${g}.${k}" maxlength="300"${g==='rif'||k==='peso'||k==='apertura'||k==='superficie'?' inputmode="decimal"':''} value="${esc(v[k]||'')}"></div>`).join('')}</div>`;
-const filled=(F,v)=>{const n=F.filter(([k])=>v[k]).length;return n?n+' di '+F.length:'da completare'};
+const fields=(g,F,v,two)=>`<div${two?' class="grid"':''}>${F.map(([k,l])=>`<div><label class="f" for="${g}_${k}">${esc(l)}</label><input type="text" id="${g}_${k}" data-p="${g}.${k}" maxlength="300"${g==='rif'||k==='pesokg'||k==='apertura'||k==='superficie'?' inputmode="decimal"':''} value="${esc(v[k]||'')}"></div>`).join('')}</div>`;
+/* righe aggiunte dall’utente: nome e valore, in ogni sezione da compilare */
+const righe=(k,g)=>`<div class="righe">${k.manuale.righe[g].map((x,i)=>`<div class="riga"><input type="text" data-x="${g}.${i}.n" maxlength="80" placeholder="Nome" aria-label="Nome della riga ${i+1}" value="${esc(x.n)}"><input type="text" data-x="${g}.${i}.v" maxlength="300" placeholder="Valore" aria-label="Valore della riga ${i+1}" value="${esc(x.v)}"><button class="x" data-a="delriga" data-g="${g}" data-i="${i}" aria-label="Togli la riga ${esc(x.n||String(i+1))}">Togli</button></div>`).join('')}<button class="act" data-a="addriga" data-g="${g}">+ Aggiungi riga</button></div>`;
+const contati=(k,g)=>{const M=k.manuale,n=Object.values(M[g]).filter(Boolean).length+M.righe[g].filter(x=>x.v).length+(g==='ele'?Object.values(M.servi).filter(Boolean).length:0);return n?n+(n===1?' compilato':' compilati'):'da completare'};
+const url=s=>{s=String(s||'').trim();if(!s)return '';try{const u=new URL(/^[a-z][a-z0-9+.-]*:/i.test(s)?s:'https://'+s);return /^https?:$/.test(u.protocol)&&u.hostname.includes('.')?u.href:''}catch(e){return ''}};
+const sito=k=>{const u=url(k.manuale.gen.link);return u?`<a class="lnk" href="${esc(u)}" target="_blank" rel="noopener noreferrer">Apri il sito del costruttore</a>`:''};
 const vsRif=(v,rif)=>{const x=dec(rif);return v===null||x===null?'':' (rif. '+it(x)+', '+(Math.round((Math.abs(v)-Math.abs(x))*100)>=0?'+':'−')+it(Math.abs(Math.abs(v)-Math.abs(x)))+')'};
 const noBtn=(g,x)=>`<button class="x" data-a="excl" data-g="${g}" data-u="${esc(x.uid)}">${x.no?'Riammetti':'Escludi misura'}</button>`;
 const escluse=(k,g)=>{const L=k.misure[g].filter(x=>x.no);return L.length?`<details class="old"><summary>Misure escluse (${L.length})</summary>${L.map(x=>`<div class="chk"><span class="g">${g==='cdg'?fmt(x.cdg)+' mm, '+fmt(x.peso)+' g':esc(x.sup||'Superficie')+', su '+fmt(x.suS)+' / '+fmt(x.suD)}<span class="orig">${esc(quando(x))}</span></span>${noBtn(g,x)}</div>`).join('')}</details>`:''};
@@ -377,17 +417,20 @@ function parts(k){const R=k.manuale.rif,C=k.misure.cdg.filter(x=>!x.no),E=k.misu
     :'<p class="muted">Nessuna misura. Arriva dalla bilancia (bilancia.csv).</p>'+imp;
   const row=x=>`<tr><td>Su</td><td>${fmt(x.suS)}</td><td>${fmt(x.suD)}</td></tr><tr><td>Giù</td><td>${fmt(x.giuS)}</td><td>${fmt(x.giuD)}</td></tr>`;
   const S=[...new Set(E.map(x=>x.sup||'Superficie'))].sort((a,b)=>(SUP.indexOf(a)+1||99)-(SUP.indexOf(b)+1||99));
-  const esc_=S.length?S.map(s=>{const L=E.filter(x=>(x.sup||'Superficie')===s),x=L[0],i=SUP.indexOf(s),rs=R['su'+i],rg=R['giu'+i];
-    return `<h3>${esc(s)}</h3><table class="st"><thead><tr><th></th><th>SX mm</th><th>DX mm</th></tr></thead><tbody><tr><td>Su</td><td>${fmt(x.suS)}${vsRif(x.suS,rs)}</td><td>${fmt(x.suD)}${vsRif(x.suD,rs)}</td></tr><tr><td>Giù</td><td>${fmt(x.giuS)}${vsRif(x.giuS,rg)}</td><td>${fmt(x.giuD)}${vsRif(x.giuD,rg)}</td></tr></tbody></table><p class="muted" style="margin:4px 0 0">${esc(quando(x))}${x.r!==null?' · raggio '+fmt(x.r)+' mm':''} ${noBtn('esc',x)}</p>
+  const esc_=S.length?S.map(s=>{const L=E.filter(x=>(x.sup||'Superficie')===s),x=L[0],i=SUP.indexOf(s),rs=R['su'+i],rg=R['giu'+i]||(i===3?rs:'');
+    const q=n=>[R['su'+n],R['giu'+n]].map(v=>v||'–').join(' / '),T4=(i===0&&tipo(k).ali==='4')||(i===1&&tipo(k).fla==='4'),e4=i===0?['ae','ai']:['fe','fi'],r4=T4&&e4.some(n=>R['su'+n]||R['giu'+n])?`<p style="margin:6px 0 0">Riferimento su / giù: esterni ${esc(q(e4[0]))}, interni ${esc(q(e4[1]))} mm</p>`:'';
+    return `<h3>${esc(s)}</h3><table class="st"><thead><tr><th></th><th>SX mm</th><th>DX mm</th></tr></thead><tbody><tr><td>Su</td><td>${fmt(x.suS)}${vsRif(x.suS,rs)}</td><td>${fmt(x.suD)}${vsRif(x.suD,rs)}</td></tr><tr><td>Giù</td><td>${fmt(x.giuS)}${vsRif(x.giuS,rg)}</td><td>${fmt(x.giuD)}${vsRif(x.giuD,rg)}</td></tr></tbody></table>${r4}<p class="muted" style="margin:4px 0 0">${esc(quando(x))}${x.r!==null?' · raggio '+fmt(x.r)+' mm':''} ${noBtn('esc',x)}</p>
     ${L.length>1?`<details class="old"><summary>Misure precedenti (${L.length-1})</summary>${L.slice(1).map(y=>`<p class="muted" style="margin:8px 0 0">${esc(quando(y))}</p><table class="st"><tbody>${row(y)}</tbody></table>`).join('')}</details>`:''}`}).join(''):'<p class="muted">Nessuna misura. Arrivano da RZ Angle o dal hub (escursioni.csv).</p>'+imp;
   const L=k.manuale.lavori,n=L.filter(x=>!x.ok).length,m=modelOf(k.id),j=k.jeti,S2=j?sections(j).filter(s=>s.rows.length):[],W=j?warnings(j):[];
   const live=new Set(S2.flatMap(s=>s.rows.map(r=>r.k))),lost=[...new Set([...Object.keys(k.manuale.nomi),...Object.keys(k.manuale.note)])].filter(x=>!live.has(x));
   const c0=DB.cards[k.id];
-  return {al:W.length,modello:[sec('gen','Dati generali',filled(GEN,k.manuale.gen),`${fields('gen',GEN,k.manuale.gen,1)}<button class="act" data-a="pickfoto">${k.foto?'Cambia foto':'Aggiungi foto'}</button>${k.foto?'<button class="act" data-a="delfoto">Togli foto</button>':''}
-    ${k.alias.length?`<p class="muted" style="margin:16px 0 0">Riconosciuto anche come: ${esc(k.alias.join(', '))} <button class="x" data-a="alias">Modifica</button></p>`:''}
-    ${c0&&!m?'<button class="act" data-a="rename">Cambia nome</button>':''}${c0&&!m&&DB.models.some(x=>!DB.cards[x.id])?'<button class="act" data-a="link">È un modello già in elenco</button>':''}${c0?'<button class="act danger" data-a="delcard">Elimina questa scheda</button>':''}`),
-    sec('rif','Valori di riferimento',filled(RIF,R).replace(/ di .*/,' valori'),'<p class="muted" style="margin:0">Quelli consigliati, dal manuale o scelti da te. Compila solo ciò che serve.</p>'+fields('rif',RIF,R,1)),
-    sec('ele','Elettronica',filled(ELE,k.manuale.ele),fields('ele',ELE,k.manuale.ele)),
+  const TR=tipoRadio(j),TT=tipo(k);
+  return {al:W.length,modello:[sec('gen','Dati generali',contati(k,'gen'),`${fields('gen',GEN,k.manuale.gen,1)}<div id="sito">${sito(k)}</div>${righe(k,'gen')}`),
+    sec('rif','Valori di riferimento',contati(k,'rif'),`<p class="muted" style="margin:0">Quelli consigliati, dal manuale o scelti da te. I campi seguono il tipo di modello.</p>
+    <h3>Tipo di modello</h3>${Object.entries(TIPO).map(([q,[l,O]])=>`<label class="f" for="tipo_${q}">${l}</label><select id="tipo_${q}" data-tipo="${q}">${TR?`<option value="">${esc(O[TR[q]])} (dalla radio)</option>`:''}${Object.entries(O).map(([v,x])=>`<option value="${v}"${(TR?k.manuale.tipo[q]:TT[q])===v?' selected':''}>${esc(x)}</option>`).join('')}</select>`).join('')}
+    ${rifCampi(k).map(([h,F])=>`<h3>${esc(h)}</h3>${fields('rif',F,R,1)}`).join('')}<h3>Altre righe</h3>${righe(k,'rif')}`),
+    sec('ele','Elettronica',contati(k,'ele'),`<h3 style="margin-top:0">Servi</h3>${serviRighe(k).map(([h,F],gi)=>`<h4>${esc(h)}</h4>${F.map(x=>{const own=k.manuale.nomi['servo:'+x.c];return `<div class="srv"><label for="srv_${x.c}">${esc(own||x.l)}<span class="orig">${x.no?'non è nel file radio':x.o?'uscita '+x.o+(own&&own!==x.l?' · '+esc(x.l):''):''}</span></label><input type="text" id="srv_${x.c}" data-s1="${x.c}" maxlength="120" placeholder="Tipo di servo" value="${esc(k.manuale.servi[x.c]||'')}"></div>`}).join('')}${F.length>1?`<button class="x" data-a="copia" data-c="${F.map(x=>x.c).join()}">Copia il primo nelle righe vuote</button>`:''}`).join('')||'<p class="muted">Scegli il tipo di modello in Riferimento, o importa il file della radio.</p>'}
+    <h3>Componenti</h3>${fields('ele',ELE,k.manuale.ele)}${righe(k,'ele')}`),
     sec('man','Manutenzione',L.length?n?n+' da fare':'tutto fatto':'vuota',`${L.map((x,i)=>[x,i]).sort((a,b)=>a[0].ok-b[0].ok||b[0].d.localeCompare(a[0].d)).map(([x,i])=>`<div class="chk"><label><input type="checkbox" data-l="${i}"${x.ok?' checked':''}><span>${esc(x.t)}<span class="orig">${x.d?esc(x.d.split('-').reverse().join('/')):'senza data'} · ${x.ok?'fatto':'da fare'}</span></span></label><button class="x" data-a="dellav" data-i="${i}" aria-label="Togli il lavoro: ${esc(x.t)}">Togli</button></div>`).join('')}
     <label class="f" for="nlav">Nuova riparazione, modifica o lavoro da fare</label><input type="text" id="nlav" maxlength="1000"><label class="f" for="ndata">Data</label><input type="date" id="ndata" value="${new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10)}"><button class="act" data-a="addlav">Aggiungi</button>`),
     sec('note','Note e dubbi','',`<label class="f" for="testo" style="margin-top:0">Si salvano da sole mentre scrivi</label><textarea id="testo" maxlength="20000">${esc(k.manuale.testo)}</textarea>`)].flat(),
@@ -399,7 +442,7 @@ function page(id){const m=modelOf(id),c=DB.cards[id];document.body.className='';
   if(!m&&!c){cur=null;rail();$('bk').textContent='';$('app').innerHTML=`<div class="card"><h1>Modello non trovato</h1><p>Su questo dispositivo non c’è un modello con id «${esc(id)}».</p><button class="act pri" data-a="home">Vai alla pagina iniziale</button></div>`;return}
   cur=id;$('bk').textContent=TABS[tab][0];const name=m?m.name:c.name;document.title=name+' – RZ Setup';
   const k=c||newCard(id,name),j=k.jeti,P=parts(k),L=P[tab],x=L.find(y=>y.id===sub[tab])||L[0];rail(P.al);
-  $('app').innerHTML=`<div class="card hero">${tab==='modello'&&x.id==='gen'&&k.foto?`<img class="foto" src="${k.foto}" alt="Foto di ${esc(name)}">`:''}<h1>${esc(name)}</h1>${tab==='radio'&&j?`<p class="muted" style="margin:0">File ${esc(j.file)}${j.fileDate?' del '+day(j.fileDate):''}<br>Importato il ${day(k.importedAt)} · firmware radio ${esc(j.tx)}</p>`:''}</div>
+  $('app').innerHTML=`<div class="card hero">${tab==='modello'&&c?'<button class="menu" data-a="azioni" aria-haspopup="dialog">Azioni</button>':''}${tab==='modello'&&x.id==='gen'&&k.foto?`<img class="foto" src="${k.foto}" alt="Foto di ${esc(name)}">`:''}<h1>${esc(name)}</h1>${tab==='radio'&&j?`<p class="muted" style="margin:0">File ${esc(j.file)}${j.fileDate?' del '+day(j.fileDate):''}<br>Importato il ${day(k.importedAt)} · firmware radio ${esc(j.tx)}</p>`:''}</div>
   ${L.length>1?`<div class="chips">${L.map(y=>`<button data-a="sub" data-v="${y.id}"${y===x?' aria-current="true"':''}>${esc(CHIP[y.id]||y.title)}${y.al?'<em class="al" role="img" aria-label="da controllare">!</em>':''}</button>`).join('')}</div>`:''}
   <section class="card" data-s="${x.id}"><h2>${esc(x.title)}${x.sum?`<span class="sum">${esc(x.sum)}</span>`:''}</h2>${x.h}${tab==='radio'&&j&&x.id!=='lost'?'<p class="muted" style="margin:12px 0 0">Tocca un nome sottolineato per cambiarlo o aggiungere una nota.</p>':''}</section>`}
 const refresh=()=>{const y=scrollY;cur?page(cur):$('tema')?setupPage():route();scrollTo(0,y)};
@@ -409,7 +452,10 @@ function route(){const q=new URLSearchParams(location.search),m=q.get('m');m?pag
 function goSetup(){try{history.pushState(null,'','?p=setup')}catch(e){}setupPage();scrollTo(0,0)}
 /* la scheda nasce alla prima cosa scritta o importata */
 function card(){const m=modelOf(cur);return DB.cards[cur]=DB.cards[cur]||newCard(cur,m?m.name:cur)}
-function dlg(h){$('dlg').innerHTML=h;$('dlg').showModal()}
+function dlg(h){if($('dlg').open)$('dlg').close();$('dlg').innerHTML=h;$('dlg').showModal()}
+/* tutte le azioni sulla scheda in un solo menu */
+function azioni(){const c=DB.cards[cur],m=modelOf(cur),b=(a,l,x)=>`<button class="act${x||''}" data-a="${a}" data-m="1">${l}</button>`;
+  dlg(`<h2>${esc(cardName(c))}</h2>${b('pickfoto',c.foto?'Cambia foto':'Aggiungi foto')}${c.foto?b('delfoto','Togli foto'):''}${m?'':b('rename','Cambia nome')}${c.alias.length?b('alias','Nomi ricordati'):''}${!m&&DB.models.some(x=>!DB.cards[x.id])?b('link','È un modello già in elenco'):''}${b('delcard','Elimina questa scheda',' danger')}<button class="act" data-a="close">Chiudi</button>`)}
 
 function edit(k,ctl,label){const c=DB.cards[cur],own=ctl?DB.radio.nomi[ctl]:c.manuale.nomi[k];
   dlg(`<h2>${esc(label)}</h2><label class="f" for="e_n">Nome scritto da te${ctl?' (vale per tutti i modelli)':''}</label><input type="text" id="e_n" maxlength="120" value="${esc(own||'')}" placeholder="${esc(label)}">
@@ -500,10 +546,13 @@ async function restore(f){let o;try{o=await readText(f)}catch(e){return toast('I
   if(save())toast(n?'Schede aggiornate dal backup: '+n+'.':'Le schede qui sono già le più recenti.');refresh()}
 
 /* ================= 7. Eventi ================= */
-document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const D=b.dataset;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const D=b.dataset;if(D.m)$('dlg').close();
   ({home:()=>go(null),tab:()=>{tab=D.v;page(cur);scrollTo(0,0)},sub:()=>{sub[tab]=D.v;page(cur);scrollTo(0,0)},imp:goSetup,pickjeti:()=>$('f_jeti').click(),pickbak:()=>$('f_bak').click(),backup,
     edit:()=>{const r=(DB.cards[cur].jeti?sections(DB.cards[cur].jeti):[]).flatMap(s=>s.rows).find(x=>x.k===D.k);edit(D.k,D.ctl,r?r.label:D.k)},
     saveedit:()=>saveEdit(D.k,D.ctl),close:()=>$('dlg').close(),doimport:doImport,link:linkDlg,dolink:doLink,newcard:()=>newDlg(),alias:aliasDlg,excl:()=>{const c=card(),x=c.misure[D.g].find(y=>y.uid===D.u);if(!x)return;if(x.no)delete x.no;else x.no=true;touch(c);refresh()},delalias:()=>{const c=DB.cards[cur];c.alias.splice(+D.i,1);touch(c);$('dlg').close();refresh()},docreate:doCreate,rename:()=>newDlg(1),dorename:doRename,pickfoto:()=>$('f_foto').click(),delfoto:()=>{const c=card();c.foto='';touch(c);refresh()},
+    azioni,addriga:()=>{const c=card(),L=c.manuale.righe[D.g];if(L.length>=100)return;const vuota=L.findIndex(x=>!x.n&&!x.v);if(vuota<0)L.push({n:'',v:''});touch(c);refresh();document.querySelector(`[data-x="${D.g}.${vuota<0?L.length-1:vuota}.n"]`).focus()},
+    delriga:()=>{const c=card();c.manuale.righe[D.g].splice(+D.i,1);touch(c);refresh()},
+    copia:()=>{const C=D.c.split(','),c=card(),S=c.manuale.servi,v=S[C[0]];if(!v)return toast('Scrivi prima il servo nella prima riga.');C.forEach(x=>{if(!S[x])S[x]=v});touch(c);refresh()},
     addlav:()=>{const x=$('nlav').value.trim();if(!x)return $('nlav').focus();const c=card();c.manuale.lavori.push({d:$('ndata').value,t:x,ok:false});touch(c);refresh()},
     dellav:()=>{const c=card();c.manuale.lavori.splice(+D.i,1);touch(c);refresh()},
     delcard:()=>dlg('<h2>Eliminare la scheda?</h2><p>Si perdono i dati importati, le misure, la foto e le note di questo modello su questo dispositivo. Il file Jeti e modelli.json non vengono toccati.</p><div class="two"><button class="act pri" data-a="close">Annulla</button><button class="act danger" data-a="dodel">Elimina</button></div>'),
@@ -513,10 +562,14 @@ document.addEventListener('change',e=>{const t=e.target;
   if(t.id==='scegli'){const v=t.value;t.value='';if(v==='+')return newDlg();if(v){tab='modello';sub.modello='gen';go(v)}return}
   if(t.id==='tema'){theme=t.value;document.documentElement.dataset.theme=theme;try{localStorage.setItem('rzSetupAspetto',theme)}catch(e){}return}
   if(t.dataset.l){const c=card();c.manuale.lavori[+t.dataset.l].ok=t.checked;touch(c);return refresh()}
-  if(t.dataset.p)return;
+  if(t.dataset.tipo){const c=card();if(t.value)c.manuale.tipo[t.dataset.tipo]=t.value;else delete c.manuale.tipo[t.dataset.tipo];touch(c);refresh();$('tipo_'+t.dataset.tipo).focus();return}
+  if(t.dataset.p||t.dataset.x||t.dataset.s1)return;
   const h={f_foto:f=>setFoto(f[0]),f_jeti:f=>readJeti(f),f_bak:f=>restore(f[0])}[t.id];
   if(h&&t.files.length){const f=[...t.files];t.value='';h(f)}});
-document.addEventListener('input',e=>{const P=e.target.dataset.p;if(P&&cur){const [g,k]=P.split('.'),c=card(),v=e.target.value.trim();if(v)c.manuale[g][k]=v;else delete c.manuale[g][k];touch(c)}
+document.addEventListener('input',e=>{const {p,x,s1}=e.target.dataset;
+  if(cur&&(p||x||s1)){const c=card(),M=c.manuale,v=e.target.value.trim(),put=(o,k)=>{if(v)o[k]=v;else delete o[k]};let g='ele';
+    if(p){const q=p.split('.');g=q[0];put(M[g],q[1])}else if(x){const q=x.split('.');g=q[0];M.righe[g][+q[1]][q[2]]=v}else put(M.servi,s1);
+    touch(c);const s=document.querySelector('#app .sum');if(s)s.textContent=contati(c,g);if(p==='gen.link')$('sito').innerHTML=sito(c)}
   if(e.target.id==='testo'&&cur){const c=card();c.manuale.testo=e.target.value;touch(c)}});
 addEventListener('popstate',()=>{if($('dlg').open)$('dlg').close();route()});
 load();route();

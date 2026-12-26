@@ -1,5 +1,11 @@
 # Storia delle modifiche
 
+## V2.1 (26/12/2026)
+- Dati generali: azioni raccolte in un menu, sito del costruttore, peso in kg (i valori in grammi vengono convertiti).
+- Riferimento: i campi seguono il tipo di ala e di coda, letto dal file radio o scelto a mano. Butterfly con alettoni, flap e compensazione dell'elevatore.
+- Elettronica: un servo per ogni superficie, con copia rapida. Il vecchio campo «Servi» passa in «Altro».
+- «+ Aggiungi riga» in Dati generali, Riferimento ed Elettronica. Il contatore si aggiorna mentre si scrive.
+
 ## V2.0 (26/12/2026)
 - Pagina di benvenuto nello stile di RZ Flight Dashboard: modello dalla tendina, Importa file, Salva backup, Apri backup, Set up.
 - Scheda a sezioni invece dell'elenco: Modello (dati generali, riferimento, elettronica, manutenzione, note), Set Up (baricentro e peso, escursioni), Radio.

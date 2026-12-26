@@ -17,16 +17,17 @@ Il template è uguale per tutti: dati generali, baricentro, escursioni, valori d
 RZ Ballast Archive non è necessario: serve solo ai modelli con zavorra. Se il nome non è riconosciuto l'app chiede una volta a quale modello appartiene e lo ricorda (`alias`).
 
 ## Stato
-- **Fase 1 (V2.0)**: scheda completa e importazione dei file scelti a mano. I dati restano sul dispositivo (con backup). Le app che leggono `modelli.json` non vedono ancora i modelli nati qui.
+- **Fase 1 (V2.1)**: scheda completa e importazione dei file scelti a mano. I dati restano sul dispositivo (con backup). Le app che leggono `modelli.json` non vedono ancora i modelli nati qui.
 - Fase 2: collegamento a «RZ Dati», aggiunta dei modelli nuovi a `modelli.json`, tag NFC (il link `?m=<id modello>` funziona già).
 - Fase 3: voli e misure letti da soli.
 
 ## Più avanti
 - RZ Hub: alzare il limite di 12 modelli (prima va controllata la memoria) e lista a scorrere per sceglierli.
+- Allegare un PDF a un modello (con il collegamento al Drive).
 - RZ Angle: creare un modello nuovo direttamente dall'app.
 
 ## Dati di una scheda (sarà `setup/<id>.json`)
-`{app:"rz-setup", schema:1, id, name, alias, nata, updatedAt, importedAt, jeti:{…}, misure:{cdg:[…], esc:[…]}, manuale:{nomi, note, controlli, testo, gen, ele, rif, lavori}, foto}`
+`{app:"rz-setup", schema:1, id, name, alias, nata, updatedAt, importedAt, jeti:{…}, misure:{cdg:[…], esc:[…]}, manuale:{nomi, note, controlli, testo, gen, ele, rif, lavori, tipo, servi, righe}, foto}`
 - `jeti`: dati del file radio. Ogni importazione lo sostituisce per intero. I numeri di serie non vengono salvati.
 - `misure`: ogni riga una volta sola (`uid`), dalla più recente. `no:true` = esclusa dall'utente.
 - `manuale`: solo ciò che scrive l'utente. L'importazione non lo tocca mai. Le chiavi seguono la funzione (`servo:257` = Alettone 1), non la posizione.
