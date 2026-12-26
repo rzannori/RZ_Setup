@@ -1,5 +1,11 @@
 # Storia delle modifiche
 
+## V2.0 (26/12/2026)
+- Pagina di benvenuto nello stile di RZ Flight Dashboard: modello dalla tendina, Importa file, Salva backup, Apri backup, Set up.
+- Scheda a sezioni invece dell'elenco: Modello (dati generali, riferimento, elettronica, manutenzione, note), Set Up (baricentro e peso, escursioni), Radio.
+- Set up generale con l'aspetto Blu, Chiaro o Scuro.
+- Tolti i controlli a terra (i testi già scritti restano nei dati e nel backup).
+
 ## V1.2 (26/12/2026)
 - Un solo pulsante «Importa file» per tutti i tipi di file; l'elenco mostra solo i modelli con una scheda.
 

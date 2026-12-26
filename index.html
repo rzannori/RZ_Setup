@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-ZHXBe2Nldtpz0n/TOivBxNad9gJ1Zy1vJoQX9oNSslM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-is3XAKVAHXhqjJiT5eKdjJI/HXQfd+kgIjDuXbnUgqk='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>RZ Setup</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -16,12 +16,13 @@
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="icon" href="icons/icon-192.png">
 <style>
-/* Colori e pulsanti come RZ Ballast Archive v25 */
-:root{color-scheme:light dark;--bg:#e9eff5;--card:#fff;--ink:#0f2233;--muted:#566a7e;--acc:#0f8a40;--led:#19b956;--line:#dbe4ed;--h1:#0c1e30;--h2:#14405f;--warn:#9a5b00;--warnbg:#fff3dc;--shadow:0 4px 16px rgba(12,30,48,.08);
+/* Colori, pulsanti, benvenuto e barra come RZ Flight Dashboard */
+:root{color-scheme:light;--hd:#0f8a40;--bg:#e9eff5;--card:#fff;--ink:#0f2233;--muted:#566a7e;--acc:#0f8a40;--led:#19b956;--line:#dbe4ed;--h1:#0c1e30;--h2:#14405f;--warn:#9a5b00;--warnbg:#fff3dc;--shadow:0 4px 16px rgba(12,30,48,.08);
 --metal:linear-gradient(#5d7390,#2c3d52 48%,#1f2e40 52%,#33465c);--metal-sh:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -2px 3px rgba(0,0,0,.5),0 4px 0 #0a1420,0 8px 12px rgba(0,0,0,.35);--metal-dn:inset 0 2px 5px rgba(0,0,0,.6),0 1px 0 #0a1420,0 3px 6px rgba(0,0,0,.35)}
-@media(prefers-color-scheme:dark){:root{--bg:#0b1622;--card:#132333;--ink:#e6eef6;--muted:#9db0c3;--acc:#35d073;--line:#26394c;--warn:#ffc561;--warnbg:#33270f;--shadow:none}}
+:root[data-theme=blue]{color-scheme:dark;--bg:#0b1a2b;--card:#102a43;--ink:#cfe3ff;--muted:#8db1de;--acc:#3ddc8a;--hd:#58b4ff;--line:#26507a;--h1:#081726;--h2:#0f3a63;--warn:#ffd23f;--warnbg:#2f2c14;--shadow:0 4px 16px rgba(0,0,0,.35)}
+:root[data-theme=dark]{color-scheme:dark;--bg:#1b1f25;--card:#242931;--ink:#eef3f9;--muted:#9aa9bb;--acc:#2ee884;--hd:#2ee6d6;--line:#3a434f;--h1:#14181d;--h2:#2b3a44;--warn:#ffd23f;--warnbg:#38321a;--shadow:0 4px 16px rgba(0,0,0,.35)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;font:16px/1.4 -apple-system,system-ui,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);padding-bottom:calc(env(safe-area-inset-bottom) + 24px)}
+body{margin:0;font:16px/1.4 -apple-system,system-ui,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);padding-bottom:calc(env(safe-area-inset-bottom) + 116px)}
 header{position:sticky;top:0;z-index:5;background:linear-gradient(135deg,var(--h1),var(--h2));color:#fff;padding:calc(env(safe-area-inset-top) + 6px) 16px 6px}
 header button{display:flex;align-items:center;gap:10px;min-height:44px;background:none;border:0;color:#fff;font:inherit;font-weight:800;letter-spacing:.08em;font-size:15px;text-transform:uppercase;padding:0}
 main{max-width:760px;margin:0 auto;padding:14px}
@@ -30,10 +31,8 @@ h1{font-size:26px;line-height:1.15;margin:0 0 4px;overflow-wrap:anywhere}
 .muted{color:var(--muted);font-size:14px}
 .warn{background:var(--warnbg);color:var(--warn);border-radius:12px;padding:10px 12px;margin:10px 0 0;font-size:14px}
 .warn ul{margin:4px 0 0;padding-left:20px}
-h2{margin:0 0 8px;font-size:14px;color:var(--acc)}
-.mod{display:flex;align-items:center;gap:10px;width:100%;min-height:58px;padding:10px 0;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:left}
-.mod:last-child{border:0}.mod b{display:block;font-size:18px;overflow-wrap:anywhere}.mod span.g{flex:1;min-width:0}
-.mod::after{content:"›";font-size:24px;color:var(--muted)}
+h2{display:flex;align-items:baseline;gap:8px;margin:0 0 10px;font-size:15px;letter-spacing:.06em;text-transform:uppercase;color:var(--hd)}
+dialog h2{display:block;letter-spacing:0;text-transform:none}
 button.act{position:relative;background:var(--metal);color:#e9f4ff;border:1px solid #0a1420;border-radius:12px;font:inherit;font-size:15px;font-weight:800;text-shadow:0 -1px 0 rgba(0,0,0,.6);box-shadow:var(--metal-sh);width:100%;padding:13px 14px 13px 32px;margin-top:12px;transition:transform .08s}
 button.act:active{transform:translateY(3px);box-shadow:var(--metal-dn)}
 button.act::before{content:"";position:absolute;left:14px;top:50%;width:9px;height:9px;margin-top:-4.5px;border-radius:50%;background:#173a26;box-shadow:inset 0 1px 2px rgba(0,0,0,.8)}
@@ -56,12 +55,12 @@ td.n{white-space:nowrap}
 button.nm{display:inline-block;min-height:32px;text-align:left;background:none;border:0;padding:0;font:inherit;font-weight:650;color:inherit;text-decoration:underline;text-decoration-color:var(--acc);text-decoration-thickness:2px;text-underline-offset:4px}
 /* tabelle a colonne: nome sopra, valori sotto, così 3 fasi stanno nello schermo */
 table.st{table-layout:fixed}table.st td,table.st th{padding-left:0;white-space:normal;overflow-wrap:anywhere}table.st tr.h td{border-bottom:0;padding-bottom:0}table.st tr.v td{padding-top:3px}
-.th{width:56px;height:42px;object-fit:cover;border-radius:8px;flex:none}.foto{display:block;width:100%;max-height:280px;object-fit:cover;border-radius:12px;margin:0 0 12px}
-.sum{margin-left:auto;padding:0 12px 0 8px;font-size:14px;font-weight:400;color:var(--muted);text-align:right}
+.foto{display:block;width:100%;max-height:280px;object-fit:cover;border-radius:12px;margin:0 0 12px}
+.sum{margin-left:auto;font-size:14px;font-weight:400;letter-spacing:0;text-transform:none;color:var(--muted);text-align:right}
 .big{font-size:32px;font-weight:750;line-height:1.1;font-variant-numeric:tabular-nums}.big small{font-size:16px;font-weight:500;color:var(--muted)}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.grid label.f{display:flex;align-items:flex-end;min-height:38px}
 details.old{margin-top:8px}details.old summary{min-height:44px;padding:8px 0;font-size:15px;font-weight:600}
-h3{font-size:16px;margin:16px 0 4px}.grp{margin:22px 2px 8px;font-size:15px;font-weight:700;color:var(--muted)}
+h3{font-size:16px;margin:16px 0 4px}
 .orig,.nt{display:block;font-size:13px;color:var(--muted)}.nt{color:var(--acc);white-space:pre-wrap;overflow-wrap:anywhere}
 .chk{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
 .chk label{flex:1;display:flex;gap:12px;min-height:32px}.chk input{width:24px;height:24px;flex:none;accent-color:var(--led);margin:0}
@@ -74,15 +73,47 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 dialog h2{font-size:19px;color:var(--ink)}
 .file{border-top:1px solid var(--line);padding:12px 0}
 .diff{font-size:14px;margin:8px 0 0;padding-left:20px}.diff del{color:var(--muted)}
-#msg{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 20px);transform:translateX(-50%);width:max-content;max-width:90vw;background:#0c1e30;color:#fff;border:1px solid #47617c;border-radius:12px;padding:12px 16px;z-index:20}
+#msg{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 108px);transform:translateX(-50%);width:max-content;max-width:90vw;background:#0c1e30;color:#fff;border:1px solid #47617c;border-radius:12px;padding:12px 16px;z-index:40}
 #msg:empty{display:none}
-@media print{header,button.act,.x{display:none}.card{box-shadow:none;padding:0}details>*{display:block}}
+/* testata */
+header .crumb{margin-left:auto;font-size:12px;letter-spacing:.16em;color:#9fc0e6;white-space:nowrap}header button{width:100%}header img{height:30px;width:auto}
+.hero{border-left:4px solid var(--hd)}
+/* sezioni: una alla volta */
+.chips{display:flex;flex-wrap:wrap;gap:10px 8px;margin:0 0 18px}
+.chips button{flex:1 1 auto;min-height:44px;padding:8px 14px;border-radius:22px;border:1px solid #0a1420;background:var(--metal);color:#fff;font:inherit;font-size:15px;font-weight:700;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 3px 0 #0a1420}
+.chips button[aria-current=true]{background:linear-gradient(#158a45,#0c6a33);box-shadow:inset 0 2px 5px rgba(0,0,0,.4);transform:translateY(2px)}
+.al{display:inline-block;min-width:18px;height:18px;border-radius:9px;background:#ffd23f;color:#201800;font:800 13px/18px system-ui;text-align:center;margin-left:6px}
+/* barra in basso con i pomelli */
+.rail{position:fixed;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom) + 8px);z-index:20;display:flex;justify-content:space-around;max-width:520px;margin:0 auto;padding:8px 6px 6px;border-radius:28px;background:linear-gradient(180deg,#1c4a78,#0a1e34);border:1.5px solid #26507a;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.rail:empty{display:none}
+.rail button{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:68px;border:0;background:none;padding:0;color:#cfe3ff;font:inherit;font-size:13px;font-weight:700}
+.rail .al{position:absolute;top:-2px;right:8px;z-index:3}
+.kn,.wk{position:relative;display:block;border-radius:50%;color:var(--kc);background:conic-gradient(from 210deg,#f3f8ff,#6c8199 18%,#b5c6d9 40%,#f3f8ff 55%,#566b82 78%,#d5e3f2);box-shadow:0 0 0 2px #0a1420,0 6px 10px rgba(0,0,0,.5)}
+.kn{width:46px;height:46px}.kn::before,.wk::before{content:"";position:absolute;inset:9%;border-radius:50%;background:radial-gradient(circle at 35% 28%,#243a52,#0a1626 70%);box-shadow:inset 0 4px 10px rgba(0,0,0,.8)}
+.kn svg,.wk svg{position:absolute;inset:0;margin:auto;width:46%;height:46%;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.rail [aria-current=true]{color:#fff}.rail [aria-current=true] .kn{box-shadow:0 0 0 2px #0a1420,0 0 18px 4px var(--kc)}
+/* benvenuto */
+body.wel{background:#0a1f36;padding:0}body.wel header,body.wel .rail{display:none}
+body.wel main{max-width:none;min-height:100vh;min-height:100dvh;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 14px);display:flex;flex-direction:column;align-items:center;color:#cfe3ff;background:linear-gradient(rgba(88,180,255,.05) 1px,transparent 1px) 0 0/100px 100px,linear-gradient(90deg,rgba(88,180,255,.05) 1px,transparent 1px) 0 0/100px 100px,radial-gradient(ellipse at 50% 42%,#15406a 0,#0a1f36 55%,#040a12 100%)}
+.wlogo{height:40px;width:auto;align-self:flex-start;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))}
+.wel h1{margin:10px 0 6px;font-size:clamp(38px,11vw,64px);font-weight:900;letter-spacing:.08em;line-height:1;text-transform:uppercase;text-align:center;background:linear-gradient(#fff 0 46%,#cde8ff 48%,#5fa9f0 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #0a3264)}
+.wsub{margin:0;font-size:14px;font-weight:600;color:#a9c8ec;text-align:center}
+.wpil{flex:1 1 180px;min-height:140px;max-height:min(42vh,420px);width:100%;object-fit:contain;margin:14px 0;filter:drop-shadow(0 14px 20px rgba(0,0,0,.5))}
+.wsel{width:100%;max-width:440px}.wsel label{display:block;font-size:15px;font-weight:700;margin:0 0 6px;color:#fff}
+.wsel select{height:54px;padding:0 14px;font-size:18px;font-weight:700;color:#fff;background:#102a43;border:2px solid #58b4ff;border-radius:14px}
+.wkr{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:100%;max-width:440px;margin:22px 0 14px}
+.wkr button{display:flex;flex-direction:column;align-items:center;gap:10px;border:0;background:none;padding:0;color:#fff;font:inherit;font-size:14px;font-weight:700;line-height:1.2}
+.wk{width:62px;height:62px;box-shadow:0 6px 0 #0a1420,0 12px 18px rgba(0,0,0,.5)}.wkr button:active .wk{transform:translateY(4px)}
+.wfoot{margin:0;font-size:13px;color:#a9c8ec;text-align:center}
+@media(min-width:900px){.wk{width:84px;height:84px}.wsel,.wkr{max-width:560px}}
+@media print{.rail,.chips,header,button.act,.x{display:none}.card{box-shadow:none;padding:0}details>*{display:block}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<header><button data-a="home" aria-label="RZ Setup, torna all'elenco"><span id="bk" aria-hidden="true"></span><span>RZ Setup</span></button></header>
+<header><button data-a="home" aria-label="RZ Setup, vai alla pagina iniziale"><img src="icons/logo.webp" alt=""><span>RZ Setup</span><span class="crumb" id="bk"></span></button></header>
 <main id="app"></main>
+<nav class="rail" id="rail" aria-label="Sezioni"></nav>
 <dialog id="dlg"></dialog>
 <div id="msg" role="status"></div>
 <input type="file" id="f_jeti" multiple hidden aria-label="File da importare">
@@ -90,7 +121,11 @@ dialog h2{font-size:19px;color:var(--ink)}
 <input type="file" id="f_bak" hidden aria-label="File di backup">
 <script>
 'use strict';
-const VER='1.2';
+/* aspetto: Blu (predefinito), Chiaro, Scuro, come RZ Flight Dashboard */
+const THEMES={blue:'Blu',light:'Chiaro',dark:'Scuro'};
+let theme='blue';try{const v=localStorage.getItem('rzSetupAspetto');if(THEMES[v])theme=v}catch(e){}
+document.documentElement.dataset.theme=theme;
+const VER='2.0';
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -160,7 +195,7 @@ function cleanCard(c){c=obj(c);if(!okId(c.id))return null;const m=obj(c.manuale)
   return {app:'rz-setup',schema:1,id:c.id,name:str(c.name)||c.id,alias:[...new Set(arr(c.alias).map(str).filter(Boolean))].slice(0,20),nata:str(c.nata),updatedAt:num(c.updatedAt),importedAt:num(c.importedAt),jeti:j,
     foto:typeof c.foto==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(c.foto)?c.foto:'',
     misure:{cdg:cleanMis(obj(c.misure).cdg,['peso','cdg','ant','post']),esc:cleanMis(obj(c.misure).esc,['r','suS','suD','giuS','giuD','zero'])},
-    manuale:{nomi:texts(m.nomi),note:texts(m.note),controlli:arr(m.controlli).filter(x=>x&&typeof x.t==='string'&&x.t.trim()).map(x=>({t:x.t.slice(0,500),ok:!!x.ok})),testo:typeof m.testo==='string'?m.testo.slice(0,20000):'',
+    manuale:{nomi:texts(m.nomi),note:texts(m.note),controlli:/* tolti dalle pagine nella V2.0: i testi già scritti restano nei dati */arr(m.controlli).filter(x=>x&&typeof x.t==='string'&&x.t.trim()).map(x=>({t:x.t.slice(0,500),ok:!!x.ok})),testo:typeof m.testo==='string'?m.testo.slice(0,20000):'',
       gen:texts(m.gen),ele:texts(m.ele),rif:texts(m.rif),lavori:arr(m.lavori).filter(x=>x&&typeof x.t==='string'&&x.t.trim()).map(x=>({d:/^\d{4}-\d\d-\d\d$/.test(x.d)?x.d:'',t:x.t.slice(0,1000),ok:!!x.ok}))}}}
 /* dalla più recente; senza data in fondo */
 const mTime=x=>{const a=/^(\d\d)\/(\d\d)\/(\d{4})$/.exec(x.data);return a?a[3]+a[2]+a[1]+(x.ora||'').padStart(5,'0'):''};
@@ -172,7 +207,6 @@ function cleanDB(o){o=obj(o);const r=EMPTY();Object.values(obj(o.cards)).forEach
   r.radio={nomi:texts(obj(o.radio).nomi),updatedAt:num(obj(o.radio).updatedAt)};r.models=cleanModels(o.models);r.tolti=arr(o.tolti).filter(okId);return r}
 function load(){try{const t=localStorage.getItem(KEY);if(t)DB=cleanDB(JSON.parse(t))}catch(e){noStore=true}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(DB));noStore=false;return true}catch(e){noStore=true;toast('Attenzione: il telefono non ha salvato i dati. Fai subito un backup.');return false}}
-const daAgg=id=>!modelOf(id);   // non ancora nell'elenco comune modelli.json: lo aggiungerà il collegamento al Drive (fase 2)
 function touch(c){c.updatedAt=Math.max(Date.now(),c.updatedAt+1);save()}
 
 /* ================= 3. Nomi e testi ================= */
@@ -295,21 +329,29 @@ function diff(a,b){const flat=j=>{const o=new Map();sections(j).forEach(s=>s.row
 const p2=n=>String(n).padStart(2,'0');
 const day=t=>{if(!t)return '';const d=new Date(t);return p2(d.getDate())+'/'+p2(d.getMonth()+1)+'/'+d.getFullYear()+' '+p2(d.getHours())+':'+p2(d.getMinutes())};
 const norm=s=>String(s||'').normalize('NFD').replace(/[^\p{L}\p{N}]/gu,'').toUpperCase();
-let cur=null,open=new Set(['cdg']),toastT=0;
+let cur=null,toastT=0;
 function toast(t){$('msg').textContent=t;clearTimeout(toastT);toastT=setTimeout(()=>{$('msg').textContent=''},5000)}
 const modelOf=id=>DB.models.find(m=>m.id===id);
 const cardName=c=>(modelOf(c.id)||c).name;
 function rows(){const r=DB.models.map(m=>({id:m.id,name:m.name,c:DB.cards[m.id]}));
   Object.values(DB.cards).forEach(c=>{if(!modelOf(c.id))r.push({id:c.id,name:c.name,c})});return r.sort((a,b)=>(!!b.c-!!a.c)||a.name.localeCompare(b.name,'it'))}
-function home(){cur=null;$('bk').textContent='';document.title='RZ Setup';
+const ICO={home:'<path d="M3 11l9-8 9 8M6 9v11h12V9M10 20v-6h4v6"/>',modello:'<path d="M12 3v18M12 8L2 13v2l10-2 10 2v-2zM8 20h8"/>',setup:'<path d="M12 4v16M6 20h12M4 8h16M4 8l-2 6h5zM20 8l-3 6h5z"/>',radio:'<path d="M4 10h16v10H4zM12 10V3M8 15h.01M16 15h.01M11 17h2"/>',
+  file:'<path d="M12 3v12M7 10l5 5 5-5M4 20h16"/>',su:'<path d="M4 7l8-4 8 4v10l-8 4-8-4zM8 12l3 3 5-6"/>',giu:'<path d="M4 12a8 8 0 1 0 3-6M4 3v5h5M12 8v5l3 2"/>',set:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>'};
+const ico=(k,cl,c)=>`<span class="${cl}" style="--kc:${c}" aria-hidden="true"><svg viewBox="0 0 24 24">${ICO[k]}</svg></span>`;
+/* sezioni della scheda: pomelli in basso, poi pulsanti; si vede una parte alla volta */
+const TABS={modello:['Modello','#2be06a'],setup:['Set Up','#ffb347'],radio:['Radio','#58b4ff']};
+let tab='modello',sub={modello:'gen',setup:'cdg',radio:'servi'};
+const rail=al=>{$('rail').innerHTML=`<button data-a="home">${ico('home','kn','#2be06a')}Home</button>`+(cur?Object.keys(TABS).map(k=>`<button data-a="tab" data-v="${k}"${k===tab?' aria-current="true"':''}>${ico(k,'kn',TABS[k][1])}${TABS[k][0]}${k==='radio'&&al?'<em class="al" role="img" aria-label="da controllare">!</em>':''}</button>`).join(''):'')};
+function home(){cur=null;document.body.className='wel';document.title='RZ Setup';rail();
   const r=rows().filter(x=>x.c);   // solo le schede: i modelli dell’elenco comune senza scheda servono solo a riconoscere i nomi
-  const src=c=>[c.jeti&&'radio',c.misure.cdg.length&&'baricentro',c.misure.esc.length&&'escursioni'].filter(Boolean).join(', ');
-  $('app').innerHTML=`<div class="card"><h1>I miei modelli</h1>${r.length?r.map(x=>`<button class="mod" data-a="open" data-id="${esc(x.id)}">${x.c&&x.c.foto?`<img class="th" src="${x.c.foto}" alt="">`:''}<span class="g"><b>${esc(x.name)}</b><span class="muted">${x.c?(src(x.c)?'Dati: '+src(x.c):'Scheda da completare'):'Scheda non ancora iniziata'}</span></span></button>`).join('')
-    :'<p class="muted">Non c’è ancora nessuna scheda. Importa un file: della radio (.jsn), della bilancia o di RZ Angle (.csv).</p>'}</div>
-  <div class="card"><button class="act pri" data-a="pickjeti" style="margin-top:0">Importa file</button><p class="muted">Scegli uno o più file: l’app capisce da sola di che tipo sono. Se il modello è nuovo crea la scheda, se c’è già la aggiorna.</p>
-  <button class="act" data-a="newcard">Nuova scheda a mano</button></div>
-  <div class="card"><h2>Copia di sicurezza</h2><p class="muted">Per ora i dati sono solo su questo dispositivo.</p><div class="two"><button class="act" data-a="backup">Salva backup</button><button class="act" data-a="pickbak">Apri backup</button></div></div>
-  <p class="muted">RZ Setup ${VER}</p>`}
+  $('app').innerHTML=`<img class="wlogo" src="icons/logo.webp" alt="RZ"><h1>RZ Setup</h1><p class="wsub">Schede setup dei modelli RC</p><img class="wpil" src="icons/pilot.png" alt="">
+  <div class="wsel"><label for="scegli">Seleziona modello</label><select id="scegli"><option value="">${r.length?'Scegli tra '+r.length+(r.length===1?' modello':' modelli'):'Nessun modello: importa un file'}</option>${r.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')}<option value="+">+ Nuova scheda a mano</option></select></div>
+  <div class="wkr"><button data-a="pickjeti">${ico('file','wk','#2be06a')}Importa file</button><button data-a="backup">${ico('su','wk','#58b4ff')}Salva backup</button><button data-a="pickbak">${ico('giu','wk','#b78bff')}Apri backup</button><button data-a="imp">${ico('set','wk','#ffb347')}Set up</button></div>
+  <p class="wfoot">I dati restano su questo dispositivo · V${VER}</p>`}
+/* Set up generale dell’app */
+function setupPage(){cur=null;document.body.className='';document.title='Set up – RZ Setup';$('bk').textContent='Set up';rail();
+  $('app').innerHTML=`<div class="card"><h2>Aspetto</h2><label class="f" for="tema">Colori dell’app</label><select id="tema">${Object.entries(THEMES).map(([k,v])=>`<option value="${k}"${k===theme?' selected':''}>${v}</option>`).join('')}</select></div>
+  <div class="card"><h2>Informazioni</h2><p style="margin:0">RZ Setup V${VER} · schede: ${Object.keys(DB.cards).length}</p><p class="muted" style="margin:6px 0 0">I dati sono solo su questo dispositivo. Per portarli su un altro usa «Salva backup» e «Apri backup» nella pagina iniziale.</p></div>`}
 const btn=(k,t,ctl)=>`<button class="nm" data-a="edit" data-k="${esc(k)}"${ctl?` data-ctl="${ctl}"`:''}>${esc(t)}</button>`;
 function secHtml(s,c){const N=c.manuale.nomi,O=c.manuale.note,n=s.rows[0].cells.length,st=n>1,cols=st?s.cols.slice(-n):s.cols;
   const body=s.rows.map(r=>{const own=r.ctl?DB.radio.nomi[r.ctl]:N[r.k];
@@ -317,63 +359,54 @@ function secHtml(s,c){const N=c.manuale.nomi,O=c.manuale.note,n=s.rows[0].cells.
     const nm=btn(r.k,own||r.label,r.ctl)+(own&&own!==r.label?`<span class="orig">${esc(r.label)}</span>`:'')+(O[r.k]?`<span class="nt">${esc(O[r.k])}</span>`:'');
     const vals=one?`<td colspan="${r.cells.length}">${esc(r.cells[0])} <span class="muted">(tutte le fasi)</span></td>`:r.cells.map(x=>`<td>${esc(x)}</td>`).join('');
     return st?`<tr class="h"><td colspan="${r.cells.length}">${r.pre?`<span class="muted">Uscita ${esc(r.pre)} · </span>`:''}${nm}</td></tr><tr class="v">${vals}</tr>`:`<tr>${r.pre?`<td class="n">${esc(r.pre)}</td>`:''}<td>${nm}</td>${vals}</tr>`}).join('');
-  return `<details class="card" data-s="${s.id}"${open.has(s.id)?' open':''}><summary>${esc(s.title)}</summary><div class="in"><div class="tw"><table${st?` class="st"${n>4&&s.modes?` style="min-width:${n*92}px"`:''}`:''}><thead><tr>${cols.map((x,i)=>`<th scope="col"${st&&s.w?` style="width:${s.w[i]}%"`:''}>${esc(x)}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>${s.foot?`<p class="muted">${esc(s.foot)}</p>`:''}</div></details>`}
+  return sec(s.id,s.title,'',`<div class="tw"><table${st?` class="st"${n>4&&s.modes?` style="min-width:${n*92}px"`:''}`:''}><thead><tr>${cols.map((x,i)=>`<th scope="col"${st&&s.w?` style="width:${s.w[i]}%"`:''}>${esc(x)}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>${s.foot?`<p class="muted">${esc(s.foot)}</p>`:''}`)}
 const fmt=v=>v===null?'–':it(v);
 const srcOf=u=>u.startsWith('angle-')?'RZ Angle':u.startsWith('hub-')?'RZ Hub':'file';
 const quando=x=>[x.data==='senza data'?'senza data':x.data,x.ora,srcOf(x.uid)].filter(Boolean).join(' · ');
-const sec=(id,title,sum,body)=>`<details class="card" data-s="${id}"${open.has(id)?' open':''}><summary>${title}<span class="sum">${esc(sum)}</span></summary><div class="in">${body}</div></details>`;
+const sec=(id,title,sum,h)=>[{id,title,sum,h}];
+const imp='<button class="act pri" data-a="pickjeti">Importa file</button>';
 const fields=(g,F,v,two)=>`<div${two?' class="grid"':''}>${F.map(([k,l])=>`<div><label class="f" for="${g}_${k}">${esc(l)}</label><input type="text" id="${g}_${k}" data-p="${g}.${k}" maxlength="300"${g==='rif'||k==='peso'||k==='apertura'||k==='superficie'?' inputmode="decimal"':''} value="${esc(v[k]||'')}"></div>`).join('')}</div>`;
 const filled=(F,v)=>{const n=F.filter(([k])=>v[k]).length;return n?n+' di '+F.length:'da completare'};
 const vsRif=(v,rif)=>{const x=dec(rif);return v===null||x===null?'':' (rif. '+it(x)+', '+(Math.round((Math.abs(v)-Math.abs(x))*100)>=0?'+':'−')+it(Math.abs(Math.abs(v)-Math.abs(x)))+')'};
 const noBtn=(g,x)=>`<button class="x" data-a="excl" data-g="${g}" data-u="${esc(x.uid)}">${x.no?'Riammetti':'Escludi misura'}</button>`;
 const escluse=(k,g)=>{const L=k.misure[g].filter(x=>x.no);return L.length?`<details class="old"><summary>Misure escluse (${L.length})</summary>${L.map(x=>`<div class="chk"><span class="g">${g==='cdg'?fmt(x.cdg)+' mm, '+fmt(x.peso)+' g':esc(x.sup||'Superficie')+', su '+fmt(x.suS)+' / '+fmt(x.suD)}<span class="orig">${esc(quando(x))}</span></span>${noBtn(g,x)}</div>`).join('')}</details>`:''};
-/* sezioni del template: ci sono sempre, anche vuote */
-function tplTop(k){const R=k.manuale.rif,C=k.misure.cdg.filter(x=>!x.no),E=k.misure.esc.filter(x=>!x.no),ref=dec(R.cdg),tol=dec(R.tol);
+/* parti del template: ci sono sempre, anche vuote */
+function parts(k){const R=k.manuale.rif,C=k.misure.cdg.filter(x=>!x.no),E=k.misure.esc.filter(x=>!x.no),ref=dec(R.cdg),tol=dec(R.tol);
   const cg=x=>{if(ref===null||x.cdg===null)return '';const d=x.cdg-ref,ok=tol!==null&&Math.abs(d)<=tol+1e-9;return `<p style="margin:4px 0 0">${Math.abs(d)<.005?'Uguale al riferimento':it(Math.abs(d))+' mm più '+(d>0?'indietro':'avanti')+' del riferimento ('+it(ref)+' mm)'}${tol!==null?ok?', <b>in tolleranza</b>':', <b>fuori tolleranza</b>':''}.</p>`};
   const c=C[0],bar=c?`<div class="big">${fmt(c.cdg)} <small>mm dal bordo d’attacco</small></div><p style="margin:4px 0 0">Peso ${fmt(c.peso)} g (anteriore ${fmt(c.ant)}, posteriore ${fmt(c.post)})</p>${cg(c)}<p class="muted" style="margin:4px 0 0">${esc(quando(c))} ${noBtn('cdg',c)}</p>${C.length>1?`<details class="old"><summary>Misure precedenti (${C.length-1})</summary><table><thead><tr><th>Quando</th><th>CdG mm</th><th>Peso g</th></tr></thead><tbody>${C.slice(1).map(x=>`<tr><td>${esc(quando(x))}</td><td>${fmt(x.cdg)}</td><td>${fmt(x.peso)}</td></tr>`).join('')}</tbody></table></details>`:''}`
-    :'<p class="muted">Nessuna misura. Arriva dalla bilancia (bilancia.csv).</p>';
+    :'<p class="muted">Nessuna misura. Arriva dalla bilancia (bilancia.csv).</p>'+imp;
   const row=x=>`<tr><td>Su</td><td>${fmt(x.suS)}</td><td>${fmt(x.suD)}</td></tr><tr><td>Giù</td><td>${fmt(x.giuS)}</td><td>${fmt(x.giuD)}</td></tr>`;
   const S=[...new Set(E.map(x=>x.sup||'Superficie'))].sort((a,b)=>(SUP.indexOf(a)+1||99)-(SUP.indexOf(b)+1||99));
   const esc_=S.length?S.map(s=>{const L=E.filter(x=>(x.sup||'Superficie')===s),x=L[0],i=SUP.indexOf(s),rs=R['su'+i],rg=R['giu'+i];
     return `<h3>${esc(s)}</h3><table class="st"><thead><tr><th></th><th>SX mm</th><th>DX mm</th></tr></thead><tbody><tr><td>Su</td><td>${fmt(x.suS)}${vsRif(x.suS,rs)}</td><td>${fmt(x.suD)}${vsRif(x.suD,rs)}</td></tr><tr><td>Giù</td><td>${fmt(x.giuS)}${vsRif(x.giuS,rg)}</td><td>${fmt(x.giuD)}${vsRif(x.giuD,rg)}</td></tr></tbody></table><p class="muted" style="margin:4px 0 0">${esc(quando(x))}${x.r!==null?' · raggio '+fmt(x.r)+' mm':''} ${noBtn('esc',x)}</p>
-    ${L.length>1?`<details class="old"><summary>Misure precedenti (${L.length-1})</summary>${L.slice(1).map(y=>`<p class="muted" style="margin:8px 0 0">${esc(quando(y))}</p><table class="st"><tbody>${row(y)}</tbody></table>`).join('')}</details>`:''}`}).join(''):'<p class="muted">Nessuna misura. Arrivano da RZ Angle o dal hub (escursioni.csv).</p>';
-  return sec('gen','Dati generali',filled(GEN,k.manuale.gen),`${fields('gen',GEN,k.manuale.gen,1)}<button class="act" data-a="pickfoto">${k.foto?'Cambia foto':'Aggiungi foto'}</button>${k.foto?'<button class="act" data-a="delfoto">Togli foto</button>':''}`)
-    +sec('cdg','Baricentro',c?fmt(c.cdg)+' mm':'nessuna misura',bar+escluse(k,'cdg'))+sec('esc','Escursioni',S.length?S.length===1?S[0]:S.length+' superfici':'nessuna misura',esc_+escluse(k,'esc'))
-    +sec('rif','Valori di riferimento',filled(RIF,R).replace(/ di .*/,' valori'),'<p class="muted" style="margin:0">Quelli consigliati, dal manuale o scelti da te. Compila solo ciò che serve.</p>'+fields('rif',RIF,R,1))}
-/* dopo aver scritto in un campo: aggiorna confronti e riassunti senza ridisegnare i campi (la tastiera resta aperta) */
-function soft(){const k=DB.cards[cur],b=document.createElement('template');if(!k)return;b.innerHTML=tplTop(k)+tplEnd(k);
-  b.content.querySelectorAll('details[data-s]').forEach(n=>{const o=document.querySelector(`#app>details[data-s="${n.dataset.s}"]`);if(!o)return;if(['cdg','esc'].includes(n.dataset.s)){n.open=o.open;o.replaceWith(n)}else o.querySelector('.sum').textContent=n.querySelector('.sum').textContent})}
-function tplEnd(k){const L=k.manuale.lavori,n=L.filter(x=>!x.ok).length;
-  return sec('ele','Elettronica',filled(ELE,k.manuale.ele),fields('ele',ELE,k.manuale.ele))
-    +sec('man','Manutenzione',L.length?n?n+' da fare':'tutto fatto':'vuota',`${L.map((x,i)=>[x,i]).sort((a,b)=>a[0].ok-b[0].ok||b[0].d.localeCompare(a[0].d)).map(([x,i])=>`<div class="chk"><label><input type="checkbox" data-l="${i}"${x.ok?' checked':''}><span>${esc(x.t)}<span class="orig">${x.d?esc(x.d.split('-').reverse().join('/')):'senza data'} · ${x.ok?'fatto':'da fare'}</span></span></label><button class="x" data-a="dellav" data-i="${i}" aria-label="Togli il lavoro: ${esc(x.t)}">Togli</button></div>`).join('')}
-    <label class="f" for="nlav">Nuova riparazione, modifica o lavoro da fare</label><input type="text" id="nlav" maxlength="1000"><label class="f" for="ndata">Data</label><input type="date" id="ndata" value="${new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10)}"><button class="act" data-a="addlav">Aggiungi</button>`)
-    +sec('voli','Voli','non collegati','<p class="muted">I voli di RZ Flight Dashboard arriveranno qui con il collegamento al Drive.</p>')}
-function page(id){const m=modelOf(id),c=DB.cards[id];
-  if(!m&&!c){cur=null;$('bk').textContent='‹';$('app').innerHTML=`<div class="card"><h1>Modello non trovato</h1><p>Su questo dispositivo non c’è un modello con id «${esc(id)}».</p><button class="act pri" data-a="home">Vai all’elenco</button></div>`;return}
-  cur=id;$('bk').textContent='‹';const name=m?m.name:c.name;document.title=name+' – RZ Setup';
-  const k=c||newCard(id,name),j=k.jeti,S=j?sections(j):[],W=j?warnings(j):[];
-  const live=new Set(S.flatMap(s=>s.rows.map(r=>r.k))),lost=[...new Set([...Object.keys(k.manuale.nomi),...Object.keys(k.manuale.note)])].filter(x=>!live.has(x));
-  const L=k.manuale.controlli;
-  $('app').innerHTML=`<div class="card">${k.foto?`<img class="foto" src="${k.foto}" alt="Foto di ${esc(name)}">`:''}<h1>${esc(name)}</h1>${k.alias.length?`<p class="muted" style="margin:0 0 4px">Riconosciuto anche come: ${esc(k.alias.join(', '))} <button class="x" data-a="alias">Modifica</button></p>`:''}<p class="muted" style="margin:0">${j?`Radio: ${esc(j.name)} · file ${esc(j.file)}${j.fileDate?' del '+day(j.fileDate):''}<br>Importato il ${day(k.importedAt)} · firmware radio ${esc(j.tx)}`:'Nessun file della radio importato.'}</p>
-  ${W.length?`<div class="warn"><b>Da controllare</b><ul>${W.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
-  <button class="act${j?'':' pri'}" data-a="pickjeti">Importa file</button>
-  ${c&&daAgg(id)?'<button class="act" data-a="rename">Cambia nome</button>':''}${c&&daAgg(id)&&DB.models.some(x=>!DB.cards[x.id])?'<button class="act" data-a="link">È un modello già in elenco</button>':''}</div>
-  ${tplTop(k)}
-  <p class="grp">Radio</p>
-  ${j?'<p class="muted" style="margin-top:0">Tocca un nome sottolineato per cambiarlo o aggiungere una nota.</p>':'<div class="card"><p class="muted" style="margin:0">Da completare: importa il file .jsn della radio.</p></div>'}
-  ${S.map(s=>secHtml(s,k)).join('')}
-  ${lost.length?`<details class="card" data-s="lost" open><summary>Note senza riga nel file</summary><div class="in"><p class="muted">Queste voci non ci sono più nel file Jeti. I tuoi testi sono stati conservati.</p><table><tbody>${lost.map(x=>`<tr><td>${btn(x,k.manuale.nomi[x]||x)}${k.manuale.note[x]?`<span class="nt">${esc(k.manuale.note[x])}</span>`:''}</td></tr>`).join('')}</tbody></table></div></details>`:''}
-  <p class="grp">Cura del modello</p>
-  ${tplEnd(k)}
-  <details class="card" data-s="controlli"${open.has('controlli')?' open':''}><summary>Controlli a terra${L.length?` (${L.filter(x=>x.ok).length} di ${L.length})`:''}</summary><div class="in"><p class="muted">Sempre con l’elica smontata.</p>
-  ${L.map((x,i)=>`<div class="chk"><label><input type="checkbox" data-c="${i}"${x.ok?' checked':''}><span>${esc(x.t)}</span></label><button class="x" data-a="delchk" data-i="${i}" aria-label="Togli il controllo: ${esc(x.t)}">Togli</button></div>`).join('')}
-  <label class="f" for="nchk">Nuovo controllo</label><input type="text" id="nchk" maxlength="500"><button class="act" data-a="addchk">Aggiungi controllo</button>${L.some(x=>x.ok)?'<button class="act" data-a="rstchk">Azzera le spunte</button>':''}</div></details>
-  <div class="card"><h2><label for="testo">Note sul campo e dubbi</label></h2><textarea id="testo" maxlength="20000">${esc(k.manuale.testo)}</textarea><p class="muted" style="margin:6px 0 0">Si salva da sola mentre scrivi.</p></div>
-  ${c?'<button class="act danger" data-a="delcard">Elimina questa scheda</button>':''}`}
-const refresh=()=>{const y=scrollY;cur?page(cur):home();scrollTo(0,y)};
+    ${L.length>1?`<details class="old"><summary>Misure precedenti (${L.length-1})</summary>${L.slice(1).map(y=>`<p class="muted" style="margin:8px 0 0">${esc(quando(y))}</p><table class="st"><tbody>${row(y)}</tbody></table>`).join('')}</details>`:''}`}).join(''):'<p class="muted">Nessuna misura. Arrivano da RZ Angle o dal hub (escursioni.csv).</p>'+imp;
+  const L=k.manuale.lavori,n=L.filter(x=>!x.ok).length,m=modelOf(k.id),j=k.jeti,S2=j?sections(j).filter(s=>s.rows.length):[],W=j?warnings(j):[];
+  const live=new Set(S2.flatMap(s=>s.rows.map(r=>r.k))),lost=[...new Set([...Object.keys(k.manuale.nomi),...Object.keys(k.manuale.note)])].filter(x=>!live.has(x));
+  const c0=DB.cards[k.id];
+  return {al:W.length,modello:[sec('gen','Dati generali',filled(GEN,k.manuale.gen),`${fields('gen',GEN,k.manuale.gen,1)}<button class="act" data-a="pickfoto">${k.foto?'Cambia foto':'Aggiungi foto'}</button>${k.foto?'<button class="act" data-a="delfoto">Togli foto</button>':''}
+    ${k.alias.length?`<p class="muted" style="margin:16px 0 0">Riconosciuto anche come: ${esc(k.alias.join(', '))} <button class="x" data-a="alias">Modifica</button></p>`:''}
+    ${c0&&!m?'<button class="act" data-a="rename">Cambia nome</button>':''}${c0&&!m&&DB.models.some(x=>!DB.cards[x.id])?'<button class="act" data-a="link">È un modello già in elenco</button>':''}${c0?'<button class="act danger" data-a="delcard">Elimina questa scheda</button>':''}`),
+    sec('rif','Valori di riferimento',filled(RIF,R).replace(/ di .*/,' valori'),'<p class="muted" style="margin:0">Quelli consigliati, dal manuale o scelti da te. Compila solo ciò che serve.</p>'+fields('rif',RIF,R,1)),
+    sec('ele','Elettronica',filled(ELE,k.manuale.ele),fields('ele',ELE,k.manuale.ele)),
+    sec('man','Manutenzione',L.length?n?n+' da fare':'tutto fatto':'vuota',`${L.map((x,i)=>[x,i]).sort((a,b)=>a[0].ok-b[0].ok||b[0].d.localeCompare(a[0].d)).map(([x,i])=>`<div class="chk"><label><input type="checkbox" data-l="${i}"${x.ok?' checked':''}><span>${esc(x.t)}<span class="orig">${x.d?esc(x.d.split('-').reverse().join('/')):'senza data'} · ${x.ok?'fatto':'da fare'}</span></span></label><button class="x" data-a="dellav" data-i="${i}" aria-label="Togli il lavoro: ${esc(x.t)}">Togli</button></div>`).join('')}
+    <label class="f" for="nlav">Nuova riparazione, modifica o lavoro da fare</label><input type="text" id="nlav" maxlength="1000"><label class="f" for="ndata">Data</label><input type="date" id="ndata" value="${new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10)}"><button class="act" data-a="addlav">Aggiungi</button>`),
+    sec('note','Note e dubbi','',`<label class="f" for="testo" style="margin-top:0">Si salvano da sole mentre scrivi</label><textarea id="testo" maxlength="20000">${esc(k.manuale.testo)}</textarea>`)].flat(),
+    setup:[sec('cdg','Baricentro e peso','',bar+escluse(k,'cdg')),sec('esc','Escursioni','',esc_+escluse(k,'esc'))].flat(),
+    radio:(j?S2.flatMap(s=>secHtml(s,k)):sec('servi','Radio','','<p class="muted">Da completare: importa il file .jsn della radio.</p>'+imp)).map(x=>x.id==='servi'&&W.length?Object.assign(x,{al:1,h:`<div class="warn" style="margin:0 0 12px"><b>Da controllare</b><ul>${W.map(y=>`<li>${esc(y)}</li>`).join('')}</ul></div>`+x.h}):x)
+      .concat(lost.length?sec('lost','Note senza riga nel file','',`<p class="muted">Queste voci non ci sono più nel file Jeti. I tuoi testi sono stati conservati.</p><table><tbody>${lost.map(x=>`<tr><td>${btn(x,k.manuale.nomi[x]||x)}${k.manuale.note[x]?`<span class="nt">${esc(k.manuale.note[x])}</span>`:''}</td></tr>`).join('')}</tbody></table>`):[])}}
+const CHIP={rif:'Riferimento',butterfly:'Differenziale e butterfly',telemetria:'Telemetria e suoni',lost:'Note senza riga'};
+function page(id){const m=modelOf(id),c=DB.cards[id];document.body.className='';
+  if(!m&&!c){cur=null;rail();$('bk').textContent='';$('app').innerHTML=`<div class="card"><h1>Modello non trovato</h1><p>Su questo dispositivo non c’è un modello con id «${esc(id)}».</p><button class="act pri" data-a="home">Vai alla pagina iniziale</button></div>`;return}
+  cur=id;$('bk').textContent=TABS[tab][0];const name=m?m.name:c.name;document.title=name+' – RZ Setup';
+  const k=c||newCard(id,name),j=k.jeti,P=parts(k),L=P[tab],x=L.find(y=>y.id===sub[tab])||L[0];rail(P.al);
+  $('app').innerHTML=`<div class="card hero">${tab==='modello'&&x.id==='gen'&&k.foto?`<img class="foto" src="${k.foto}" alt="Foto di ${esc(name)}">`:''}<h1>${esc(name)}</h1>${tab==='radio'&&j?`<p class="muted" style="margin:0">File ${esc(j.file)}${j.fileDate?' del '+day(j.fileDate):''}<br>Importato il ${day(k.importedAt)} · firmware radio ${esc(j.tx)}</p>`:''}</div>
+  ${L.length>1?`<div class="chips">${L.map(y=>`<button data-a="sub" data-v="${y.id}"${y===x?' aria-current="true"':''}>${esc(CHIP[y.id]||y.title)}${y.al?'<em class="al" role="img" aria-label="da controllare">!</em>':''}</button>`).join('')}</div>`:''}
+  <section class="card" data-s="${x.id}"><h2>${esc(x.title)}${x.sum?`<span class="sum">${esc(x.sum)}</span>`:''}</h2>${x.h}${tab==='radio'&&j&&x.id!=='lost'?'<p class="muted" style="margin:12px 0 0">Tocca un nome sottolineato per cambiarlo o aggiungere una nota.</p>':''}</section>`}
+const refresh=()=>{const y=scrollY;cur?page(cur):$('tema')?setupPage():route();scrollTo(0,y)};
 function go(id,push){if(push!==false)try{history.pushState(null,'',id?'?m='+encodeURIComponent(id):location.pathname)}catch(e){}
-  open=new Set(['cdg']);id?page(id):home();scrollTo(0,0)}
-const fromUrl=()=>new URLSearchParams(location.search).get('m');
+  id?page(id):home();scrollTo(0,0)}
+function route(){const q=new URLSearchParams(location.search),m=q.get('m');m?page(m):q.get('p')==='setup'?setupPage():home()}
+function goSetup(){try{history.pushState(null,'','?p=setup')}catch(e){}setupPage();scrollTo(0,0)}
 /* la scheda nasce alla prima cosa scritta o importata */
 function card(){const m=modelOf(cur);return DB.cards[cur]=DB.cards[cur]||newCard(cur,m?m.name:cur)}
 function dlg(h){$('dlg').innerHTML=h;$('dlg').showModal()}
@@ -440,9 +473,9 @@ function doImport(){const T=pend.map((_,i)=>$('t'+i).value),u=T.filter((x,i)=>x&
     if(p.kind==='jeti'){c.jeti=clone(p.j);c.importedAt=now}
     else{const b=c.misure[p.kind].length;c.misure[p.kind]=c.misure[p.kind].concat(p.righe);DB.cards[id]=cleanCard(c);mis+=DB.cards[id].misure[p.kind].length-b}
     DB.cards[id].updatedAt=Math.max(now,c.updatedAt+1);done.add(id)});
-  const csv=pend.some((p,i)=>p.kind!=='jeti'&&T[i]!=='!');pend=[];$('dlg').close();if(!done.size)return;
+  const pendKind=(pend.find((p,i)=>T[i]!=='!')||{}).kind,csv=pend.some((p,i)=>p.kind!=='jeti'&&T[i]!=='!');pend=[];$('dlg').close();if(!done.size)return;
   if(save())toast((done.size===1?'Scheda aggiornata':done.size+' schede aggiornate')+(csv?', misure nuove: '+mis:'')+'.');
-  const one=[...done][0];if(done.size===1&&one!==cur)go(one);else refresh()}
+  const one=[...done][0];if(done.size===1){const q=pendKind;tab=q==='jeti'?'radio':'setup';if(q!=='jeti')sub.setup=q;else sub.radio='servi'}if(done.size===1&&one!==cur)go(one);else refresh()}
 const readText=async f=>JSON.parse((await f.text()).replace(/^\uFEFF/,''));
 function newDlg(ren){dlg(`<h2>${ren?'Cambia nome':'Nuova scheda'}</h2><label class="f" for="n_n">Nome del modello</label><input type="text" id="n_n" maxlength="80" value="${ren?esc(DB.cards[cur].name):''}"><div class="two"><button class="act" data-a="close">Annulla</button><button class="act pri" data-a="${ren?'dorename':'docreate'}">${ren?'Salva':'Crea'}</button></div>`)}
 const sameName=(n,not)=>rows().find(r=>r.id!==not&&namesOf(r.id).some(x=>norm(x)===norm(n)));
@@ -468,28 +501,25 @@ async function restore(f){let o;try{o=await readText(f)}catch(e){return toast('I
 
 /* ================= 7. Eventi ================= */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const D=b.dataset;
-  ({home:()=>go(null),open:()=>go(D.id),pickjeti:()=>$('f_jeti').click(),pickbak:()=>$('f_bak').click(),backup,
+  ({home:()=>go(null),tab:()=>{tab=D.v;page(cur);scrollTo(0,0)},sub:()=>{sub[tab]=D.v;page(cur);scrollTo(0,0)},imp:goSetup,pickjeti:()=>$('f_jeti').click(),pickbak:()=>$('f_bak').click(),backup,
     edit:()=>{const r=(DB.cards[cur].jeti?sections(DB.cards[cur].jeti):[]).flatMap(s=>s.rows).find(x=>x.k===D.k);edit(D.k,D.ctl,r?r.label:D.k)},
     saveedit:()=>saveEdit(D.k,D.ctl),close:()=>$('dlg').close(),doimport:doImport,link:linkDlg,dolink:doLink,newcard:()=>newDlg(),alias:aliasDlg,excl:()=>{const c=card(),x=c.misure[D.g].find(y=>y.uid===D.u);if(!x)return;if(x.no)delete x.no;else x.no=true;touch(c);refresh()},delalias:()=>{const c=DB.cards[cur];c.alias.splice(+D.i,1);touch(c);$('dlg').close();refresh()},docreate:doCreate,rename:()=>newDlg(1),dorename:doRename,pickfoto:()=>$('f_foto').click(),delfoto:()=>{const c=card();c.foto='';touch(c);refresh()},
     addlav:()=>{const x=$('nlav').value.trim();if(!x)return $('nlav').focus();const c=card();c.manuale.lavori.push({d:$('ndata').value,t:x,ok:false});touch(c);refresh()},
     dellav:()=>{const c=card();c.manuale.lavori.splice(+D.i,1);touch(c);refresh()},
-    addchk:()=>{const t=$('nchk').value.trim();if(!t)return $('nchk').focus();const c=card();c.manuale.controlli.push({t,ok:false});touch(c);open.add('controlli');refresh()},
-    delchk:()=>{const c=card();c.manuale.controlli.splice(+D.i,1);touch(c);refresh()},
-    rstchk:()=>{const c=card();c.manuale.controlli.forEach(x=>x.ok=false);touch(c);refresh()},
     delcard:()=>dlg('<h2>Eliminare la scheda?</h2><p>Si perdono i dati importati, le misure, la foto e le note di questo modello su questo dispositivo. Il file Jeti e modelli.json non vengono toccati.</p><div class="two"><button class="act pri" data-a="close">Annulla</button><button class="act danger" data-a="dodel">Elimina</button></div>'),
     dodel:()=>{delete DB.cards[cur];save();$('dlg').close();go(null)}}[D.a]||(()=>{}))()});
 document.addEventListener('change',e=>{const t=e.target;
   if(t.dataset.t)return showDiff(+t.dataset.t);
-  if(t.dataset.c){const c=card();c.manuale.controlli[+t.dataset.c].ok=t.checked;touch(c);return refresh()}
+  if(t.id==='scegli'){const v=t.value;t.value='';if(v==='+')return newDlg();if(v){tab='modello';sub.modello='gen';go(v)}return}
+  if(t.id==='tema'){theme=t.value;document.documentElement.dataset.theme=theme;try{localStorage.setItem('rzSetupAspetto',theme)}catch(e){}return}
   if(t.dataset.l){const c=card();c.manuale.lavori[+t.dataset.l].ok=t.checked;touch(c);return refresh()}
-  if(t.dataset.p)return soft();
+  if(t.dataset.p)return;
   const h={f_foto:f=>setFoto(f[0]),f_jeti:f=>readJeti(f),f_bak:f=>restore(f[0])}[t.id];
   if(h&&t.files.length){const f=[...t.files];t.value='';h(f)}});
 document.addEventListener('input',e=>{const P=e.target.dataset.p;if(P&&cur){const [g,k]=P.split('.'),c=card(),v=e.target.value.trim();if(v)c.manuale[g][k]=v;else delete c.manuale[g][k];touch(c)}
   if(e.target.id==='testo'&&cur){const c=card();c.manuale.testo=e.target.value;touch(c)}});
-document.addEventListener('toggle',e=>{const s=e.target.dataset&&e.target.dataset.s;if(s)e.target.open?open.add(s):open.delete(s)},true);
-addEventListener('popstate',()=>{if($('dlg').open)$('dlg').close();const m=fromUrl();open=new Set(['cdg']);m?page(m):home()});
-load();fromUrl()?page(fromUrl()):home();
+addEventListener('popstate',()=>{if($('dlg').open)$('dlg').close();route()});
+load();route();
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',()=>{const had=!!navigator.serviceWorker.controller;let done=false;
   navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{});
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!done){done=true;toast('App aggiornata: chiudila e riaprila.')}})});

@@ -5,19 +5,19 @@ App web per iPhone con la scheda setup dei modelli RC, letta dal file modello de
 > Dopo ogni modifica a `index.html` eseguire `python3 tools/csp.py`, aumentare `VERSION` in `sw.js` e `VER` in `index.html`, poi `npm test`.
 
 ## Come nasce una scheda
-Il template è uguale per tutti: dati generali, baricentro, escursioni, valori di riferimento, radio, elettronica, manutenzione, voli, controlli a terra, note. La scheda si crea dal primo dato che arriva, da qualunque app, e gli altri dati la completano:
+Il template è uguale per tutti: dati generali, baricentro, escursioni, valori di riferimento, radio, elettronica, manutenzione, note. La scheda si crea dal primo dato che arriva, da qualunque app, e gli altri dati la completano:
 
 | Fonte | File | Riempie |
 |---|---|---|
 | Radio Jeti | `.jsn` | sezioni della radio |
 | Bilancia (RZ Hub) | `misure/bilancia.csv` | baricentro e peso |
 | RZ Angle, RZ Hub | `misure/escursioni.csv` | escursioni |
-| A mano | nell'app | dati generali, foto, riferimenti, elettronica, manutenzione, controlli, note |
+| A mano | nell'app | dati generali, foto, riferimenti, elettronica, manutenzione, note |
 
 RZ Ballast Archive non è necessario: serve solo ai modelli con zavorra. Se il nome non è riconosciuto l'app chiede una volta a quale modello appartiene e lo ricorda (`alias`).
 
 ## Stato
-- **Fase 1 (V1.2)**: scheda completa e importazione dei file scelti a mano. I dati restano sul dispositivo (con backup). Le app che leggono `modelli.json` non vedono ancora i modelli nati qui.
+- **Fase 1 (V2.0)**: scheda completa e importazione dei file scelti a mano. I dati restano sul dispositivo (con backup). Le app che leggono `modelli.json` non vedono ancora i modelli nati qui.
 - Fase 2: collegamento a «RZ Dati», aggiunta dei modelli nuovi a `modelli.json`, tag NFC (il link `?m=<id modello>` funziona già).
 - Fase 3: voli e misure letti da soli.
 
