@@ -57,9 +57,9 @@ test('PC e telefono: modifiche, conflitto senza perdite, eliminazione, nomi dei 
   const d = drive(), a = await dispositivo(browser, d, info), b = await dispositivo(browser, d, info); await a.reload(); await b.reload();
   await importa(a, file()); await sinc(a); await sinc(b); expect((await db(b)).cards.pp.jeti).toBeTruthy();
   await scrivi(b, 'pp', 'costruttore', 'Uno'); await b.evaluate(() => { DB.radio = { nomi: { 9: 'Leva' }, updatedAt: Date.now() }; save(); }); await sinc(b); await sinc(a); expect((await db(a)).cards.pp.manuale.gen.costruttore).toBe('Uno'); expect((await db(a)).radio.nomi).toEqual({ 9: 'Leva' });
-  await scrivi(a, 'pp', 'apertura', '4500'); await a.waitForTimeout(5); await scrivi(b, 'pp', 'costruttore', 'Due'); await sinc(a); await sinc(b); await sinc(a);
-  for (const p of [a, b]) expect((await db(p)).cards.pp.manuale.gen).toEqual({ costruttore: 'Due', apertura: '4500' });
-  await a.evaluate(() => { const c = DB.cards.pp; delete c.manuale.gen.apertura; touch(c); }); await sinc(a); await sinc(b); expect((await db(b)).cards.pp.manuale.gen).toEqual({ costruttore: 'Due' });
+  await scrivi(a, 'pp', 'link', 'a.it'); await a.waitForTimeout(5); await scrivi(b, 'pp', 'costruttore', 'Due'); await sinc(a); await sinc(b); await sinc(a);
+  for (const p of [a, b]) expect((await db(p)).cards.pp.manuale.gen).toEqual({ costruttore: 'Due', link: 'a.it' });
+  await a.evaluate(() => { const c = DB.cards.pp; delete c.manuale.gen.link; touch(c); }); await sinc(a); await sinc(b); expect((await db(b)).cards.pp.manuale.gen).toEqual({ costruttore: 'Due' });
   await a.goto('./?m=pp'); await a.click('[data-a=azioni]'); await a.click('[data-a=delcard]'); await expect(a.locator('dialog')).toContainText('anche sugli altri dispositivi'); await a.click('[data-a=dodel]'); await sinc(a); await sinc(b); await sinc(a);
   for (const p of [a, b]) { expect((await db(p)).cards).toEqual({}); expect(p.errs).toEqual([]); } expect(d.leggi('pp.json').deleted).toBe(true); expect(d.leggi('modelli.json').models[0].id).toBe('pp');
   await importa(a, file()); await sinc(a); await sinc(b); expect((await db(b)).cards.pp).toBeTruthy();
@@ -73,8 +73,8 @@ test('due dispositivi con la stessa copia: collegando su uno, l’altro non crea
 });
 test('bozza aperta: la sincronizzazione non la tocca; token scaduto e file radio dal Drive', async ({ browser }, info) => {
   const d = drive(), a = await dispositivo(browser, d, info), b = await dispositivo(browser, d, info); await a.reload(); await b.reload(); await importa(a, file()); await sinc(a); await sinc(b);
-  await b.goto('./?m=pp'); await b.fill('#gen_costruttore', 'bozza'); await scrivi(a, 'pp', 'apertura', '4500'); await sinc(a); await sinc(b); await expect(b.locator('#gen_costruttore')).toHaveValue('bozza'); await b.click('[data-a=salva]'); await sinc(b);
-  expect((await db(b)).cards.pp.manuale.gen).toEqual({ costruttore: 'bozza', apertura: '4500' });
+  await b.goto('./?m=pp'); await b.fill('#gen_costruttore', 'bozza'); await scrivi(a, 'pp', 'link', 'a.it'); await sinc(a); await sinc(b); await expect(b.locator('#gen_costruttore')).toHaveValue('bozza'); await b.click('[data-a=salva]'); await sinc(b);
+  expect((await db(b)).cards.pp.manuale.gen).toEqual({ costruttore: 'bozza', link: 'a.it' });
   const j = d.add('jeti', d.dir, true); d.add('x.jsn', j, false, Buffer.from(JSON.stringify(modello()), 'latin1')); await b.goto('./?p=setup'); await b.waitForFunction(() => !gdP); await b.click('[data-a=dradio]'); await expect(b.locator('#msg')).toContainText('già aggiornati');
   d.add('y.jsn', j, false, Buffer.from(JSON.stringify(modello({ centro: -9 })), 'latin1')); await b.click('[data-a=dradio]'); await expect(b.locator('.diff li')).toHaveText(/7 → -9/); await b.click('dialog [data-a=close]');
   await b.evaluate(() => { gd.exp = 1; gdSave(); }); await b.goto('./'); await expect(b.locator('#drvh')).toHaveText('Drive: tocca per sincronizzare'); expect(await b.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0); expect(b.errs).toEqual([]);

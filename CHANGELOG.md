@@ -1,5 +1,11 @@
 # Storia delle modifiche
 
+## V3.1 (27/12/2026)
+- Progetto: apertura, superficie, peso, baricentro e ballast in alto; escursioni in una matrice per fase di volo, con la posizione fissa; note di progetto e foto.
+- Le fasi proposte sono quelle del file radio; «Scegli le fasi» le cambia o ne aggiunge altre.
+- Set Up → Escursioni: il costruito si scrive per ogni fase. Le misure di RZ Angle e dell'hub valgono per Normale.
+- Direzionale in due voci. Pesi in grammi. Tolleranza delle escursioni fissa a ± 1 mm. I dati già scritti si convertono da soli.
+
 ## V3.0 (27/12/2026)
 - Collegamento a Google Drive (Set up → Google Drive): le schede sono uguali su tutti i dispositivi, una per file in «RZ Dati/setup».
 - Se la stessa scheda è stata cambiata su due dispositivi vince la modifica più recente e il resto si completa con l'altra. Le eliminazioni valgono ovunque.

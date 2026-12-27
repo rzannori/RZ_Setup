@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-xe4mVHwMZXEVt1668Z+DWNtE7kyc0TBwru7PFD436Ow='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://www.googleapis.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-Vj6RY7+S3/Rcr63eALTjDca46ztFIFocZtluhEsBbBg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://www.googleapis.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>RZ Setup</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -95,6 +95,13 @@ h4{font-size:15px;margin:14px 0 2px;color:var(--muted)}
 
 button.ren{display:flex;align-items:flex-end;gap:6px;width:100%;min-height:38px;margin:12px 0 4px;padding:0;border:0;background:none;color:var(--muted);font:inherit;font-size:14px;text-align:left;overflow-wrap:anywhere}
 .ren svg{flex:none;width:14px;height:14px;margin-bottom:3px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+/* matrice delle escursioni: superfici in riga (ferme), fasi in colonna */
+.mx{margin-left:0;padding-left:0}.mx table{width:auto;min-width:100%}.mx th,.mx td{padding:5px 10px 5px 0;border-bottom:0;vertical-align:middle}.mx td{min-width:120px}
+.mx th:first-child{position:sticky;left:0;z-index:1;width:84px;min-width:84px;background:var(--card);white-space:normal}.mx thead th{font-size:15px;color:var(--ink)}
+.mx tr.g th{padding-top:12px;font-size:15px;font-weight:700;color:var(--ink);white-space:nowrap;border-top:1px solid var(--line)}.mx tr.g td{border-top:1px solid var(--line)}
+.mx input{padding:9px 6px;text-align:center;font-weight:600}.du{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.fs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.fs button{min-height:40px;padding:6px 14px;border:1.5px solid var(--line);border-radius:20px;background:var(--bg);color:var(--ink);font:inherit;font-size:15px;font-weight:700}.fs button[aria-pressed=true]{border-color:var(--hd);background:var(--hd);color:var(--bg)}
+.fotop{display:block;width:100%;border-radius:12px;margin:8px 0 0}
 /* barra Salva / Annulla: c’è solo con modifiche da salvare */
 .salva{position:fixed;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom) + 100px);z-index:21;display:grid;grid-template-columns:1fr 1fr;gap:0 12px;max-width:520px;margin:0 auto;padding:10px 14px 14px;border-radius:18px;background:#0c1e30;border:1.5px solid #ffb347;box-shadow:0 10px 30px rgba(0,0,0,.45);color:#fff}
 .salva[hidden]{display:none}.salva p{grid-column:1/-1;margin:0;font-size:14px;font-weight:700;text-align:center}.salva button.act{margin-top:8px}
@@ -137,6 +144,7 @@ body.wel main{max-width:none;min-height:100vh;min-height:100dvh;padding:calc(env
 <div id="msg" role="status"></div>
 <input type="file" id="f_jeti" multiple hidden aria-label="File da importare">
 <input type="file" id="f_foto" accept="image/*" hidden aria-label="Foto del modello">
+<input type="file" id="f_fotop" accept="image/*" hidden aria-label="Foto del progetto">
 <input type="file" id="f_bak" hidden aria-label="File di backup">
 <script>
 'use strict';
@@ -144,7 +152,7 @@ body.wel main{max-width:none;min-height:100vh;min-height:100dvh;padding:calc(env
 const THEMES={blue:'Blu',light:'Chiaro',dark:'Scuro'};
 let theme='blue';try{const v=localStorage.getItem('rzSetupAspetto');if(THEMES[v])theme=v}catch(e){}
 document.documentElement.dataset.theme=theme;
-const VER='3.0';
+const VER='3.1';
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -199,11 +207,27 @@ function parseJeti(buf,file,fileDate){
 const KEY='rzSetup';
 const EMPTY=()=>({schema:1,cards:{},radio:{nomi:{},updatedAt:0},models:[],tolti:[],via:{}});   // via = schede eliminate o spostate su un altro id: {t: quando, a: nuovo id, s: 1 se già sul Drive}
 /* template: campi da compilare a mano, uguali per tutti */
-const GEN=[['costruttore','Costruttore'],['apertura','Apertura alare (mm)'],['superficie','Superficie alare (dm²)'],['link','Sito del costruttore']];
+const GEN=[['costruttore','Costruttore'],['link','Sito del costruttore']];
 const ELE=[['ricevente','Ricevente'],['motore','Motore'],['regolatore','Regolatore'],['elica','Elica'],['batteria','Batteria motore'],['battrx','Batteria ricevente / BEC'],['altro','Altro']];
 const SUP=['Alettoni','Flap','Elevatore','Timone','V-tail','Crow/butterfly'];   // stessi nomi di RZ Angle e RZ Hub
-const CG=[['pesokg','Peso in volo (kg)'],['cdg','Baricentro (mm dal bordo d’attacco)'],['tol','Tolleranza baricentro (± mm)']];
+const TOP=[['apertura','Apertura alare (mm)'],['superficie','Superficie alare (dm²)'],['peso','Peso in volo (g)'],['cdg','Baricentro (mm dal bordo d’attacco)'],['tol','Tolleranza baricentro (± mm)'],['ballast','Ballast (g)']],TOLE=1;   // TOLE = tolleranza delle escursioni, mm
 const sg=(n,l)=>[['su'+n,l+' su (mm)'],['giu'+n,l+' giù (mm)']];
+/* Fasi di volo. Normale c'è sempre e usa le chiavi semplici (su0); le altre aggiungono la fase: su0__vel.
+   manuale.fasi = {id:nome} scelte dall'utente (con «norm»); se manca valgono quelle del file radio, più quelle con valori già scritti. */
+const FASI={norm:'Normale',vel:'Velocità',ter:'Termica',dec:'Decollo',att:'Atterraggio',acr:'Acro'};
+const FRE=[['norm',/^(NORM|STAND)/],['vel',/^(VEL|SPEED)/],['ter',/^(TERM|THERM)/],['att',/^(ATT|LAND)/],['dec',/^(DEC|LAN|LAUNCH)/],['acr',/^ACRO/]];
+const conF=(q,f)=>f==='norm'?q:q+'__'+f,fDi=q=>(/__([a-z0-9]+)$/.exec(q)||[0,'norm'])[1];
+const fId=(l,usate)=>{const n=norm(l),x=FRE.find(y=>y[1].test(n));if(x&&!usate[x[0]])return x[0];const c=n.toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,20);return c?'c'+c:''};
+const fScritte=k=>new Set([...Object.keys(k.manuale.rif),...Object.keys(k.manuale.cos)].map(fDi));
+function fasi(k){const M=k.manuale.fasi,F={norm:FASI.norm};if(M.norm)Object.assign(F,M);
+  else{const prese={};if(k.jeti)k.jeti.modes.forEach(m=>{const i=fId(m.label,prese);prese[i]=1;if(i&&!F[i])F[i]=FASI[i]||m.label});else F.vel=FASI.vel,F.ter=FASI.ter;fScritte(k).forEach(i=>{if(!F[i])F[i]=FASI[i]||i.slice(1)})}
+  const o=Object.keys(FASI),p=i=>{const n=o.indexOf(i);return n<0?99:n};return Object.entries(F).sort((a,b)=>p(a[0])-p(b[0]))}
+/* superfici della matrice, secondo il tipo di modello: [titolo, chiave, due voci, posizione fissa]. Direzionale: su3 = a sinistra, giu3 = a destra; coda a V: vd = su, vdg = giù */
+const chiavi=n=>n==='vd'?['vd','vdg']:n===3?['su3','giu3']:['su'+n,'giu'+n,'po'+n];
+function matrice(k){const T=tipo(k),L=[];
+  if(T.ali==='4')L.push(['Alettoni esterni','ae'],['Alettoni interni','ai']);else if(T.ali!=='0')L.push(['Alettoni',0]);
+  if(T.fla==='4')L.push(['Flap esterni','fe'],['Flap interni','fi']);else if(T.fla!=='0')L.push(['Flap',1]);
+  L.push(['Elevatore',T.coda==='v'?4:2]);if(T.coda!=='x')L.push(['Direzionale',T.coda==='v'?'vd':3]);return L}
 const CROW=[['su5','Crow/butterfly su (mm)'],['giu5','Crow/butterfly giù (mm)']];   // campi della V2.0, mostrati solo se compilati
 const TIPO={ali:['Alettoni',{0:'Nessuno',1:'1 servo',2:'2 servi',4:'4 servi'}],fla:['Flap',{0:'Nessuno',1:'1 servo',2:'2 servi',4:'4 servi'}],coda:['Coda',{n:'Normale',v:'A V',h2:'2 elevatori, 1 direzionale',h2v2:'2 elevatori, 2 direzionali',x:'Senza coda (delta)'}]};
 /* tipo di ala e di coda: dal file radio, oppure scelto a mano */
@@ -211,16 +235,19 @@ function tipoRadio(j){if(!j)return null;const n=(a,b)=>new Set(j.servos.map(s=>s
   return {ali:String(q(W[0])),fla:String(q(W[1])),coda:j.tail===1?'v':!n(267,268)?'x':n(267,268)===2?(n(265,266)===2?'h2v2':'h2'):'n'}}
 const tipo=k=>Object.assign({ali:'2',fla:'0',coda:'n'},tipoRadio(k.jeti),k.manuale.tipo);
 /* valori di progetto secondo il tipo di modello (nei dati si chiamano «rif») */
-function rifCampi(k){const T=tipo(k),R=k.manuale.rif,G=[['Peso e baricentro',CG],['Escursioni',[['tole','Tolleranza escursioni (± mm, vuoto = 1)']]]];
-  if(T.ali==='4')G.push(['Alettoni',[...sg('ae','Esterni'),...sg('ai','Interni')]]);else if(T.ali!=='0')G.push(['Alettoni',sg(0,'Alettoni')]);
-  if(T.fla==='4')G.push(['Flap',[...sg('fe','Esterni'),...sg('fi','Interni')]]);else if(T.fla!=='0')G.push(['Flap',sg(1,'Flap')]);
-  if(T.coda==='v')G.push(['Coda a V',[...sg(4,'Come elevatore'),['vd','Come direzionale, per lato (mm)']]]);
-  else G.push([T.coda==='x'?'Elevatore (con le superfici dell’ala)':'Coda',T.coda==='x'?sg(2,'Elevatore'):[...sg(2,'Elevatore'),['su3','Direzionale, per lato (mm)']]]);
+function rifCampi(k){const T=tipo(k),R=k.manuale.rif,G=[];
   if(k.jeti&&k.jeti.servos.some(s=>s.c===279||s.c===280))G.push(['Aerofreni',[['aer','Apertura massima (mm)']]]);
   if(T.ali!=='0'||T.fla!=='0'){const b=[];if(T.ali==='4')b.push(['bae','Alettoni esterni su (mm)'],['bai','Alettoni interni su (mm)']);else if(T.ali!=='0')b.push(['ba','Alettoni su (mm)']);
     if(T.fla==='4')b.push(['bfe','Flap esterni giù (mm)'],['bfi','Flap interni giù (mm)']);else if(T.fla!=='0')b.push(['bf','Flap giù (mm)']);b.push(['be','Compensazione elevatore (mm, + giù)']);G.push(['Butterfly',b])}
-  const on=new Set(G.flatMap(g=>g[1].map(f=>f[0]))),ALL=[...sg(0,'Alettoni'),...sg('ae','Alettoni esterni'),...sg('ai','Alettoni interni'),...sg(1,'Flap'),...sg('fe','Flap esterni'),...sg('fi','Flap interni'),...sg(2,'Elevatore'),['su3','Direzionale (mm)'],['giu3','Direzionale, altro lato (mm)'],...sg(4,'Coda a V'),['vd','Coda a V, direzionale (mm)'],['aer','Aerofreni (mm)'],['ba','Butterfly, alettoni su (mm)'],['bae','Butterfly, alettoni esterni su (mm)'],['bai','Butterfly, alettoni interni su (mm)'],['bf','Butterfly, flap giù (mm)'],['bfe','Butterfly, flap esterni giù (mm)'],['bfi','Butterfly, flap interni giù (mm)'],['be','Butterfly, elevatore (mm)'],...CROW];
-  const old=ALL.filter(f=>!on.has(f[0])&&R[f[0]]);if(old.length)G.push([VECCHI,old]);return G}
+  /* valori scritti per superfici che il tipo scelto non ha: restano visibili in fondo */
+  const on=new Set([...TOP.map(f=>f[0]),'libero',...G.flatMap(g=>g[1].map(f=>f[0])),...matrice(k).flatMap(m=>chiavi(m[1]))]),F=fasi(k),
+    S=(n,l)=>[...sg(n,l),['po'+n,l+', posizione (mm)']],ALL=[...S(0,'Alettoni'),...S('ae','Alettoni esterni'),...S('ai','Alettoni interni'),...S(1,'Flap'),...S('fe','Flap esterni'),...S('fi','Flap interni'),...S(2,'Elevatore'),['su3','Direzionale a sinistra (mm)'],['giu3','Direzionale a destra (mm)'],...S(4,'Coda a V, elevatore'),['vd','Coda a V, direzionale su (mm)'],['vdg','Coda a V, direzionale giù (mm)'],['aer','Aerofreni (mm)'],['ba','Butterfly, alettoni su (mm)'],['bae','Butterfly, alettoni esterni su (mm)'],['bai','Butterfly, alettoni interni su (mm)'],['bf','Butterfly, flap giù (mm)'],['bfe','Butterfly, flap esterni giù (mm)'],['bfi','Butterfly, flap interni giù (mm)'],['be','Butterfly, elevatore (mm)'],...CROW];
+  const old=F.flatMap(([f,n])=>ALL.filter(x=>!on.has(x[0])&&R[conF(x[0],f)]).map(x=>[conF(x[0],f),x[1]+(f==='norm'?'':', '+n)]));if(old.length)G.push([VECCHI,old]);return G}
+/* fasi tolte dall'elenco che hanno ancora valori */
+const fNascoste=k=>{const F=fasi(k).map(x=>x[0]);return [...fScritte(k)].filter(i=>!F.includes(i)).map(i=>FASI[i]||i.slice(1))};
+function matHtml(k){const R=k.manuale.rif,F=fasi(k),I=(q,l,[f,n])=>{const c=conF(q,f);return `<input type="text" id="rif_${c}" data-p="rif.${c}" maxlength="20"${q.startsWith('po')?'':' inputmode="decimal"'} aria-label="${esc(l+', '+n)}" value="${esc(R[c]||'')}">`};
+  return `<div class="tw mx"><table><thead><tr><th scope="col">mm</th>${F.map(x=>`<th scope="col">${esc(x[1])}</th>`).join('')}</tr></thead><tbody>${matrice(k).map(([l,n])=>{const [a,b,p]=chiavi(n),D=n===3?['a sinistra','a destra']:['su','giù'];
+    return `<tr class="g"><th scope="rowgroup">${esc(l)}</th><td colspan="${F.length}"></td></tr>${p?`<tr><th scope="row">Posizione</th>${F.map(f=>`<td>${I(p,l+' posizione',f)}</td>`).join('')}</tr>`:''}<tr><th scope="row">${n===3?'Sin. / des.':'Su / giù'}</th>${F.map(f=>`<td><div class="du">${I(a,l+' '+D[0],f)}${I(b,l+' '+D[1],f)}</div></td>`).join('')}</tr>`}).join('')}</tbody></table></div>`}
 const VECCHI='Altri valori già scritti';
 
 /* Un servo per ogni superficie: chiave = funzione, quindi resta giusto anche se cambia l’uscita.
@@ -244,16 +271,22 @@ const texts=v=>Object.fromEntries(Object.entries(obj(v)).filter(([k,x])=>typeof 
 const okId=id=>typeof id==='string'&&/^[\w-]{1,40}$/.test(id)&&id!=='__proto__';
 function cleanCard(c){c=obj(c);if(!okId(c.id))return null;const m=obj(c.manuale);
   const j=c.jeti&&Array.isArray(c.jeti.servos)&&Array.isArray(c.jeti.modes)&&Array.isArray(c.jeti.funs)&&Array.isArray(c.jeti.mixes)&&Array.isArray(c.jeti.logic)?c.jeti:null;
-  return {app:'rz-setup',schema:1,id:c.id,name:str(c.name)||c.id,alias:[...new Set(arr(c.alias).map(str).filter(Boolean))].slice(0,20),nata:str(c.nata),updatedAt:num(c.updatedAt),importedAt:num(c.importedAt),...(c.solo?{solo:true}:{}),jeti:j,
-    foto:typeof c.foto==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(c.foto)?c.foto:'',
+  const rif=texts(m.rif),cos=texts(m.cos),gen=texts(m.gen);converti(num(c.schema)||1,gen,rif,cos);
+  return {app:'rz-setup',schema:2,id:c.id,name:str(c.name)||c.id,alias:[...new Set(arr(c.alias).map(str).filter(Boolean))].slice(0,20),nata:str(c.nata),updatedAt:num(c.updatedAt),importedAt:num(c.importedAt),...(c.solo?{solo:true}:{}),jeti:j,
+    foto:typeof c.foto==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(c.foto)?c.foto:'',...(typeof c.fotop==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(c.fotop)?{fotop:c.fotop}:{}),   // fotop = foto della pagina Progetto
     misure:{cdg:cleanMis(obj(c.misure).cdg,['peso','cdg','ant','post']),esc:cleanMis(obj(c.misure).esc,['r','suS','suD','giuS','giuD','zero'])},
-    manuale:{nomi:texts(m.nomi),note:texts(m.note),tipo:cleanTipo(m.tipo),cos:texts(m.cos),servi:texts(m.servi),righe:Object.fromEntries(['gen','rif','ele'].map(g=>[g,arr(obj(m.righe)[g]).filter(x=>x&&(str(x.n)||str(x.v))).slice(0,100).map(x=>({n:str(x.n).slice(0,80),v:str(x.v).slice(0,300)}))])),controlli:/* tolti dalle pagine nella V2.0: i testi già scritti restano nei dati */arr(m.controlli).filter(x=>x&&typeof x.t==='string'&&x.t.trim()).map(x=>({t:x.t.slice(0,500),ok:!!x.ok})),testo:noteLavori(typeof m.testo==='string'?m.testo.slice(0,20000):'',m.lavori),
-      ...oldPeso(texts(m.gen),texts(m.rif)),ele:oldServi(texts(m.ele))}}}
+    manuale:{nomi:texts(m.nomi),note:texts(m.note),tipo:cleanTipo(m.tipo),fasi:Object.fromEntries(Object.entries(texts(m.fasi)).filter(([i])=>/^[a-z0-9]{1,30}$/.test(i)).map(([i,n])=>[i,n.slice(0,40)])),cos,servi:texts(m.servi),righe:Object.fromEntries(['gen','rif','ele'].map(g=>[g,arr(obj(m.righe)[g]).filter(x=>x&&(str(x.n)||str(x.v))).slice(0,100).map(x=>({n:str(x.n).slice(0,80),v:str(x.v).slice(0,300)}))])),controlli:/* tolti dalle pagine nella V2.0: i testi già scritti restano nei dati */arr(m.controlli).filter(x=>x&&typeof x.t==='string'&&x.t.trim()).map(x=>({t:x.t.slice(0,500),ok:!!x.ok})),testo:noteLavori(typeof m.testo==='string'?m.testo.slice(0,20000):'',m.lavori),
+      gen,rif,ele:oldServi(texts(m.ele))}}}
 /* la Manutenzione non c’è più (V2.4): i lavori già scritti passano nelle Note */
 const noteLavori=(s,l)=>[s,...arr(l).filter(x=>x&&typeof x.t==='string'&&x.t.trim()).map(x=>'- '+x.t.slice(0,1000)+' ('+(/^\d{4}-\d\d-\d\d$/.test(x.d)?x.d.split('-').reverse().join('/')+', ':'')+(x.ok?'fatto':'da fare')+')')].filter(Boolean).join('\n');
 const cleanTipo=o=>Object.fromEntries(Object.entries(texts(o)).filter(([k,v])=>TIPO[k]&&TIPO[k][1][v]));
-/* versioni precedenti: il peso era tra i dati generali (in grammi, poi in kg) e ora è un valore di progetto; i servi erano in un campo solo */
-function oldPeso(gen,rif){const x=dec(gen.peso),v=gen.pesokg||(gen.peso?x===null?gen.peso:it(x>=50?x/1000:x):'');if(v&&!rif.pesokg)rif.pesokg=v;delete gen.peso;delete gen.pesokg;return {gen,rif}}
+/* versioni precedenti. Pesi: erano in kg (o in grammi tra i dati generali), ora in grammi: sotto 50 è un valore in kg.
+   Apertura e superficie erano tra i dati generali. Direzionale: un valore solo «per lato», ora due voci; «7/6» si divide */
+const gr=v=>{const x=dec(v);return x!==null&&x>0&&x<50?Math.round(x*1e6)/1e3:x};
+const inG=v=>{const x=dec(v),g=gr(v);return g===x?v:String(g).replace('.',',')};
+function converti(sch,gen,rif,cos){const v=rif.pesokg||gen.pesokg||gen.peso;if(v&&!rif.peso)rif.peso=inG(v);if(cos.pesokg&&!cos.peso)cos.peso=inG(cos.pesokg);
+  ['apertura','superficie'].forEach(q=>{if(gen[q]&&!rif[q])rif[q]=gen[q];delete gen[q]});delete gen.peso;delete gen.pesokg;delete rif.pesokg;delete cos.pesokg;delete rif.tole;
+  if(sch<2)[['su3','giu3'],['vd','vdg']].forEach(([a,b])=>{if(!rif[a]||rif[b])return;const x=rif[a].split('/').map(s=>s.trim());if(x.length===2&&x[0]&&x[1])[rif[a],rif[b]]=x;else rif[b]=rif[a]})}
 function oldServi(e){if(e.servi){e.altro=(e.altro?e.altro+' · ':'')+'Servi: '+e.servi;delete e.servi}return e}
 /* dalla più recente; senza data in fondo */
 const mTime=x=>{const a=/^(\d\d)\/(\d\d)\/(\d{4})$/.exec(x.data);return a?a[3]+a[2]+a[1]+(x.ora||'').padStart(5,'0'):''};
@@ -272,9 +305,9 @@ const KB='rzSetupBozza';
 let B=null;   // {id, c: copia della scheda}
 const vista=id=>B&&B.id===id?B.c:DB.cards[id];
 const ord=(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.entries(x).sort()):x;
-const firma=c=>JSON.stringify([c.manuale,c.foto,c.misure.cdg.concat(c.misure.esc).filter(x=>x.no).map(x=>x.uid)],ord);
+const firma=c=>JSON.stringify([c.manuale,c.foto,c.fotop||'',c.misure.cdg.concat(c.misure.esc).filter(x=>x.no).map(x=>x.uid)],ord);
 const nuova=id=>{const m=modelOf(id);return newCard(id,m?m.name:id)};
-function unisci(a,b){a.manuale=clone(b.manuale);a.foto=b.foto;['cdg','esc'].forEach(g=>a.misure[g].forEach(x=>{const y=b.misure[g].find(z=>z.uid===x.uid);if(y&&y.no)x.no=true;else if(y)delete x.no}));return a}
+function unisci(a,b){a.manuale=clone(b.manuale);a.foto=b.foto;if(b.fotop)a.fotop=b.fotop;else delete a.fotop;['cdg','esc'].forEach(g=>a.misure[g].forEach(x=>{const y=b.misure[g].find(z=>z.uid===x.uid);if(y&&y.no)x.no=true;else if(y)delete x.no}));return a}
 function barra(){$('salva').hidden=!B;document.documentElement.classList.toggle('mod',!!B)}
 function butta(){B=null;try{localStorage.removeItem(KB)}catch(e){}barra()}
 function tieni(){if(firma(B.c)===firma(DB.cards[B.id]||nuova(B.id)))return butta();
@@ -447,7 +480,7 @@ const srcOf=u=>u.startsWith('angle-')?'RZ Angle':u.startsWith('hub-')?'RZ Hub':'
 const quando=x=>[x.data==='senza data'?'senza data':x.data,x.ora,srcOf(x.uid)].filter(Boolean).join(' · ');
 const sec=(id,title,sum,h)=>[{id,title,sum,h}];
 const imp='<button class="act pri" data-a="pickjeti">Importa file</button>';
-const fields=(g,F,v,two,extra)=>`<div${two?' class="grid"':''}>${F.map(([k,l])=>`<div><label class="f" for="${g}_${k}">${esc(l)}</label><input type="text" id="${g}_${k}" data-p="${g}.${k}" maxlength="300"${(g==='rif'&&k!=='be')||k==='apertura'||k==='superficie'?' inputmode="decimal"':''} value="${esc(v[k]||'')}"></div>`).join('')}${extra||''}</div>`;
+const fields=(g,F,v,two,extra)=>`<div${two?' class="grid"':''}>${F.map(([k,l])=>`<div><label class="f" for="${g}_${k}">${esc(l)}</label><input type="text" id="${g}_${k}" data-p="${g}.${k}" maxlength="300"${g==='rif'&&!/^(be|po)/.test(k)?' inputmode="decimal"':''} value="${esc(v[k]||'')}"></div>`).join('')}${extra||''}</div>`;
 /* righe aggiunte dall’utente: come le altre voci; toccando il nome si cambia o si toglie */
 const righe=(k,g)=>k.manuale.righe[g].map((x,i)=>`<div><button class="ren" data-a="riga" data-g="${g}" data-i="${i}" aria-label="Cambia nome o togli: ${esc(x.n||'Senza nome')}"><span>${esc(x.n||'Senza nome')}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z"/></svg></button><input type="text" data-x="${g}.${i}" maxlength="300" aria-label="${esc(x.n||'Senza nome')}" value="${esc(x.v)}"></div>`).join('');
 const piu=g=>`<button class="act" data-a="riga" data-g="${g}">+ Aggiungi riga</button>`;
@@ -456,7 +489,7 @@ const url=s=>{s=String(s||'').trim();if(!s)return '';try{const u=new URL(/^[a-z]
 const sito=k=>{const u=url(k.manuale.gen.link);return u?`<a class="lnk" href="${esc(u)}" target="_blank" rel="noopener noreferrer">Apri il sito del costruttore</a>`:''};
 /* differenza tra costruito e progetto. Tipi: abs = corsa (il segno non conta), seg = con segno, cdg, peso */
 const giu3=x=>Math.round(x*1000)/1000;
-function diffe(v,rif,tol,m){const x=dec(rif);if(v===null||x===null)return ['',''];const d=giu3(m==='abs'?Math.abs(v)-Math.abs(x):v-x);
+function diffe(v,rif,tol,m){const x=m==='peso'?gr(rif):dec(rif);if(m==='peso')v=gr(v);if(v===null||x===null)return ['',''];const d=giu3(m==='abs'?Math.abs(v)-Math.abs(x):v-x);
   const s=d===0?'uguale':(d>0?'+':'−')+it(Math.abs(d),undefined)+(m==='cdg'?d>0?' più indietro':' più avanti':'');
   if(tol===null||m==='peso')return ['',d===0||m!=='peso'?s:(d>0?'+':'−')+Math.abs(d).toLocaleString('it-IT',{maximumFractionDigits:3})];
   const ok=Math.abs(d)<=Math.abs(tol)+1e-9;return ok?['ok','✓ '+s]:['fuori','! '+s]}
@@ -468,30 +501,30 @@ const cella=(k,v,key,rif,tol,m,nome,txt)=>{const a=k.manuale.cos[key];return v!=
 const LEG='<p class="leg"><span class="pg">Progetto</span><span>Costruito</span><span class="df ok">✓ in tolleranza</span><span class="df fuori">! oltre la tolleranza</span></p>';
 const cfTab=(H,rows)=>`<table class="st cf"><thead><tr>${H.map(x=>`<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`;
 /* superfici da confrontare, secondo il tipo di modello: [titolo, chiave, due lati, nome usato da RZ Angle e hub] */
-function superfici(k){const T=tipo(k),L=[];
-  if(T.ali==='4')L.push(['Alettoni esterni','ae',1],['Alettoni interni','ai',1]);else if(T.ali!=='0')L.push(['Alettoni',0,T.ali!=='1','Alettoni']);
-  if(T.fla==='4')L.push(['Flap esterni','fe',1],['Flap interni','fi',1]);else if(T.fla!=='0')L.push(['Flap',1,T.fla!=='1','Flap']);
-  if(T.coda==='v')L.push(['Coda a V',4,1,'V-tail']);else L.push(['Elevatore',2,T.coda!=='n','Elevatore']);
-  if(T.coda!=='v'&&T.coda!=='x')L.push(['Direzionale',3,1,'Timone']);
-  if(rifCampi(k).some(g=>g[0]==='Aerofreni'))L.push(['Aerofreni','aer',1]);return L}
+function superfici(k,f){const T=tipo(k),L=matrice(k).map(([l,n])=>[l,n,n===0?T.ali!=='1':n===1?T.fla!=='1':n===2?T.coda!=='n':n!==3,{0:'Alettoni',1:'Flap',2:'Elevatore',3:'Timone',4:'V-tail'}[n]]);
+  if(f==='norm'&&rifCampi(k).some(g=>g[0]==='Aerofreni'))L.push(['Aerofreni','aer',1]);return L}
+let faseOn='norm';
 const noBtn=(g,x)=>`<button class="x" data-a="excl" data-g="${g}" data-u="${esc(x.uid)}">${x.no?'Riammetti':'Escludi misura'}</button>`;
 const escluse=(k,g)=>{const L=k.misure[g].filter(x=>x.no);return L.length?`<details class="old"><summary>Misure escluse (${L.length})</summary>${L.map(x=>`<div class="chk"><span class="g">${g==='cdg'?fmt(x.cdg)+' mm, '+fmt(x.peso)+' g':esc(x.sup||'Superficie')+', su '+fmt(x.suS)+' / '+fmt(x.suD)}<span class="orig">${esc(quando(x))}</span></span>${noBtn(g,x)}</div>`).join('')}</details>`:''};
 /* parti del template: ci sono sempre, anche vuote */
-function parts(k){const R=k.manuale.rif,te=dec(R.tole)===null?1:Math.abs(dec(R.tole)),C=k.misure.cdg.filter(x=>!x.no),E=k.misure.esc.filter(x=>!x.no),tol=dec(R.tol);
+function parts(k){const R=k.manuale.rif,te=TOLE,FF=fasi(k),fz=FF.some(x=>x[0]===faseOn)?faseOn:'norm',K=q=>conF(q,fz),TT0=String(R.tol||'').replace(/^[+±\s-]+/,''),C=k.misure.cdg.filter(x=>!x.no),E=k.misure.esc.filter(x=>!x.no),tol=dec(TT0);
   const c=C[0],bar=c?`<div class="big">${fmt(c.cdg)} <small>mm dal bordo d’attacco</small></div><p style="margin:4px 0 0">Peso ${fmt(c.peso)} g (anteriore ${fmt(c.ant)}, posteriore ${fmt(c.post)})</p><p class="muted" style="margin:4px 0 0">${esc(quando(c))} ${noBtn('cdg',c)}</p>${C.length>1?`<details class="old"><summary>Misure precedenti (${C.length-1})</summary><table><thead><tr><th>Quando</th><th>CdG mm</th><th>Peso g</th></tr></thead><tbody>${C.slice(1).map(x=>`<tr><td>${esc(quando(x))}</td><td>${fmt(x.cdg)}</td><td>${fmt(x.peso)}</td></tr>`).join('')}</tbody></table></details>`:''}`
     :'<p class="muted" style="margin:0 0 8px">Nessuna misura: scrivi i valori a mano, oppure importa quelli della bilancia (bilancia.csv).</p>';
-  const cb=LEG+cfTab(['','Progetto','Costruito'],[`<tr><td>Baricentro mm</td><td>${prog(R.cdg,R.cdg&&R.tol?' ± '+esc(R.tol):'')}</td>${cella(k,c?c.cdg:null,'cdg',R.cdg,tol,'cdg','Baricentro')}</tr>`,`<tr><td>Peso kg</td><td>${prog(R.pesokg)}</td>${cella(k,c&&c.peso!==null?c.peso/1000:null,'pesokg',R.pesokg,null,'peso','Peso',c&&c.peso!==null?it(c.peso/1000,3):'')}</tr>`]);
+  const cb=LEG+cfTab(['','Progetto','Costruito'],[`<tr><td>Baricentro mm</td><td>${prog(R.cdg,R.cdg&&TT0?' ± '+esc(TT0):'')}</td>${cella(k,c?c.cdg:null,'cdg',R.cdg,tol,'cdg','Baricentro')}</tr>`,`<tr><td>Peso g</td><td>${prog(R.peso)}</td>${cella(k,c?c.peso:null,'peso',R.peso,null,'peso','Peso')}</tr>`]);
   const row=x=>`<tr><td>Su</td><td>${fmt(x.suS)}</td><td>${fmt(x.suD)}</td></tr><tr><td>Giù</td><td>${fmt(x.giuS)}</td><td>${fmt(x.giuD)}</td></tr>`;
   /* misure di una superficie: la più recente si confronta col progetto, le altre restano nello storico */
   const mis=s=>E.filter(x=>(x.sup||'Superficie')===s),sotto=L=>L.length?`<p class="muted" style="margin:4px 0 0">${esc(quando(L[0]))}${L[0].r!==null?' · raggio '+fmt(L[0].r)+' mm':''} ${noBtn('esc',L[0])}</p>${L.length>1?`<details class="old"><summary>Misure precedenti (${L.length-1})</summary>${L.slice(1).map(y=>`<p class="muted" style="margin:8px 0 0">${esc(quando(y))}</p><table class="st"><tbody>${row(y)}</tbody></table>`).join('')}</details>`:''}`:'';
-  const SF=superfici(k),blocco=([tit,n,due,sup])=>{const L=sup?mis(sup):[],x=L[0]||{},d2=due||L.length,H=d2?['','Progetto','SX','DX']:['','Progetto','Costruito'];
-    const riga=(l,q,pr,a,b)=>`<tr><td>${l}</td><td>${prog(pr)}</td>${d2?cella(k,a,q+'S',pr,te,'abs',tit+' '+l+' sinistra')+cella(k,b,q+'D',pr,te,'abs',tit+' '+l+' destra'):cella(k,null,q+'S',pr,te,'abs',tit+' '+l)}</tr>`;
-    const rows=n==='aer'?[riga('Apertura','aer',R.aer)]:n===3&&!L.length?[riga('Per lato','su3',R.su3)]:[riga('Su','su'+n,R['su'+n],x.suS,x.suD),riga('Giù','giu'+n,n===3?R.giu3||R.su3:R['giu'+n],x.giuS,x.giuD)];
-    if(n===4)rows.push(riga('Come direz.','vd',R.vd));return `<h3>${esc(tit)}</h3>${cfTab(H,rows)}${sotto(L)}`};
+  /* le misure non dicono in quale fase sono fatte: valgono per Normale */
+  const SF=superfici(k,fz),blocco=([tit,n,due,sup])=>{const L=sup&&fz==='norm'?mis(sup):[],x=L[0]||{},d2=due||L.length,H=d2?['','Progetto','SX','DX']:['','Progetto','Costruito'],[qs,qg,qp]=n==='aer'?['aer']:chiavi(n);
+    const riga=(l,q,a,b,m='abs')=>{const pr=R[K(q)];return `<tr><td>${l}</td><td>${prog(pr)}</td>${d2?cella(k,a,K(q+'S'),pr,te,m,tit+' '+l+' sinistra')+cella(k,b,K(q+'D'),pr,te,m,tit+' '+l+' destra'):cella(k,null,K(q+'S'),pr,te,m,tit+' '+l)}</tr>`};
+    const lato=(l,q,c)=>`<tr><td>${l}</td><td>${prog(R[K(q)])}</td>${cella(k,null,K(c),R[K(q)],te,'abs',tit+' '+l)}</tr>`;
+    const rows=n==='aer'?[riga('Apertura',qs)]:n===3&&!L.length?[lato('A sinistra',qs,'su3S'),lato('A destra',qg,'su3D')]:[riga('Su',qs,x.suS,x.suD),riga('Giù',qg,x.giuS,x.giuD)];
+    if(qp)rows.unshift(riga('Posizione',qp,null,null,'seg'));return `<h3>${esc(tit)}</h3>${cfTab(H,rows)}${sotto(L)}`};
   /* misure di superfici che il tipo di modello non ha, o che non dicono quale coppia */
   const altra=s=>{const L=mis(s),x=L[0],q=tipo(k),e4=s==='Alettoni'&&q.ali==='4'||s==='Flap'&&q.fla==='4';return `<h3>${esc(s)}, misura</h3>${e4?'<p class="muted" style="margin:0">La misura non dice se è la coppia esterna o interna: riporta tu i valori sopra.</p>':s==='Crow/butterfly'?'':'<p class="muted" style="margin:0">Questa superficie non c’è nel tipo di modello scelto in Progetto.</p>'}<table class="st"><thead><tr><th></th><th>SX mm</th><th>DX mm</th></tr></thead><tbody>${row(x)}</tbody></table>${sotto(L)}`};
   const fuori=[...new Set(E.map(x=>x.sup||'Superficie'))].filter(s=>!SF.some(y=>y[3]===s)),CR='Crow/butterfly';
-  const esc_=LEG+SF.map(blocco).join('')+fuori.filter(s=>s!==CR).map(altra).join('')+(E.length?'':'<p class="muted">Scrivi i valori a mano, oppure importa le misure di RZ Angle o dell’hub (escursioni.csv).</p>');
+  const nas=fNascoste(k),nasTx=nas.length?`<p class="muted">Fasi tolte dall’elenco, con valori conservati: ${esc(nas.join(', '))}.</p>`:'';
+  const esc_=(FF.length>1?`<div class="fs" role="group" aria-label="Fase di volo">${FF.map(([i,n])=>`<button data-a="fase" data-v="${i}" aria-pressed="${i===fz}">${esc(n)}</button>`).join('')}</div>`:'')+LEG+SF.map(blocco).join('')+(fz==='norm'?fuori.filter(s=>s!==CR).map(altra).join(''):'')+nasTx+(fz!=='norm'?(E.length?'<p class="muted">Le misure di RZ Angle e dell’hub sono nella fase Normale.</p>':''):E.length?'':'<p class="muted">Scrivi i valori a mano, oppure importa le misure di RZ Angle o dell’hub (escursioni.csv).</p>');
   const BF=(rifCampi(k).find(g=>g[0]==='Butterfly')||[0,[]])[1];
   const bfly=BF.length?LEG+cfTab(['mm','Progetto','Costruito'],BF.map(([q,l])=>{const n=l.replace('Compensazione elevatore (mm, + giù)','Elevatore (+ giù)').replace(' (mm)','');return `<tr><td>${esc(n)}</td><td>${prog(R[q])}</td>${cella(k,null,q,R[q],te,q==='be'?'seg':'abs','Butterfly, '+n)}</tr>`})):'<p class="muted">Il tipo di modello scelto non ha alettoni né flap.</p>';
   const j=k.jeti,S2=j?sections(j).filter(s=>s.rows.length):[],W=j?warnings(j).concat(tipoDiverso(k)):[];
@@ -499,8 +532,12 @@ function parts(k){const R=k.manuale.rif,te=dec(R.tole)===null?1:Math.abs(dec(R.t
   const TR=tipoRadio(j),TT=tipo(k);
   return {al:W.length,modello:[sec('gen','Dati generali',contati(k,'gen'),`${fields('gen',GEN,k.manuale.gen,1,righe(k,'gen'))}<div id="sito">${sito(k)}</div>${piu('gen')}`),
     sec('rif','Valori di progetto',contati(k,'rif'),`<p class="muted" style="margin:0">I valori del costruttore: si scrivono qui una volta sola. In Set Up li ritrovi in <span class="pg">azzurro</span>, accanto al costruito.</p>
+    ${fields('rif',TOP,R,1)}
     <h3>Tipo di modello</h3>${Object.entries(TIPO).map(([q,[l,O]])=>`<label class="f" for="tipo_${q}">${l}</label><select id="tipo_${q}" data-tipo="${q}">${TR?`<option value="">${esc(O[TR[q]])} (dalla radio)</option>`:''}${Object.entries(O).map(([v,x])=>`<option value="${v}"${(TR?k.manuale.tipo[q]:TT[q])===v?' selected':''}>${esc(x)}</option>`).join('')}</select>`).join('')}${tipoDiverso(k).length?`<div class="warn" style="margin:12px 0 0">${tipoDiverso(k).map(esc).join('<br>')}</div>`:''}${TR&&Object.keys(k.manuale.tipo).length?'<button class="act" data-a="tiporadio">Torna al tipo della radio</button>':''}
-    ${rifCampi(k).map(([h,F])=>`<h3>${esc(h)}</h3>${fields('rif',F,R,1)}`).join('')}${k.manuale.righe.rif.length?`<h3>Altre voci</h3><div class="grid">${righe(k,'rif')}</div>`:''}${piu('rif')}`),
+    <h3>Escursioni per fase di volo</h3><p class="muted" style="margin:0 0 8px">Posizione: + giù, − su.${FF.length>2?' Scorri di lato per le altre fasi.':''}</p>${matHtml(k)}${nasTx}<button class="act" data-a="fasi">Scegli le fasi</button>
+    ${rifCampi(k).map(([h,F])=>`<h3>${esc(h)}</h3>${fields('rif',F,R,1)}`).join('')}${k.manuale.righe.rif.length?`<h3>Altre voci</h3><div class="grid">${righe(k,'rif')}</div>`:''}${piu('rif')}
+    <h3>Note di progetto</h3><textarea id="rif_libero" data-p="rif.libero" maxlength="2000" aria-label="Note di progetto" placeholder="Campo libero">${esc(R.libero||'')}</textarea>
+    <h3>Foto</h3>${k.fotop?`<img class="fotop" src="${k.fotop}" alt="Foto del progetto">`:'<p class="muted" style="margin:0">Per esempio la tabella del costruttore.</p>'}<button class="act" data-a="pickfotop">${k.fotop?'Cambia foto':'Aggiungi foto'}</button>${k.fotop?'<button class="act danger" data-a="delfotop">Togli foto</button>':''}`),
     sec('note','Note','',`<label class="f" for="testo" style="margin-top:0">Scrivi e poi tocca «Salva»</label><textarea id="testo" maxlength="20000">${esc(k.manuale.testo)}</textarea>`)].flat(),
     setup:[sec('cdg','Baricentro e peso','',bar+cb+escluse(k,'cdg')),sec('esc','Escursioni','',esc_+escluse(k,'esc')),sec('bfly','Butterfly','',bfly+fuori.filter(s=>s===CR).map(altra).join('')),
     sec('ele','Elettronica',contati(k,'ele'),`<h3 style="margin-top:0">Servi</h3><p class="muted" style="margin:0">Le righe seguono il tipo di modello scelto in Progetto.</p>${serviRighe(k).map(([h,F])=>`<h4>${esc(h)}</h4>${F.map(x=>{const own=x.ok&&k.manuale.nomi['servo:'+x.c];return `<div class="srv"><label for="srv_${x.c}">${esc(own||x.l)}<span class="orig">${x.o?'uscita '+x.o+(own&&own!==x.l?' · '+esc(x.l):''):j?'non è nel file radio':''}</span></label><input type="text" id="srv_${x.c}" data-s1="${x.c}" maxlength="120" placeholder="Tipo di servo" value="${esc(k.manuale.servi[x.c]||'')}"></div>`}).join('')}${F.length>1?`<button class="x" data-a="copia" data-c="${F.map(x=>x.c).join()}">Copia il primo nelle righe vuote</button>`:''}`).join('')||'<p class="muted">Scegli il tipo di modello in Progetto, o importa il file della radio.</p>'}${serviNascosti(k).length?`<p class="muted">Conservati, di superfici che ora non ci sono: ${esc(serviNascosti(k).join(' · '))}</p>`:''}
@@ -532,6 +569,12 @@ function rigaDlg(g,i){const x=i===undefined?null:vista(cur).manuale.righe[g][+i]
   dlg(`<h2>${x?'Cambia riga':'Nuova riga'}</h2><label class="f" for="r_n">Nome</label><input type="text" id="r_n" maxlength="80" placeholder="Per esempio: Giroscopio" value="${x?esc(x.n):''}"><div class="two"><button class="act" data-a="close">Annulla</button><button class="act pri" data-a="doriga" ${d}>${x?'Cambia':'Aggiungi'}</button></div>${x?`<button class="act danger" data-a="delriga" ${d}>Togli questa riga</button>`:''}`);$('r_n').focus()}
 function doRiga(g,i){const n=str($('r_n').value);if(!n)return $('r_n').focus();const c=card(),L=c.manuale.righe[g];if(i===undefined){if(L.length>=100)return toast('Hai raggiunto il limite di 100 righe.');i=L.push({n,v:''})-1}else L[+i].n=n;
   touch(c);$('dlg').close();refresh();document.querySelector(`[data-x="${g}.${i}"]`).focus()}
+/* scelta delle fasi: togliere una fase non cancella i suoi valori */
+function fasiDlg(){const k=vista(cur)||nuova(cur),F=Object.fromEntries(fasi(k)),L={...FASI,...F};
+  dlg(`<h2>Fasi di volo</h2><p class="muted" style="margin:0">Togliendo una fase i suoi valori restano conservati.</p>${Object.entries(L).map(([i,n])=>`<div class="chk"><label><input type="checkbox" data-fase="${i}" data-n="${esc(n)}"${F[i]?' checked':''}${i==='norm'?' disabled':''}><span>${esc(n)}</span></label></div>`).join('')}
+  <label class="f" for="f_n">Un’altra fase</label><input type="text" id="f_n" maxlength="40" placeholder="Per esempio: Pendio">${k.jeti&&k.manuale.fasi.norm?'<button class="act" data-a="fasiradio">Usa le fasi della radio</button>':''}<div class="two"><button class="act" data-a="close">Annulla</button><button class="act pri" data-a="dofasi">Conferma</button></div>`)}
+function doFasi(){const F={};document.querySelectorAll('[data-fase]').forEach(x=>{if(x.checked)F[x.dataset.fase]=x.dataset.n});const n=str($('f_n').value),i=n&&fId(n,F);if(i&&!F[i])F[i]=FASI[i]&&norm(FASI[i])===norm(n)?FASI[i]:n;
+  const c=card();c.manuale.fasi=F;touch(c);$('dlg').close();refresh()}
 function edit(k,ctl,label){const c=DB.cards[cur],own=ctl?DB.radio.nomi[ctl]:c.manuale.nomi[k];
   dlg(`<h2>${esc(label)}</h2><label class="f" for="e_n">Nome scritto da te${ctl?' (vale per tutti i modelli)':''}</label><input type="text" id="e_n" maxlength="120" value="${esc(own||'')}" placeholder="${esc(label)}">
   <label class="f" for="e_t">Nota</label><textarea id="e_t" maxlength="2000">${esc(c.manuale.note[k]||'')}</textarea>
@@ -604,8 +647,8 @@ function doCreate(){const n=str($('n_n').value);if(!n)return $('n_n').focus();co
   const id=newId();DB.cards[id]=newCard(id,n);DB.cards[id].nata='a mano';touch(DB.cards[id]);$('dlg').close();go(id)}
 function doRename(){const n=str($('n_n').value),c=DB.cards[cur];if(!n)return $('n_n').focus();if(sameName(n,cur))return toast('C’è già un modello con questo nome.');
   if(norm(n)!==norm(c.name)&&!c.alias.includes(c.name))c.alias.push(c.name);c.name=n;touch(c);$('dlg').close();refresh()}
-async function setFoto(f){try{const u=URL.createObjectURL(f),im=new Image();await new Promise((ok,ko)=>{im.onload=ok;im.onerror=ko;im.src=u});const s=Math.min(1,900/Math.max(im.width,im.height)),v=document.createElement('canvas');v.width=Math.round(im.width*s);v.height=Math.round(im.height*s);v.getContext('2d').drawImage(im,0,0,v.width,v.height);URL.revokeObjectURL(u);
-    const c=card();c.foto=v.toDataURL('image/jpeg',.75);sub.modello='gen';touch(c);page(cur);scrollTo(0,0)}catch(e){toast('Questa immagine non si può leggere.')}}
+async function setFoto(f,pr){try{const u=URL.createObjectURL(f),im=new Image();await new Promise((ok,ko)=>{im.onload=ok;im.onerror=ko;im.src=u});const s=Math.min(1,(pr?1300:900)/Math.max(im.width,im.height)),v=document.createElement('canvas');v.width=Math.round(im.width*s);v.height=Math.round(im.height*s);v.getContext('2d').drawImage(im,0,0,v.width,v.height);URL.revokeObjectURL(u);
+    const c=card();if(pr){c.fotop=v.toDataURL('image/jpeg',.72);touch(c);return refresh()}c.foto=v.toDataURL('image/jpeg',.75);sub.modello='gen';touch(c);page(cur);scrollTo(0,0)}catch(e){toast('Questa immagine non si può leggere.')}}
 function aliasDlg(){dlg(`<h2>Nomi ricordati</h2><p class="muted">Se ne togli uno, al prossimo file con quel nome l’app chiederà di nuovo a quale modello appartiene.</p>${DB.cards[cur].alias.map((a,i)=>`<div class="chk"><span class="g">${esc(a)}</span><button class="x" data-a="delalias" data-i="${i}" aria-label="Togli il nome ${esc(a)}">Togli</button></div>`).join('')}<button class="act" data-a="close">Chiudi</button>`)}
 function linkDlg(){const c=DB.cards[cur],n=norm(c.jeti?c.jeti.name:c.name);
   dlg(`<h2>«${esc(c.name)}» è già in elenco come…</h2><label class="f" for="l_m">Modello</label><select id="l_m">${DB.models.filter(m=>!DB.cards[m.id]).map(m=>`<option value="${esc(m.id)}"${norm(m.name)===n?' selected':''}>${esc(m.name)}</option>`).join('')}</select>
@@ -653,8 +696,8 @@ async function gdPut(id,name,dir,o){const blob=new Blob([JSON.stringify(o,null,1
 const contenuto=c=>JSON.stringify(Object.assign({},c,{updatedAt:0}),ord);
 function fondi(x,y){const [n,o]=x.updatedAt>=y.updatedAt?[x,y]:[y,x],r=clone(n),N=r.manuale,O=clone(o.manuale);
   if(o.jeti&&(!n.jeti||o.importedAt>n.importedAt)){r.jeti=clone(o.jeti);r.importedAt=o.importedAt}
-  r.foto=n.foto||o.foto;r.nata=n.nata||o.nata;r.alias=n.alias.concat(o.alias);['cdg','esc'].forEach(g=>r.misure[g]=r.misure[g].concat(clone(o.misure[g])));
-  ['nomi','note','tipo','cos','servi','gen','rif','ele'].forEach(g=>N[g]=Object.assign({},O[g],N[g]));['gen','rif','ele'].forEach(g=>N.righe[g]=N.righe[g].concat(O.righe[g].filter(a=>!N.righe[g].some(b=>norm(b.n)===norm(a.n)))));
+  r.foto=n.foto||o.foto;r.fotop=n.fotop||o.fotop;r.nata=n.nata||o.nata;r.alias=n.alias.concat(o.alias);['cdg','esc'].forEach(g=>r.misure[g]=r.misure[g].concat(clone(o.misure[g])));
+  ['nomi','note','tipo','fasi','cos','servi','gen','rif','ele'].forEach(g=>N[g]=Object.assign({},O[g],N[g]));['gen','rif','ele'].forEach(g=>N.righe[g]=N.righe[g].concat(O.righe[g].filter(a=>!N.righe[g].some(b=>norm(b.n)===norm(a.n)))));
   if(!N.testo.includes(O.testo))N.testo=O.testo.includes(N.testo)?O.testo:N.testo+'\n\n'+O.testo;if(!N.controlli.length)N.controlli=O.controlli;
   const c=cleanCard(r);if(contenuto(c)!==contenuto(n))c.updatedAt=Math.max(Date.now(),n.updatedAt+1);return c}
 /* una scheda (o una traccia) letta dal Drive; false = da riprovare dopo, perché qui la si sta modificando */
@@ -733,6 +776,7 @@ function azione(D){
     salva:()=>{registra();refresh()},annulla:()=>{butta();refresh();toast('Modifiche annullate.')},psalva:()=>{$('dlg').close();registra();poi()},pno:()=>{$('dlg').close();butta();poi()},precupera:()=>{$('dlg').close();poi()},pbutta:()=>{$('dlg').close();butta()},
     tiporadio:()=>{const c=card();c.manuale.tipo={};touch(c);refresh()},
     saveedit:()=>saveEdit(D.k,D.ctl),close:()=>$('dlg').close(),doimport:doImport,link:linkDlg,dolink:doLink,newcard:()=>newDlg(),alias:aliasDlg,excl:()=>{const c=card(),x=c.misure[D.g].find(y=>y.uid===D.u);if(!x)return;if(x.no)delete x.no;else x.no=true;touch(c);refresh()},delalias:()=>{const c=DB.cards[cur];c.alias.splice(+D.i,1);touch(c);$('dlg').close();refresh()},docreate:doCreate,rename:()=>newDlg(1),dorename:doRename,pickfoto:()=>$('f_foto').click(),delfoto:()=>{const c=card();c.foto='';sub.modello='gen';touch(c);refresh()},
+    fase:()=>{faseOn=D.v;refresh()},fasi:fasiDlg,dofasi:doFasi,fasiradio:()=>{const c=card();c.manuale.fasi={};touch(c);$('dlg').close();refresh()},pickfotop:()=>$('f_fotop').click(),delfotop:()=>{const c=card();delete c.fotop;touch(c);refresh()},
     azioni,riga:()=>rigaDlg(D.g,D.i),doriga:()=>doRiga(D.g,D.i),delriga:()=>{const c=card();c.manuale.righe[D.g].splice(+D.i,1);touch(c);$('dlg').close();refresh()},
     copia:()=>{const C=D.c.split(','),c=card(),S=c.manuale.servi,v=S[C[0]];if(!v)return toast('Scrivi prima il servo nella prima riga.');C.forEach(x=>{if(!S[x])S[x]=v});touch(c);refresh()},
     delcard:()=>dlg('<h2>Eliminare la scheda?</h2><p>Si perdono i dati importati, le misure, la foto e le note di questo modello'+(gd.on?', anche sugli altri dispositivi collegati al Drive':' su questo dispositivo')+'. Il file Jeti e l’elenco dei modelli delle altre app non vengono toccati.</p><div class="two"><button class="act pri" data-a="close">Annulla</button><button class="act danger" data-a="dodel">Elimina</button></div>'),
@@ -744,7 +788,7 @@ document.addEventListener('change',e=>{const t=e.target;
   if(t.id==='tema'){theme=t.value;document.documentElement.dataset.theme=theme;try{localStorage.setItem('rzSetupAspetto',theme)}catch(e){}return}
   if(t.dataset.tipo){const c=card();if(t.value)c.manuale.tipo[t.dataset.tipo]=t.value;else delete c.manuale.tipo[t.dataset.tipo];touch(c);refresh();$('tipo_'+t.dataset.tipo).focus();return}
   if(t.dataset.p||t.dataset.x||t.dataset.s1)return;
-  const h={f_foto:f=>setFoto(f[0]),f_jeti:f=>readJeti(f),f_bak:f=>restore(f[0])}[t.id];
+  const h={f_foto:f=>setFoto(f[0]),f_fotop:f=>setFoto(f[0],1),f_jeti:f=>readJeti(f),f_bak:f=>restore(f[0])}[t.id];
   if(h&&t.files.length){const f=[...t.files];t.value='';h(f)}});
 document.addEventListener('input',e=>{const {p,x,s1}=e.target.dataset;
   if(cur&&(p||x||s1)){const c=card(),M=c.manuale,v=e.target.value.trim(),put=(o,k)=>{if(v)o[k]=v;else delete o[k]};let g='ele';

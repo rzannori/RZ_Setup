@@ -106,7 +106,7 @@ test('una misura esclusa resta esclusa anche reimportando, e si può riammettere
 test('un solo pulsante: elenco, radio e bilancia insieme; in elenco solo le schede', async ({ page }) => {
   await page.setInputFiles('#f_jeti', [file(), csv('bilancia.csv', HB + '02/11/2026;10:00;;PROVA 1;1500;96,5;900;600;hub-1\r\n'), modelli]); await page.click('[data-a=doimport]');
   const d = await db(page); expect(Object.keys(d.cards)).toEqual(['mtest1']); expect(d.cards.mtest1.jeti).toBeTruthy(); expect(d.cards.mtest1.misure.cdg).toHaveLength(1);
-  await page.goto('./'); await expect(page.locator('#scegli option')).toHaveText([/1 modello/, 'Prova 1', /Nuova scheda/]); await expect(page.locator('input[type=file]')).toHaveCount(3);
+  await page.goto('./'); await expect(page.locator('#scegli option')).toHaveText([/1 modello/, 'Prova 1', /Nuova scheda/]); await expect(page.locator('input[type=file]')).toHaveCount(4);
 });
 test('benvenuto: la tendina apre il modello, Set up cambia aspetto e lo ricorda; niente controlli a terra', async ({ page }) => {
   await importa(page, file()); await page.click('#rail [data-a=home]'); await expect(page.locator('.wpil')).toBeVisible(); await expect(page.locator('.wkr button')).toHaveText(['Importa file', 'Salva backup', 'Apri backup', 'Set up']);
@@ -116,7 +116,7 @@ test('benvenuto: la tendina apre il modello, Set up cambia aspetto e lo ricorda;
 });
 test('menu Azioni, sito del costruttore, righe aggiunte e contatore aggiornato', async ({ page }) => {
   await importa(page, file()); await apri(page, 'gen'); const sum = page.locator('.sum'); await expect(sum).toHaveText('da completare');
-  await page.fill('#gen_apertura', '4500'); await expect(sum).toHaveText('1 compilato');
+  await page.fill('#gen_costruttore', 'X'); await expect(sum).toHaveText('1 compilato');
   await page.fill('#gen_link', 'javascript:alert(1)'); await expect(page.locator('.lnk')).toHaveCount(0); await page.fill('#gen_link', 'www.esempio.it/arcus'); await expect(page.locator('.lnk')).toHaveAttribute('href', 'https://www.esempio.it/arcus');
   await salva(page);
   const righe = async () => Object.values((await db(page)).cards)[0].manuale.righe;
@@ -137,9 +137,9 @@ test('riferimento: i campi seguono ala e coda; cambiando tipo i valori restano',
 test('un servo per superficie, copia rapida, dati della V2.0 convertiti', async ({ page }) => {
   await importa(page, file()); await apri(page, 'ele'); await expect(page.locator('.srv')).toHaveCount(5);
   await page.fill('#srv_257', 'HS-125'); await page.locator('[data-a=copia]').first().click(); await expect(page.locator('#srv_258')).toHaveValue('HS-125'); await expect(page.locator('#srv_261')).toHaveValue(''); await salva(page);
-  await page.evaluate(() => { const d = JSON.parse(localStorage.rzSetup), m = Object.values(d.cards)[0].manuale; m.ele.servi = 'vecchi'; m.ele.altro = 'x'; m.gen.peso = '6500'; localStorage.rzSetup = JSON.stringify(d); });
+  await page.evaluate(() => { const d = JSON.parse(localStorage.rzSetup), m = Object.values(d.cards)[0].manuale; m.ele.servi = 'vecchi'; m.ele.altro = 'x'; m.gen.peso = '6500'; m.gen.apertura = '1500'; m.gen.superficie = '21,4'; localStorage.rzSetup = JSON.stringify(d); });
   await page.reload(); await apri(page, 'ele'); await expect(page.locator('#ele_altro')).toHaveValue('x · Servi: vecchi'); await expect(page.locator('#srv_257')).toHaveValue('HS-125');
-  await apri(page, 'rif'); await expect(page.locator('#rif_pesokg')).toHaveValue('6,5');
+  await apri(page, 'rif'); await expect(page.locator('#rif_peso')).toHaveValue('6500'); await expect(page.locator('#rif_apertura')).toHaveValue('1500'); await expect(page.locator('#rif_superficie')).toHaveValue('21,4');
   await page.goto('./'); await page.selectOption('#scegli', '+'); await page.fill('#n_n', 'Senza radio'); await page.click('[data-a=docreate]'); await apri(page, 'rif'); await page.selectOption('#tipo_fla', '2'); await salva(page); await apri(page, 'ele'); await expect(page.locator('.srv')).toHaveCount(6);
 });
 test('Salva e Annulla: niente si registra prima, uscendo chiede, e la bozza si recupera', async ({ page }) => {
@@ -162,15 +162,34 @@ test('il tipo scelto in Riferimento aggiorna Elettronica; i servi nascosti torna
   await apri(page, 'rif'); await page.click('[data-a=tiporadio]'); await salva(page); await apri(page, 'ele'); await expect(page.locator('#srv_258')).toHaveValue('HS-125'); await expect(page.locator('#srv_263')).toHaveCount(0);
 });
 test('Set Up: progetto in sola lettura, costruito a mano o dalle misure, differenza a colori', async ({ page }) => {
-  await importa(page, file()); await apri(page, 'rif'); for (const [k, v] of [['pesokg', '1,5'], ['cdg', '95'], ['tol', '1'], ['su0', '20'], ['giu0', '10'], ['bf', '40'], ['be', '2']]) await page.fill('#rif_' + k, v); await salva(page);
+  await importa(page, file()); await apri(page, 'rif'); for (const [k, v] of [['peso', '1500'], ['cdg', '95'], ['tol', '+1'], ['su0', '20'], ['giu0', '10'], ['bf', '40'], ['be', '2']]) await page.fill('#rif_' + k, v); await salva(page);
   await expect(page.locator('.chips button')).toHaveText(['Dati generali', 'Progetto', 'Note']); await apri(page, 'cdg'); await expect(page.locator('.chips button')).toHaveText(['Baricentro e peso', 'Escursioni', 'Butterfly', 'Elettronica']);
-  const df = k => page.locator('#df_' + k); await page.fill('#cos_cdg', '94,5'); await expect(df('cdg')).toHaveText('✓ −0,5 più avanti'); await expect(df('cdg')).toHaveClass(/ok/); await page.fill('#cos_pesokg', '1,625'); await expect(df('pesokg')).toHaveText('+0,125'); await salva(page);
+  const df = k => page.locator('#df_' + k); await page.fill('#cos_cdg', '94,5'); await expect(df('cdg')).toHaveText('✓ −0,5 più avanti'); await expect(df('cdg')).toHaveClass(/ok/); await expect(page.locator('section')).toContainText('95 ± 1'); await page.fill('#cos_peso', '1625'); await expect(df('peso')).toHaveText('+125'); await salva(page);
   await apri(page, 'esc'); await expect(page.locator('section')).not.toContainText('V-tail'); await page.fill('#cos_su0S', '18,5'); await expect(df('su0S')).toHaveText('! −1,5'); await expect(df('su0S')).toHaveClass(/fuori/); await page.fill('#cos_su0D', '20'); await expect(df('su0D')).toHaveText('✓ uguale'); await salva(page);
   await apri(page, 'bfly'); await page.fill('#cos_bf', '39'); await expect(df('bf')).toHaveText('✓ −1'); await page.fill('#cos_be', '-2'); await expect(df('be')).toHaveText('! −4'); await page.reload(); await page.click('[data-a=precupera]'); await expect(page.locator('section[data-s=bfly] #cos_bf')).toHaveValue('39'); await salva(page);
-  await apri(page, 'rif'); await page.fill('#rif_tole', '2'); await salva(page); await apri(page, 'esc'); await expect(df('su0S')).toHaveText('✓ −1,5');
   await importa(page, csv('escursioni.csv', HE + '10/11/2026;11:00;;PROVA 1;Alettoni;50;12,5;21;-0,5;-8;-10;0,2;0;angle-1\r\n')); await apri(page, 'esc');
   await expect(page.locator('#cos_su0S')).toHaveCount(0); const s = page.locator('section'); await expect(s).toContainText('12,5'); await expect(s).toContainText('! −7,5'); await expect(s).toContainText('a mano: 18,5'); await expect(s).toContainText('✓ uguale');
   await apri(page, 'rif'); await page.selectOption('#tipo_ali', '4'); await salva(page); await apri(page, 'esc'); await expect(page.locator('#cos_suaeS')).toBeVisible(); await expect(s).toContainText('non dice se è la coppia esterna o interna');
+});
+test('matrice per fase: fasi dalla radio, posizione fissa, scelta delle fasi, costruito per fase', async ({ page }) => {
+  await importa(page, file()); await apri(page, 'rif'); const th = page.locator('.mx thead th'), M = async () => Object.values((await db(page)).cards)[0].manuale;
+  await expect(th).toHaveText(['mm', 'Normale', 'Velocità']); await expect(page.locator('section')).not.toContainText('Tolleranza escursioni');
+  for (const [k, v] of [['su0', '10'], ['giu0', '6'], ['po1', '0'], ['su0__vel', '8'], ['po0__vel', '-1'], ['su3', '7'], ['giu3', '6'], ['ballast', '1250'], ['libero', 'Dal manuale']]) await page.fill('#rif_' + k, v);
+  await page.click('[data-a=fasi]'); await page.check('[data-fase=ter]'); await page.fill('#f_n', 'Pendio'); await page.click('[data-a=dofasi]'); await expect(th).toHaveText(['mm', 'Normale', 'Velocità', 'Termica', 'Pendio']); await page.fill('#rif_su0__cpendio', '9'); await salva(page);
+  await page.reload(); expect((await M()).rif).toMatchObject({ su0: '10', su0__vel: '8', po0__vel: '-1', su0__cpendio: '9', ballast: '1250', libero: 'Dal manuale' });
+  await apri(page, 'esc'); const df = k => page.locator('#df_' + k); await page.fill('#cos_su0S', '12'); await expect(df('su0S')).toHaveText('! +2'); await page.click('[data-a=fase][data-v=vel]');
+  await expect(page.locator('#cos_su0S')).toHaveCount(0); await page.fill('#cos_su0S__vel', '8,5'); await expect(df('su0S__vel')).toHaveText('✓ +0,5'); await page.fill('#cos_po0D__vel', '1'); await expect(df('po0D__vel')).toHaveText('! +2'); await salva(page);
+  expect((await M()).cos).toEqual({ su0S: '12', su0S__vel: '8,5', po0D__vel: '1' });
+  await importa(page, csv('escursioni.csv', HE + '10/11/2026;11:00;;PROVA 1;Alettoni;50;10,2;10;-0,2;-6;-6;0;0;angle-1\r\n')); await apri(page, 'esc'); await expect(page.locator('#cos_su0S__vel')).toHaveValue('8,5'); await page.click('[data-a=fase][data-v=norm]'); await expect(page.locator('section')).toContainText('10,2');
+  await apri(page, 'rif'); await page.click('[data-a=fasi]'); await page.uncheck('[data-fase=vel]'); await page.click('[data-a=dofasi]'); await expect(page.locator('section')).toContainText('valori conservati: Velocità'); await salva(page);
+  await page.click('[data-a=fasi]'); await page.click('[data-a=fasiradio]'); await expect(page.locator('#rif_su0__vel')).toHaveValue('8'); await expect(th).toHaveText(['mm', 'Normale', 'Velocità', 'pendio']);
+});
+test('dati della V3.0: kg in grammi, direzionale in due voci, foto del progetto', async ({ page }) => {
+  await importa(page, file()); await page.evaluate(() => { const d = JSON.parse(localStorage.rzSetup), c = Object.values(d.cards)[0], m = c.manuale; c.schema = 1; m.tipo = { coda: 'v' }; Object.assign(m.rif, { pesokg: '6,5', vd: '7/6', su3: '5', tole: '2', su4: '5' }); m.cos.pesokg = '800'; localStorage.rzSetup = JSON.stringify(d); });
+  await page.reload(); await apri(page, 'rif'); for (const [k, v] of [['peso', '6500'], ['vd', '7'], ['vdg', '6'], ['su4', '5']]) await expect(page.locator('#rif_' + k)).toHaveValue(v);
+  await expect(page.locator('section')).not.toContainText('Come '); await page.fill('#rif_vdg', ''); await page.setInputFiles('#f_fotop', 'icons/icon-192.png'); await expect(page.locator('.fotop')).toBeVisible(); await salva(page); await page.reload();
+  await expect(page.locator('section[data-s=gen]')).toBeVisible(); await apri(page, 'rif'); await expect(page.locator('.fotop')).toBeVisible(); await expect(page.locator('#rif_vdg')).toHaveValue(''); const c = Object.values((await db(page)).cards)[0]; expect(c.manuale.rif.pesokg).toBeUndefined(); expect(c.manuale.cos.peso).toBe('800'); expect(c.foto).toBe('');
+  await page.click('[data-a=delfotop]'); await salva(page); expect(Object.values((await db(page)).cards)[0].fotop).toBeUndefined();
 });
 test('i lavori della vecchia Manutenzione passano nelle Note, una volta sola', async ({ page }) => {
   await importa(page, file()); await page.evaluate(() => { const d = JSON.parse(localStorage.rzSetup), m = Object.values(d.cards)[0].manuale; m.testo = 'mia nota'; m.lavori = [{ d: '2026-11-02', t: 'Cerniera', ok: true }, { d: '', t: 'Vernice', ok: false }]; localStorage.rzSetup = JSON.stringify(d); });
