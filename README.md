@@ -31,7 +31,7 @@ RZ Ballast Archive non è necessario: serve solo ai modelli con zavorra. Se il n
 - `jeti`: dati del file radio. Ogni importazione lo sostituisce per intero. I numeri di serie non vengono salvati.
 - `misure`: ogni riga una volta sola (`uid`), dalla più recente. `no:true` = esclusa dall'utente.
 - `manuale.rif` sono i valori di progetto del costruttore, `manuale.cos` i valori costruiti scritti a mano (S/D = sinistra/destra). Se c'è una misura, vale la misura.
-- Fasi di volo: Normale usa le chiavi semplici (`su0`, `giu0`, `po0` = posizione fissa, + giù), le altre aggiungono la fase (`su0__vel`, `cos.su0S__vel`). `manuale.fasi` = `{id: nome}` scelte dall'utente; se è vuoto valgono quelle del file radio.
+- Fasi di volo: Normale usa le chiavi semplici (`su0`, `giu0`, `po0` = offset, + giù), le altre aggiungono la fase (`su0__vel`, `cos.su0S__vel`). `manuale.fasi` = `{id: nome}` scelte dall'utente; se è vuoto valgono quelle del file radio.
 - `schema` 2 (V3.1): pesi in grammi (`peso`), apertura e superficie in `rif`, direzionale in due voci (`su3`/`giu3`, coda a V `vd`/`vdg`). `converti()` aggiorna le schede più vecchie. `fotop` = foto della pagina Progetto.
 - `manuale`: solo ciò che scrive l'utente. L'importazione non lo tocca mai. Le chiavi seguono la funzione (`servo:257` = Alettone 1), non la posizione.
 - I nomi di comandi e interruttori sono in `radio.nomi` e valgono per tutti i modelli.

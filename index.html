@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-Vj6RY7+S3/Rcr63eALTjDca46ztFIFocZtluhEsBbBg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://www.googleapis.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-lmI6itysey6+TooOe1eZgtggyNbOwYCl27i2LMwyP8w='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://www.googleapis.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>RZ Setup</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -222,7 +222,7 @@ const fScritte=k=>new Set([...Object.keys(k.manuale.rif),...Object.keys(k.manual
 function fasi(k){const M=k.manuale.fasi,F={norm:FASI.norm};if(M.norm)Object.assign(F,M);
   else{const prese={};if(k.jeti)k.jeti.modes.forEach(m=>{const i=fId(m.label,prese);prese[i]=1;if(i&&!F[i])F[i]=FASI[i]||m.label});else F.vel=FASI.vel,F.ter=FASI.ter;fScritte(k).forEach(i=>{if(!F[i])F[i]=FASI[i]||i.slice(1)})}
   const o=Object.keys(FASI),p=i=>{const n=o.indexOf(i);return n<0?99:n};return Object.entries(F).sort((a,b)=>p(a[0])-p(b[0]))}
-/* superfici della matrice, secondo il tipo di modello: [titolo, chiave, due voci, posizione fissa]. Direzionale: su3 = a sinistra, giu3 = a destra; coda a V: vd = su, vdg = giù */
+/* superfici della matrice, secondo il tipo di modello: [titolo, chiave, due voci, offset]. Direzionale: su3 = a sinistra, giu3 = a destra; coda a V: vd = su, vdg = giù */
 const chiavi=n=>n==='vd'?['vd','vdg']:n===3?['su3','giu3']:['su'+n,'giu'+n,'po'+n];
 function matrice(k){const T=tipo(k),L=[];
   if(T.ali==='4')L.push(['Alettoni esterni','ae'],['Alettoni interni','ai']);else if(T.ali!=='0')L.push(['Alettoni',0]);
@@ -241,13 +241,13 @@ function rifCampi(k){const T=tipo(k),R=k.manuale.rif,G=[];
     if(T.fla==='4')b.push(['bfe','Flap esterni giù (mm)'],['bfi','Flap interni giù (mm)']);else if(T.fla!=='0')b.push(['bf','Flap giù (mm)']);b.push(['be','Compensazione elevatore (mm, + giù)']);G.push(['Butterfly',b])}
   /* valori scritti per superfici che il tipo scelto non ha: restano visibili in fondo */
   const on=new Set([...TOP.map(f=>f[0]),'libero',...G.flatMap(g=>g[1].map(f=>f[0])),...matrice(k).flatMap(m=>chiavi(m[1]))]),F=fasi(k),
-    S=(n,l)=>[...sg(n,l),['po'+n,l+', posizione (mm)']],ALL=[...S(0,'Alettoni'),...S('ae','Alettoni esterni'),...S('ai','Alettoni interni'),...S(1,'Flap'),...S('fe','Flap esterni'),...S('fi','Flap interni'),...S(2,'Elevatore'),['su3','Direzionale a sinistra (mm)'],['giu3','Direzionale a destra (mm)'],...S(4,'Coda a V, elevatore'),['vd','Coda a V, direzionale su (mm)'],['vdg','Coda a V, direzionale giù (mm)'],['aer','Aerofreni (mm)'],['ba','Butterfly, alettoni su (mm)'],['bae','Butterfly, alettoni esterni su (mm)'],['bai','Butterfly, alettoni interni su (mm)'],['bf','Butterfly, flap giù (mm)'],['bfe','Butterfly, flap esterni giù (mm)'],['bfi','Butterfly, flap interni giù (mm)'],['be','Butterfly, elevatore (mm)'],...CROW];
+    S=(n,l)=>[...sg(n,l),['po'+n,l+', offset (mm)']],ALL=[...S(0,'Alettoni'),...S('ae','Alettoni esterni'),...S('ai','Alettoni interni'),...S(1,'Flap'),...S('fe','Flap esterni'),...S('fi','Flap interni'),...S(2,'Elevatore'),['su3','Direzionale a sinistra (mm)'],['giu3','Direzionale a destra (mm)'],...S(4,'Coda a V, elevatore'),['vd','Coda a V, direzionale su (mm)'],['vdg','Coda a V, direzionale giù (mm)'],['aer','Aerofreni (mm)'],['ba','Butterfly, alettoni su (mm)'],['bae','Butterfly, alettoni esterni su (mm)'],['bai','Butterfly, alettoni interni su (mm)'],['bf','Butterfly, flap giù (mm)'],['bfe','Butterfly, flap esterni giù (mm)'],['bfi','Butterfly, flap interni giù (mm)'],['be','Butterfly, elevatore (mm)'],...CROW];
   const old=F.flatMap(([f,n])=>ALL.filter(x=>!on.has(x[0])&&R[conF(x[0],f)]).map(x=>[conF(x[0],f),x[1]+(f==='norm'?'':', '+n)]));if(old.length)G.push([VECCHI,old]);return G}
 /* fasi tolte dall'elenco che hanno ancora valori */
 const fNascoste=k=>{const F=fasi(k).map(x=>x[0]);return [...fScritte(k)].filter(i=>!F.includes(i)).map(i=>FASI[i]||i.slice(1))};
 function matHtml(k){const R=k.manuale.rif,F=fasi(k),I=(q,l,[f,n])=>{const c=conF(q,f);return `<input type="text" id="rif_${c}" data-p="rif.${c}" maxlength="20"${q.startsWith('po')?'':' inputmode="decimal"'} aria-label="${esc(l+', '+n)}" value="${esc(R[c]||'')}">`};
   return `<div class="tw mx"><table><thead><tr><th scope="col">mm</th>${F.map(x=>`<th scope="col">${esc(x[1])}</th>`).join('')}</tr></thead><tbody>${matrice(k).map(([l,n])=>{const [a,b,p]=chiavi(n),D=n===3?['a sinistra','a destra']:['su','giù'];
-    return `<tr class="g"><th scope="rowgroup">${esc(l)}</th><td colspan="${F.length}"></td></tr>${p?`<tr><th scope="row">Posizione</th>${F.map(f=>`<td>${I(p,l+' posizione',f)}</td>`).join('')}</tr>`:''}<tr><th scope="row">${n===3?'Sin. / des.':'Su / giù'}</th>${F.map(f=>`<td><div class="du">${I(a,l+' '+D[0],f)}${I(b,l+' '+D[1],f)}</div></td>`).join('')}</tr>`}).join('')}</tbody></table></div>`}
+    return `<tr class="g"><th scope="rowgroup">${esc(l)}</th><td colspan="${F.length}"></td></tr>${p?`<tr><th scope="row">Offset</th>${F.map(f=>`<td>${I(p,l+' offset',f)}</td>`).join('')}</tr>`:''}<tr><th scope="row">${n===3?'Sin. / des.':'Su / giù'}</th>${F.map(f=>`<td><div class="du">${I(a,l+' '+D[0],f)}${I(b,l+' '+D[1],f)}</div></td>`).join('')}</tr>`}).join('')}</tbody></table></div>`}
 const VECCHI='Altri valori già scritti';
 
 /* Un servo per ogni superficie: chiave = funzione, quindi resta giusto anche se cambia l’uscita.
@@ -519,7 +519,7 @@ function parts(k){const R=k.manuale.rif,te=TOLE,FF=fasi(k),fz=FF.some(x=>x[0]===
     const riga=(l,q,a,b,m='abs')=>{const pr=R[K(q)];return `<tr><td>${l}</td><td>${prog(pr)}</td>${d2?cella(k,a,K(q+'S'),pr,te,m,tit+' '+l+' sinistra')+cella(k,b,K(q+'D'),pr,te,m,tit+' '+l+' destra'):cella(k,null,K(q+'S'),pr,te,m,tit+' '+l)}</tr>`};
     const lato=(l,q,c)=>`<tr><td>${l}</td><td>${prog(R[K(q)])}</td>${cella(k,null,K(c),R[K(q)],te,'abs',tit+' '+l)}</tr>`;
     const rows=n==='aer'?[riga('Apertura',qs)]:n===3&&!L.length?[lato('A sinistra',qs,'su3S'),lato('A destra',qg,'su3D')]:[riga('Su',qs,x.suS,x.suD),riga('Giù',qg,x.giuS,x.giuD)];
-    if(qp)rows.unshift(riga('Posizione',qp,null,null,'seg'));return `<h3>${esc(tit)}</h3>${cfTab(H,rows)}${sotto(L)}`};
+    if(qp)rows.unshift(riga('Offset',qp,null,null,'seg'));return `<h3>${esc(tit)}</h3>${cfTab(H,rows)}${sotto(L)}`};
   /* misure di superfici che il tipo di modello non ha, o che non dicono quale coppia */
   const altra=s=>{const L=mis(s),x=L[0],q=tipo(k),e4=s==='Alettoni'&&q.ali==='4'||s==='Flap'&&q.fla==='4';return `<h3>${esc(s)}, misura</h3>${e4?'<p class="muted" style="margin:0">La misura non dice se è la coppia esterna o interna: riporta tu i valori sopra.</p>':s==='Crow/butterfly'?'':'<p class="muted" style="margin:0">Questa superficie non c’è nel tipo di modello scelto in Progetto.</p>'}<table class="st"><thead><tr><th></th><th>SX mm</th><th>DX mm</th></tr></thead><tbody>${row(x)}</tbody></table>${sotto(L)}`};
   const fuori=[...new Set(E.map(x=>x.sup||'Superficie'))].filter(s=>!SF.some(y=>y[3]===s)),CR='Crow/butterfly';
@@ -534,7 +534,7 @@ function parts(k){const R=k.manuale.rif,te=TOLE,FF=fasi(k),fz=FF.some(x=>x[0]===
     sec('rif','Valori di progetto',contati(k,'rif'),`<p class="muted" style="margin:0">I valori del costruttore: si scrivono qui una volta sola. In Set Up li ritrovi in <span class="pg">azzurro</span>, accanto al costruito.</p>
     ${fields('rif',TOP,R,1)}
     <h3>Tipo di modello</h3>${Object.entries(TIPO).map(([q,[l,O]])=>`<label class="f" for="tipo_${q}">${l}</label><select id="tipo_${q}" data-tipo="${q}">${TR?`<option value="">${esc(O[TR[q]])} (dalla radio)</option>`:''}${Object.entries(O).map(([v,x])=>`<option value="${v}"${(TR?k.manuale.tipo[q]:TT[q])===v?' selected':''}>${esc(x)}</option>`).join('')}</select>`).join('')}${tipoDiverso(k).length?`<div class="warn" style="margin:12px 0 0">${tipoDiverso(k).map(esc).join('<br>')}</div>`:''}${TR&&Object.keys(k.manuale.tipo).length?'<button class="act" data-a="tiporadio">Torna al tipo della radio</button>':''}
-    <h3>Escursioni per fase di volo</h3><p class="muted" style="margin:0 0 8px">Posizione: + giù, − su.${FF.length>2?' Scorri di lato per le altre fasi.':''}</p>${matHtml(k)}${nasTx}<button class="act" data-a="fasi">Scegli le fasi</button>
+    <h3>Escursioni per fase di volo</h3><p class="muted" style="margin:0 0 8px">Offset: + giù, − su.${FF.length>2?' Scorri di lato per le altre fasi.':''}</p>${matHtml(k)}${nasTx}<button class="act" data-a="fasi">Scegli le fasi</button>
     ${rifCampi(k).map(([h,F])=>`<h3>${esc(h)}</h3>${fields('rif',F,R,1)}`).join('')}${k.manuale.righe.rif.length?`<h3>Altre voci</h3><div class="grid">${righe(k,'rif')}</div>`:''}${piu('rif')}
     <h3>Note di progetto</h3><textarea id="rif_libero" data-p="rif.libero" maxlength="2000" aria-label="Note di progetto" placeholder="Campo libero">${esc(R.libero||'')}</textarea>
     <h3>Foto</h3>${k.fotop?`<img class="fotop" src="${k.fotop}" alt="Foto del progetto">`:'<p class="muted" style="margin:0">Per esempio la tabella del costruttore.</p>'}<button class="act" data-a="pickfotop">${k.fotop?'Cambia foto':'Aggiungi foto'}</button>${k.fotop?'<button class="act danger" data-a="delfotop">Togli foto</button>':''}`),
