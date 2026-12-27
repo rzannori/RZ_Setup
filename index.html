@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-6UmpXOmFqM/V43d/hV+nag1Y9gYDIx1ah0fQcAOqg7c='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-xe4mVHwMZXEVt1668Z+DWNtE7kyc0TBwru7PFD436Ow='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://www.googleapis.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>RZ Setup</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -121,6 +121,7 @@ body.wel main{max-width:none;min-height:100vh;min-height:100dvh;padding:calc(env
 .wkr{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:100%;max-width:440px;margin:22px 0 14px}
 .wkr button{display:flex;flex-direction:column;align-items:center;gap:10px;border:0;background:none;padding:0;color:#fff;font:inherit;font-size:14px;font-weight:700;line-height:1.2}
 .wk{width:62px;height:62px;box-shadow:0 6px 0 #0a1420,0 12px 18px rgba(0,0,0,.5)}.wkr button:active .wk{transform:translateY(4px)}
+.wsync{min-height:44px;margin:0 0 4px;padding:8px 18px;border:1.5px solid #26507a;border-radius:22px;background:#102a43;color:#cfe3ff;font:inherit;font-size:14px;font-weight:700}.wsync.no{border-color:#ffb347;color:#ffd9a3}
 .wfoot{margin:0;font-size:13px;color:#a9c8ec;text-align:center}
 @media(min-width:900px){.wk{width:84px;height:84px}.wsel,.wkr{max-width:560px}}
 @media print{.rail,.salva,.chips,header,button.act,.x{display:none}.card{box-shadow:none;padding:0}details>*{display:block}}
@@ -143,7 +144,7 @@ body.wel main{max-width:none;min-height:100vh;min-height:100dvh;padding:calc(env
 const THEMES={blue:'Blu',light:'Chiaro',dark:'Scuro'};
 let theme='blue';try{const v=localStorage.getItem('rzSetupAspetto');if(THEMES[v])theme=v}catch(e){}
 document.documentElement.dataset.theme=theme;
-const VER='2.4';
+const VER='3.0';
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -196,7 +197,7 @@ function parseJeti(buf,file,fileDate){
    La scheda nasce da qualunque fonte, già con l'id definitivo. Ogni fonte scrive solo nella sua parte:
    il file radio sostituisce «jeti», le misure si aggiungono a «misure», «manuale» lo scrive solo l'utente. */
 const KEY='rzSetup';
-const EMPTY=()=>({schema:1,cards:{},radio:{nomi:{},updatedAt:0},models:[],tolti:[]});
+const EMPTY=()=>({schema:1,cards:{},radio:{nomi:{},updatedAt:0},models:[],tolti:[],via:{}});   // via = schede eliminate o spostate su un altro id: {t: quando, a: nuovo id, s: 1 se già sul Drive}
 /* template: campi da compilare a mano, uguali per tutti */
 const GEN=[['costruttore','Costruttore'],['apertura','Apertura alare (mm)'],['superficie','Superficie alare (dm²)'],['link','Sito del costruttore']];
 const ELE=[['ricevente','Ricevente'],['motore','Motore'],['regolatore','Regolatore'],['elica','Elica'],['batteria','Batteria motore'],['battrx','Batteria ricevente / BEC'],['altro','Altro']];
@@ -243,7 +244,7 @@ const texts=v=>Object.fromEntries(Object.entries(obj(v)).filter(([k,x])=>typeof 
 const okId=id=>typeof id==='string'&&/^[\w-]{1,40}$/.test(id)&&id!=='__proto__';
 function cleanCard(c){c=obj(c);if(!okId(c.id))return null;const m=obj(c.manuale);
   const j=c.jeti&&Array.isArray(c.jeti.servos)&&Array.isArray(c.jeti.modes)&&Array.isArray(c.jeti.funs)&&Array.isArray(c.jeti.mixes)&&Array.isArray(c.jeti.logic)?c.jeti:null;
-  return {app:'rz-setup',schema:1,id:c.id,name:str(c.name)||c.id,alias:[...new Set(arr(c.alias).map(str).filter(Boolean))].slice(0,20),nata:str(c.nata),updatedAt:num(c.updatedAt),importedAt:num(c.importedAt),jeti:j,
+  return {app:'rz-setup',schema:1,id:c.id,name:str(c.name)||c.id,alias:[...new Set(arr(c.alias).map(str).filter(Boolean))].slice(0,20),nata:str(c.nata),updatedAt:num(c.updatedAt),importedAt:num(c.importedAt),...(c.solo?{solo:true}:{}),jeti:j,
     foto:typeof c.foto==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(c.foto)?c.foto:'',
     misure:{cdg:cleanMis(obj(c.misure).cdg,['peso','cdg','ant','post']),esc:cleanMis(obj(c.misure).esc,['r','suS','suD','giuS','giuD','zero'])},
     manuale:{nomi:texts(m.nomi),note:texts(m.note),tipo:cleanTipo(m.tipo),cos:texts(m.cos),servi:texts(m.servi),righe:Object.fromEntries(['gen','rif','ele'].map(g=>[g,arr(obj(m.righe)[g]).filter(x=>x&&(str(x.n)||str(x.v))).slice(0,100).map(x=>({n:str(x.n).slice(0,80),v:str(x.v).slice(0,300)}))])),controlli:/* tolti dalle pagine nella V2.0: i testi già scritti restano nei dati */arr(m.controlli).filter(x=>x&&typeof x.t==='string'&&x.t.trim()).map(x=>({t:x.t.slice(0,500),ok:!!x.ok})),testo:noteLavori(typeof m.testo==='string'?m.testo.slice(0,20000):'',m.lavori),
@@ -261,9 +262,10 @@ function cleanMis(l,f){const s=new Set();return arr(l).filter(x=>x&&typeof x.uid
 const newCard=(id,name)=>cleanCard({id,name});
 const cleanModels=l=>arr(l).filter(m=>m&&okId(m.id)&&!m.deleted).map(m=>({id:m.id,name:str(m.name)||m.id,alias:arr(m.alias).map(str).filter(Boolean)}));
 function cleanDB(o){o=obj(o);const r=EMPTY();Object.values(obj(o.cards)).forEach(c=>{const k=cleanCard(c);if(k)r.cards[k.id]=k});
-  r.radio={nomi:texts(obj(o.radio).nomi),updatedAt:num(obj(o.radio).updatedAt)};r.models=cleanModels(o.models);r.tolti=arr(o.tolti).filter(okId);return r}
+  r.radio={nomi:texts(obj(o.radio).nomi),updatedAt:num(obj(o.radio).updatedAt)};r.models=cleanModels(o.models);r.tolti=arr(o.tolti).filter(okId);
+  Object.entries(obj(o.via)).forEach(([k,v])=>{if(okId(k)&&v&&num(v.t))r.via[k]={t:num(v.t),...(okId(v.a)?{a:v.a}:{}),...(v.s?{s:1}:{})}});return r}
 function load(){try{const t=localStorage.getItem(KEY);if(t)DB=cleanDB(JSON.parse(t))}catch(e){noStore=true}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(DB));noStore=false;return true}catch(e){noStore=true;toast('Attenzione: il telefono non ha salvato i dati. Fai subito un backup.');return false}}
+function save(zitto){Object.keys(DB.via).forEach(k=>{if(DB.cards[k])delete DB.via[k]});if(!zitto)gdSoon();try{localStorage.setItem(KEY,JSON.stringify(DB));noStore=false;return true}catch(e){noStore=true;toast('Attenzione: il telefono non ha salvato i dati. Fai subito un backup.');return false}}
 function touch(c){if(B&&c===B.c)return tieni();c.updatedAt=Math.max(Date.now(),c.updatedAt+1);save()}
 /* Bozza: ciò che si scrive nelle sezioni resta qui finché non si tocca «Salva». Se l’app si chiude, alla riapertura si può recuperare. */
 const KB='rzSetupBozza';
@@ -425,11 +427,13 @@ function home(){cur=null;document.body.className='wel';document.title='RZ Setup'
   $('app').innerHTML=`<img class="wlogo" src="icons/logo.webp" alt="RZ"><h1>RZ Setup</h1><p class="wsub">Schede setup dei modelli RC</p><img class="wpil" src="icons/pilot.png" alt="">
   <div class="wsel"><label for="scegli">Seleziona modello</label><select id="scegli"><option value="">${r.length?'Scegli tra '+r.length+(r.length===1?' modello':' modelli'):'Nessun modello: importa un file'}</option>${r.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')}<option value="+">+ Nuova scheda a mano</option></select></div>
   <div class="wkr"><button data-a="pickjeti">${ico('file','wk','#2be06a')}Importa file</button><button data-a="backup">${ico('su','wk','#58b4ff')}Salva backup</button><button data-a="pickbak">${ico('giu','wk','#b78bff')}Apri backup</button><button data-a="imp">${ico('set','wk','#ffb347')}Set up</button></div>
-  <p class="wfoot">I dati restano su questo dispositivo · V${VER}</p>`}
+  ${gd.on?`<button class="wsync" id="drvh" data-a="dsync"></button>`:''}<p class="wfoot">${gd.on?'':'I dati restano su questo dispositivo · '}V${VER}</p>`;gdShow()}
 /* Set up generale dell’app */
 function setupPage(){cur=null;document.body.className='';document.title='Set up – RZ Setup';$('bk').textContent='Set up';rail();
   $('app').innerHTML=`<div class="card"><h2>Aspetto</h2><label class="f" for="tema">Colori dell’app</label><select id="tema">${Object.entries(THEMES).map(([k,v])=>`<option value="${k}"${k===theme?' selected':''}>${v}</option>`).join('')}</select></div>
-  <div class="card"><h2>Informazioni</h2><p style="margin:0">RZ Setup V${VER} · schede: ${Object.keys(DB.cards).length}</p><p class="muted" style="margin:6px 0 0">I dati sono solo su questo dispositivo. Per portarli su un altro usa «Salva backup» e «Apri backup» nella pagina iniziale.</p></div>`}
+  <div class="card"><h2>Google Drive</h2>${gd.on?`<p id="drv" style="margin:0" role="status"></p><button class="act pri" data-a="dsync">Sincronizza ora</button><button class="act" data-a="dradio">Leggi i file della radio dal Drive</button><button class="act" data-a="doff">Scollega</button><p class="muted" style="margin:12px 0 0">Ogni scheda è un file in «RZ Dati/setup». I file della radio si leggono da «RZ Dati/jeti». Google chiede di ricollegarsi dopo circa un’ora.</p>`
+    :`<p style="margin:0">Collegando il Drive le schede sono uguali su PC e telefono.</p><p class="muted" style="margin:6px 0 0">Scegli l’account Google che usi per le app RZ. Le schede si salvano in «RZ Dati/setup»; i modelli nuovi entrano nell’elenco comune solo se lo confermi.</p><p id="drv" class="muted" style="margin:6px 0 0" role="status"></p><button class="act pri" data-a="dcol">Collega Google Drive</button>`}</div>
+  <div class="card"><h2>Informazioni</h2><p style="margin:0">RZ Setup V${VER} · schede: ${Object.keys(DB.cards).length}</p><p class="muted" style="margin:6px 0 0">${gd.on?'Le schede si allineano con il Drive. Fai comunque un backup ogni tanto.':'I dati sono solo su questo dispositivo. Per portarli su un altro usa «Salva backup» e «Apri backup» nella pagina iniziale.'}</p></div>`;gdShow()}
 const btn=(k,t,ctl)=>`<button class="nm" data-a="edit" data-k="${esc(k)}"${ctl?` data-ctl="${ctl}"`:''}>${esc(t)}</button>`;
 function secHtml(s,c){const N=c.manuale.nomi,O=c.manuale.note,n=s.rows[0].cells.length,st=n>1,cols=st?s.cols.slice(-n):s.cols;
   const body=s.rows.map(r=>{const own=r.ctl?DB.radio.nomi[r.ctl]:N[r.k];
@@ -504,7 +508,7 @@ function parts(k){const R=k.manuale.rif,te=dec(R.tole)===null?1:Math.abs(dec(R.t
     radio:(j?S2.flatMap(s=>secHtml(s,k)):sec('servi','Radio','','<p class="muted">Da completare: importa il file .jsn della radio.</p>'+imp)).map(x=>x.id==='servi'&&W.length?Object.assign(x,{al:1,h:`<div class="warn" style="margin:0 0 12px"><b>Da controllare</b><ul>${W.map(y=>`<li>${esc(y)}</li>`).join('')}</ul></div>`+x.h}):x)
       .concat(lost.length?sec('lost','Note senza riga nel file','',`<p class="muted">Queste voci non ci sono più nel file Jeti. I tuoi testi sono stati conservati.</p><table><tbody>${lost.map(x=>`<tr><td>${btn(x,k.manuale.nomi[x]||x)}${k.manuale.note[x]?`<span class="nt">${esc(k.manuale.note[x])}</span>`:''}</td></tr>`).join('')}</tbody></table>`):[])}}
 const CHIP={rif:'Progetto',cdg:'Baricentro e peso',butterfly:'Differenziale e butterfly',telemetria:'Telemetria e suoni',lost:'Note senza riga'};
-function page(id){const m=modelOf(id),c=vista(id);document.body.className='';
+function page(id){const v=DB.via[id];if(v&&v.a&&!DB.cards[id])return page(v.a);const m=modelOf(id),c=vista(id);document.body.className='';
   if(!m&&!c){cur=null;rail();$('bk').textContent='';$('app').innerHTML=`<div class="card"><h1>Modello non trovato</h1><p>Su questo dispositivo non c’è un modello con id «${esc(id)}».</p><button class="act pri" data-a="home">Vai alla pagina iniziale</button></div>`;return}
   cur=id;$('bk').textContent=TABS[tab][0];const name=m?m.name:c.name;document.title=name+' – RZ Setup';
   const k=c||newCard(id,name),j=k.jeti,P=parts(k),L=P[tab],x=L.find(y=>y.id===sub[tab])||L[0];rail(P.al);
@@ -521,7 +525,7 @@ function card(){if(!B||B.id!==cur)B={id:cur,c:clone(DB.cards[cur]||nuova(cur))};
 function dlg(h){if($('dlg').open)$('dlg').close();$('dlg').innerHTML=h;$('dlg').showModal()}
 /* tutte le azioni sulla scheda in un solo menu */
 function azioni(){const c=DB.cards[cur],m=modelOf(cur),b=(a,l,x)=>`<button class="act${x||''}" data-a="${a}" data-m="1">${l}</button>`;
-  dlg(`<h2>${esc(cardName(c))}</h2>${b('pickfoto',c.foto?'Cambia foto':'Aggiungi foto')}${c.foto?b('delfoto','Togli foto'):''}${m?'':b('rename','Cambia nome')}${c.alias.length?b('alias','Nomi ricordati'):''}${!m&&DB.models.some(x=>!DB.cards[x.id])?b('link','È un modello già in elenco'):''}${b('delcard','Elimina questa scheda',' danger')}<button class="act" data-a="close">Chiudi</button>`)}
+  dlg(`<h2>${esc(cardName(c))}</h2>${b('pickfoto',c.foto?'Cambia foto':'Aggiungi foto')}${c.foto?b('delfoto','Togli foto'):''}${m?'':b('rename','Cambia nome')}${c.alias.length?b('alias','Nomi ricordati'):''}${!m&&DB.models.some(x=>!DB.cards[x.id])?b('link','È un modello già in elenco'):''}${c.solo?b('nonsolo','Aggiungi alle altre app RZ'):''}${b('delcard','Elimina questa scheda',' danger')}<button class="act" data-a="close">Chiudi</button>`)}
 
 /* aggiunge una riga, oppure ne cambia il nome o la toglie */
 function rigaDlg(g,i){const x=i===undefined?null:vista(cur).manuale.righe[g][+i],d=`data-g="${g}"${x?` data-i="${i}"`:''}`;
@@ -559,7 +563,7 @@ const KIND={jeti:'radio',cdg:'baricentro',esc:'escursioni'};
 /* elenco comune delle app RZ (modelli.json), solo lettura: serve a dare alla scheda lo stesso id delle altre app */
 function readModels(b){let o;try{o=JSON.parse(new TextDecoder().decode(b).replace(/^\uFEFF/,''))}catch(e){return false}
   if(!o||!Array.isArray(o.models)||o.app==='rz-setup-backup')return false;
-  DB.models=cleanModels(o.models);DB.tolti=o.models.filter(m=>m&&m.deleted&&okId(m.id)).map(m=>m.id);save();return true}
+  leggiElenco(o);save();return true}
 async function readJeti(files){pend=[];const bad=[];let elenco=false;files=[...files].sort((a,b)=>/\.json$/i.test(b.name)-/\.json$/i.test(a.name));
   for(const f of files)try{if(f.size>2e6)throw new Error('troppo grande');const b=await f.arrayBuffer();
       if(/\.json$/i.test(f.name)&&readModels(b)){elenco=true;continue}
@@ -606,17 +610,120 @@ function aliasDlg(){dlg(`<h2>Nomi ricordati</h2><p class="muted">Se ne togli uno
 function linkDlg(){const c=DB.cards[cur],n=norm(c.jeti?c.jeti.name:c.name);
   dlg(`<h2>«${esc(c.name)}» è già in elenco come…</h2><label class="f" for="l_m">Modello</label><select id="l_m">${DB.models.filter(m=>!DB.cards[m.id]).map(m=>`<option value="${esc(m.id)}"${norm(m.name)===n?' selected':''}>${esc(m.name)}</option>`).join('')}</select>
   <p class="muted">La scheda si unisce a quel modello e tiene tutti i dati e le note.</p><div class="two"><button class="act" data-a="close">Annulla</button><button class="act pri" data-a="dolink">Collega</button></div>`)}
-function doLink(){const id=$('l_m').value,c=DB.cards[cur];if(!id||DB.cards[id])return;delete DB.cards[cur];const old=c.name;c.id=id;c.name=modelOf(id).name;if(norm(old)!==norm(c.name)&&!c.alias.includes(old))c.alias.push(old);DB.cards[id]=c;touch(c);$('dlg').close();cur=id;try{history.replaceState(null,'','?m='+encodeURIComponent(id))}catch(e){}refresh();toast('Scheda collegata.')}
+/* sposta la scheda «da» sull'id «a»; se lì c'è già una scheda le unisce. La traccia in «via» lo dice agli altri dispositivi */
+function collega(da,a){const c=DB.cards[da],m=modelOf(a),old=c.name;delete DB.cards[da];c.id=a;delete c.solo;c.name=m?m.name:DB.cards[a]?DB.cards[a].name:old;if(norm(old)!==norm(c.name)&&!c.alias.includes(old))c.alias.push(old);
+  const n=DB.cards[a]=DB.cards[a]?fondi(DB.cards[a],c):c;n.updatedAt=Math.max(Date.now(),n.updatedAt+1);DB.via[da]={t:Date.now(),a}}
+function doLink(){const id=$('l_m').value;if(!id||DB.cards[id])return;collega(cur,id);save();$('dlg').close();cur=id;try{history.replaceState(null,'','?m='+encodeURIComponent(id))}catch(e){}refresh();toast('Scheda collegata.')}
 async function backup(){const t=JSON.stringify(Object.assign({app:'rz-setup-backup'},DB),null,1),d=new Date(),n='rz-setup-'+d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+'.json',f=new File([t],n,{type:'application/json'});
   if(/iPhone|iPad/.test(navigator.userAgent)&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}
   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)}
 async function restore(f){let o;try{o=await readText(f)}catch(e){return toast('Il file non è leggibile.')}
   if(!o||o.app!=='rz-setup-backup')return toast('Questo non è un backup di RZ Setup.');
-  const b=cleanDB(o);let n=0;Object.values(b.cards).forEach(c=>{const x=DB.cards[c.id];if(!x||c.updatedAt>x.updatedAt){DB.cards[c.id]=c;n++}});
+  const b=cleanDB(o);let n=0;Object.values(b.cards).forEach(c=>{const v=DB.via[c.id];if(v&&v.a)c.id=v.a;else if(v)c.updatedAt=Date.now();const x=DB.cards[c.id];if(!x||c.updatedAt>x.updatedAt){DB.cards[c.id]=c;n++}});
   if(b.radio.updatedAt>DB.radio.updatedAt)DB.radio=b.radio;b.models.forEach(m=>{if(!modelOf(m.id)&&!DB.tolti.includes(m.id))DB.models.push(m)});
   if(save())toast(n?'Schede aggiornate dal backup: '+n+'.':'Le schede qui sono già le più recenti.');refresh()}
 
-/* ================= 7. Eventi ================= */
+/* ================= 7. Google Drive, cartella «RZ Dati» =================
+   Accesso come RZ Ballast Archive e RZ Angle: redirect a Google, il token torna nell'indirizzo e vale circa un'ora.
+   setup/<id>.json = una scheda; setup/_comune.json = nomi dei comandi, uguali per tutti i modelli.
+   Scheda eliminata o spostata: resta la traccia {id, deleted:true, updatedAt, a: nuovo id}.
+   modelli.json: si aggiungono solo modelli nuovi, dopo la conferma; le voci esistenti non si toccano mai. */
+const GD={cid:'903204161294-4qaf9ckt8vn7c2prp5a25idkfl02ut9c.apps.googleusercontent.com',scope:'https://www.googleapis.com/auth/drive',api:'https://www.googleapis.com',com:'_comune'};
+const KD='rzSetupDrive';
+/* gd = {tok, exp, on, last, st:{id: updatedAt all'ultimo allineamento}, v:{file: impronta già letta}, j:{file radio: impronta}, add:[id da aggiungere all'elenco]} */
+let gd={},gdBack=false,gdP=null,gdT=null,gdMsg='',gdN=0;try{gd=obj(JSON.parse(localStorage.getItem(KD)))}catch(e){}
+const gdSave=()=>{try{localStorage.setItem(KD,JSON.stringify(gd))}catch(e){}};
+const gdOk=()=>!!gd.tok&&gd.exp>Date.now()+60000;
+function gdConnect(){gd.state=newId()+newId();gd.q=location.search;gdSave();
+  location.href='https://accounts.google.com/o/oauth2/v2/auth?'+new URLSearchParams({client_id:GD.cid,redirect_uri:location.origin+location.pathname.replace(/index\.html$/,''),response_type:'token',scope:GD.scope,include_granted_scopes:'true',state:gd.state})}
+function gdReturn(){const h=location.hash;if(!/(^|[#&])(access_token|error)=/.test(h))return;const p=new URLSearchParams(h.slice(1)),ok=gd.state&&p.get('state')===gd.state,q=str(gd.q);delete gd.state;delete gd.q;
+  history.replaceState(null,'',location.pathname+(ok&&q[0]==='?'?q:''));
+  if(ok&&p.get('access_token')){gd.tok=p.get('access_token');gd.exp=Date.now()+(num(p.get('expires_in'))||3600)*1000;gd.on=1;gdBack=true}else gdMsg='Accesso a Google non riuscito.';gdSave()}
+async function gdF(u,opt){opt=opt||{};const r=await fetch(GD.api+u,Object.assign({},opt,{headers:Object.assign({Authorization:'Bearer '+gd.tok},opt.headers)}));
+  if(r.status===401){delete gd.tok;gdSave();throw new Error('auth')}if(!r.ok)throw new Error('errore '+r.status);return r}
+async function gdList(q){const L=[];let k='';do{const d=await (await gdF('/drive/v3/files?q='+encodeURIComponent(q+' and trashed=false')+'&fields=nextPageToken,files(id,name,md5Checksum,modifiedTime)&spaces=drive&pageSize=1000&orderBy=createdTime'+(k?'&pageToken='+encodeURIComponent(k):''))).json();L.push(...arr(d.files));k=d.nextPageToken}while(k);return L}
+const gdDir=async(n,p)=>(await gdList(`name='${n}' and '${p}' in parents and mimeType='application/vnd.google-apps.folder'`))[0];
+const gdGet=async id=>(await gdF('/drive/v3/files/'+encodeURIComponent(id)+'?alt=media')).arrayBuffer();
+const gdJson=async id=>JSON.parse(new TextDecoder().decode(await gdGet(id)).replace(/^\uFEFF/,''));
+async function gdPut(id,name,dir,o){const blob=new Blob([JSON.stringify(o,null,1)],{type:'application/json'}),F='&fields=id,md5Checksum';
+  if(id)return (await gdF('/upload/drive/v3/files/'+encodeURIComponent(id)+'?uploadType=media'+F,{method:'PATCH',headers:{'Content-Type':blob.type},body:blob})).json();
+  const b='rzs'+Date.now().toString(36),body=new Blob([`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({name,parents:[dir]})}\r\n--${b}\r\nContent-Type: ${blob.type}\r\n\r\n`,blob,`\r\n--${b}--`]);
+  return (await gdF('/upload/drive/v3/files?uploadType=multipart'+F,{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+b},body})).json()}
+/* due versioni modificate entrambe: vince la più recente, l'altra riempie ciò che manca. Le misure si sommano, i testi delle note restano tutti e due */
+const contenuto=c=>JSON.stringify(Object.assign({},c,{updatedAt:0}),ord);
+function fondi(x,y){const [n,o]=x.updatedAt>=y.updatedAt?[x,y]:[y,x],r=clone(n),N=r.manuale,O=clone(o.manuale);
+  if(o.jeti&&(!n.jeti||o.importedAt>n.importedAt)){r.jeti=clone(o.jeti);r.importedAt=o.importedAt}
+  r.foto=n.foto||o.foto;r.nata=n.nata||o.nata;r.alias=n.alias.concat(o.alias);['cdg','esc'].forEach(g=>r.misure[g]=r.misure[g].concat(clone(o.misure[g])));
+  ['nomi','note','tipo','cos','servi','gen','rif','ele'].forEach(g=>N[g]=Object.assign({},O[g],N[g]));['gen','rif','ele'].forEach(g=>N.righe[g]=N.righe[g].concat(O.righe[g].filter(a=>!N.righe[g].some(b=>norm(b.n)===norm(a.n)))));
+  if(!N.testo.includes(O.testo))N.testo=O.testo.includes(N.testo)?O.testo:N.testo+'\n\n'+O.testo;if(!N.controlli.length)N.controlli=O.controlli;
+  const c=cleanCard(r);if(contenuto(c)!==contenuto(n))c.updatedAt=Math.max(Date.now(),n.updatedAt+1);return c}
+/* una scheda (o una traccia) letta dal Drive; false = da riprovare dopo, perché qui la si sta modificando */
+function ricevi(id,o){o=obj(o);if(o.id!==id)return true;const L=DB.cards[id],s=gd.st[id],t=num(o.updatedAt),v=DB.via[id];if(B&&(B.id===id||B.id===o.a))return false;
+  if(o.deleted){const a=okId(o.a)?o.a:'';if(!L){DB.via[id]={t,...(a?{a}:{}),s:1};return true}
+    if(a){delete DB.cards[id];if(s!==L.updatedAt){const c=clone(L);c.id=a;DB.cards[a]=DB.cards[a]?fondi(DB.cards[a],c):c}}
+    else if(L.updatedAt>t&&s!==L.updatedAt){delete gd.st[id];return true}else delete DB.cards[id];
+    DB.via[id]={t,...(a?{a}:{}),s:1};return true}
+  const c=cleanCard(o);if(!c)return true;
+  if(!L&&v){if(c.updatedAt!==s&&v.a){c.id=v.a;DB.cards[v.a]=DB.cards[v.a]?fondi(DB.cards[v.a],c):c}else if(c.updatedAt!==s&&c.updatedAt>v.t){DB.cards[id]=c;gd.st[id]=c.updatedAt;return true}
+    delete v.s;return true}
+  if(!L||(s===L.updatedAt&&c.updatedAt!==s))DB.cards[id]=c;else if(c.updatedAt!==L.updatedAt&&c.updatedAt!==s)DB.cards[id]=fondi(L,c);
+  gd.st[id]=c.updatedAt;return true}
+function gdSoon(){if(!gd.on)return;clearTimeout(gdT);gdT=setTimeout(()=>{if(gdOk())gdSync(false);else gdShow()},4000)}
+/* una sincronizzazione alla volta */
+async function gdSync(man){while(gdP)await gdP;if(!gdOk()){if(man)return gdConnect();return gdShow()}
+  if(navigator.onLine===false){gdMsg=man?'Nessuna connessione: riprova più tardi.':'';return gdShow()}
+  gdMsg='Sincronizzazione…';gdShow();gdP=gdRun(man).then(m=>{gdMsg=m||''},e=>{gdMsg=e.message==='auth'?'':'Sincronizzazione non riuscita: '+(e instanceof TypeError?'connessione assente':e.message);return e.message}).then(e=>{gdP=null;gdSave();gdShow();return e});
+  if(await gdP==='auth'&&man)gdConnect()}
+async function gdBase(){const d=await gdDir('RZ Dati','root');if(!d)throw new Error('in questo account Google non c’è la cartella «RZ Dati». Scollega e scegli l’account delle app RZ');return d.id}
+async function gdRun(man){gd.st=obj(gd.st);gd.v=obj(gd.v);const prima=JSON.stringify(DB),dir=await gdBase();
+  /* 1. elenco comune dei modelli */
+  const mf=(await gdList(`name='modelli.json' and '${dir}' in parents`))[0];let ids=null;
+  if(mf){const o=await gdJson(mf.id);if(!Array.isArray(o.models))throw new Error('modelli.json non è leggibile');leggiElenco(o);ids=new Set(o.models.map(m=>m&&m.id))}
+  /* 2. schede cambiate sul Drive */
+  const sd=await gdDir('setup',dir),sdir=sd?sd.id:(await (await gdF('/drive/v3/files?fields=id',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'setup',mimeType:'application/vnd.google-apps.folder',parents:[dir]})})).json()).id;
+  const F={},noto=id=>id===GD.com||DB.cards[id]||DB.via[id],nuovi=[];
+  for(const f of await gdList(`'${sdir}' in parents`)){const id=f.name.replace(/\.json$/,'');if(id===f.name||!okId(id))continue;F[id]=F[id]||f.id;if(!f.md5Checksum||gd.v[f.id]!==f.md5Checksum||!noto(id))nuovi.push([id,f])}
+  for(let i=0;i<nuovi.length;i+=6)await Promise.all(nuovi.slice(i,i+6).map(async x=>{try{x.push(await gdJson(x[1].id))}catch(e){if(!(e instanceof SyntaxError))throw e}}));
+  nuovi.forEach(([id,f,o])=>{if(!o)return;
+    if(id===GD.com){const r={nomi:texts(o.nomi),updatedAt:num(o.updatedAt)},L=DB.radio,s=gd.st[id];
+      if(r.updatedAt!==L.updatedAt&&r.updatedAt!==s){const [n,v]=L.updatedAt>r.updatedAt?[L,r]:[r,L],due=v.updatedAt&&!(s!==undefined&&s===L.updatedAt),u=due?Object.assign({},v.nomi,n.nomi):n.nomi;
+        DB.radio={nomi:u,updatedAt:n.updatedAt+(JSON.stringify(u,ord)!==JSON.stringify(n.nomi,ord)?1:0)}}gd.st[id]=r.updatedAt}
+    else if(!ricevi(id,o))return;gd.v[f.id]=f.md5Checksum});
+  if(JSON.stringify(DB)!==prima){save(true);const e=document.activeElement;if(!B&&!$('dlg').open&&!(e&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName)))refresh()}gdSave();
+  /* 3. modelli che le altre app non conoscono: si chiede una volta */
+  const manca=()=>Object.values(DB.cards).filter(c=>ids&&!ids.has(c.id)&&!c.solo&&!arr(gd.add).includes(c.id));
+  gdN=manca().length;if(gdN&&man&&!B&&!$('dlg').open)nuoviDlg(manca());
+  /* 4. schede e tracce cambiate qui */
+  const su=async(id,o,t)=>{const x=await gdPut(F[id],id+'.json',sdir,o);F[id]=x.id;gd.v[x.id]=x.md5Checksum;gd.st[id]=t};
+  for(const c of Object.values(DB.cards))if(gd.st[c.id]!==c.updatedAt&&!(B&&B.id===c.id)){const x=clone(c);await su(x.id,x,x.updatedAt)}
+  for(const [id,v] of Object.entries(DB.via))if(!v.s&&!DB.cards[id]){await su(id,{app:'rz-setup',schema:1,id,deleted:true,updatedAt:v.t,...(v.a?{a:v.a}:{})},v.t);v.s=1}
+  if(DB.radio.updatedAt&&gd.st[GD.com]!==DB.radio.updatedAt)await su(GD.com,{app:'rz-setup',schema:1,id:GD.com,nomi:DB.radio.nomi,updatedAt:DB.radio.updatedAt},DB.radio.updatedAt);
+  /* 5. modelli confermati: si aggiungono in fondo all'elenco, riletto adesso. types:[] serve a Ballast Archive e al hub per accettarli */
+  if(mf&&arr(gd.add).length){const o=await gdJson(mf.id);if(!Array.isArray(o.models))throw new Error('modelli.json non è leggibile');
+    const N=gd.add.filter(id=>DB.cards[id]&&!o.models.some(m=>m&&m.id===id)).map(id=>{const c=DB.cards[id],a=[...new Set([c.jeti&&c.jeti.name,...c.alias].filter(x=>x&&x!==c.name).map(x=>x.slice(0,40)))].slice(0,20);return {id,name:c.name,...(a.length?{alias:a}:{}),types:[],updatedAt:Date.now()}});
+    if(N.length){o.models.push(...N);o.updatedAt=Date.now();await gdPut(mf.id,'modelli.json',dir,o);leggiElenco(o)}gd.add=[]}
+  gd.last=Date.now();save(true);return ''}
+const leggiElenco=o=>{DB.models=cleanModels(o.models);DB.tolti=o.models.filter(m=>m&&m.deleted&&okId(m.id)).map(m=>m.id)};
+function nuoviDlg(L){const tot=DB.models.length+L.length;
+  dlg(`<h2>Modelli nuovi per le altre app RZ</h2><p class="muted">Questi modelli non sono ancora nell’elenco comune (modelli.json). Se un modello c’è già con un altro nome, sceglilo: le schede si uniscono.</p>${L.map((c,i)=>{const e=DB.models.filter(m=>[m.name,...m.alias].some(x=>namesOf(c.id).some(y=>norm(x)===norm(y)))),q=(x,y)=>{x=norm(x);y=norm(y);return Math.min(x.length,y.length)>3&&(x.includes(y)||y.includes(x))},f=e.length===1?null:DB.models.find(m=>[m.name,...m.alias].some(x=>namesOf(c.id).some(y=>q(x,y))));
+    return `<div class="file"><label for="nu${i}"><b>${esc(c.name)}</b></label><select id="nu${i}" data-nu="${esc(c.id)}" style="margin-top:8px">${f?`<option value="">Scegli: è «${esc(f.name)}» o uno nuovo?</option>`:''}<option value="+">Aggiungi come modello nuovo</option>${DB.models.map(m=>`<option value="${esc(m.id)}"${e.length===1&&e[0]===m?' selected':''}>È già in elenco: ${esc(m.name)}</option>`).join('')}<option value="!">Tieni solo in RZ Setup</option></select></div>`}).join('')}
+  ${tot>12?'<p class="muted">RZ Hub mostra al massimo 12 modelli.</p>':''}<div class="two"><button class="act" data-a="close">Più tardi</button><button class="act pri" data-a="dnuovi">Conferma</button></div>`)}
+function nuoviOk(){const S=[...document.querySelectorAll('[data-nu]')].map(s=>[s.dataset.nu,s.value]),u=S.map(x=>x[1]).filter(v=>v!=='+'&&v!=='!');const vuoto=S.find(x=>!x[1]);if(vuoto){toast('Manca una scelta: '+cardName(DB.cards[vuoto[0]])+'.');return document.querySelector(`[data-nu="${vuoto[0]}"]`).focus()}if(new Set(u).size!==u.length)return toast('Due schede sono assegnate allo stesso modello: correggi la scelta.');
+  gd.add=arr(gd.add);S.forEach(([id,v])=>{const c=DB.cards[id];if(!c)return;if(v==='+')gd.add.push(id);else if(v==='!'){c.solo=true;c.updatedAt=Math.max(Date.now(),c.updatedAt+1)}else collega(id,v)});
+  gdSave();save(true);$('dlg').close();refresh();gdSync(true)}
+/* file .jsn della cartella «jeti»: solo quelli nuovi o con valori cambiati */
+async function gdRadio(){if(!gdOk())return gdConnect();toast('Leggo i file della radio…');
+  try{const d=await gdDir('jeti',await gdBase()),L=d?(await gdList(`'${d.id}' in parents`)).filter(f=>/\.jsn$/i.test(f.name)):[];if(!L.length)return toast('Nella cartella «RZ Dati/jeti» non ci sono file della radio.');
+    const F=(await Promise.all(L.map(async f=>new File([await gdGet(f.id)],f.name,{lastModified:Date.parse(f.modifiedTime)||Date.now()})))),N=[];
+    for(const f of F){let g=null,j;try{j=parseJeti(await f.arrayBuffer(),f.name,f.lastModified);g=guess(j.name)}catch(e){}const c=g&&g.sure&&DB.cards[g.id];if(!(c&&c.jeti&&!diff(c.jeti,j).length))N.push(f)}
+    if(!N.length)return toast('I file della radio sono già aggiornati.');await readJeti(N)}
+  catch(e){if(e.message==='auth')return gdConnect();toast('Lettura non riuscita: '+(e instanceof TypeError?'connessione assente':e.message)+'.')}}
+function gdShow(){const h=$('drvh'),s=$('drv'),q=gd.last?day(gd.last):'',ok=gdOk();
+  if(s)s.textContent=gdMsg||(!gd.on?'':ok?(q?'Aggiornato il '+q+'.':'Collegato.')+(gdN?' Modelli da confermare: '+gdN+'. Tocca «Sincronizza ora».':''):'Da ricollegare: tocca «Sincronizza ora».'+(q?' Ultimo aggiornamento il '+q+'.':''));
+  if(h){h.textContent=gdMsg?(/…$/.test(gdMsg)?gdMsg:'Drive: non riuscito, tocca per riprovare'):!ok?'Drive: tocca per sincronizzare':gdN?'Drive: modelli da confermare ('+gdN+')':q?'Drive aggiornato il '+q:'Drive collegato';h.className='wsync'+((gdMsg&&!/…$/.test(gdMsg))||!ok||gdN?' no':'')}}
+addEventListener('online',gdSoon);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')gdSoon()});
+
+/* ================= 8. Eventi ================= */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const D=b.dataset;if(D.m)$('dlg').close();
   if(B&&/^(home|tab|sub|imp|pickjeti|pickbak|backup|azioni)$/.test(D.a)){if(b.getAttribute('aria-current')==='true')return;return chiedi(()=>azione(D))}
   azione(D)});
@@ -628,8 +735,9 @@ function azione(D){
     saveedit:()=>saveEdit(D.k,D.ctl),close:()=>$('dlg').close(),doimport:doImport,link:linkDlg,dolink:doLink,newcard:()=>newDlg(),alias:aliasDlg,excl:()=>{const c=card(),x=c.misure[D.g].find(y=>y.uid===D.u);if(!x)return;if(x.no)delete x.no;else x.no=true;touch(c);refresh()},delalias:()=>{const c=DB.cards[cur];c.alias.splice(+D.i,1);touch(c);$('dlg').close();refresh()},docreate:doCreate,rename:()=>newDlg(1),dorename:doRename,pickfoto:()=>$('f_foto').click(),delfoto:()=>{const c=card();c.foto='';sub.modello='gen';touch(c);refresh()},
     azioni,riga:()=>rigaDlg(D.g,D.i),doriga:()=>doRiga(D.g,D.i),delriga:()=>{const c=card();c.manuale.righe[D.g].splice(+D.i,1);touch(c);$('dlg').close();refresh()},
     copia:()=>{const C=D.c.split(','),c=card(),S=c.manuale.servi,v=S[C[0]];if(!v)return toast('Scrivi prima il servo nella prima riga.');C.forEach(x=>{if(!S[x])S[x]=v});touch(c);refresh()},
-    delcard:()=>dlg('<h2>Eliminare la scheda?</h2><p>Si perdono i dati importati, le misure, la foto e le note di questo modello su questo dispositivo. Il file Jeti e modelli.json non vengono toccati.</p><div class="two"><button class="act pri" data-a="close">Annulla</button><button class="act danger" data-a="dodel">Elimina</button></div>'),
-    dodel:()=>{delete DB.cards[cur];save();$('dlg').close();go(null)}}[D.a]||(()=>{}))()}
+    delcard:()=>dlg('<h2>Eliminare la scheda?</h2><p>Si perdono i dati importati, le misure, la foto e le note di questo modello'+(gd.on?', anche sugli altri dispositivi collegati al Drive':' su questo dispositivo')+'. Il file Jeti e l’elenco dei modelli delle altre app non vengono toccati.</p><div class="two"><button class="act pri" data-a="close">Annulla</button><button class="act danger" data-a="dodel">Elimina</button></div>'),
+    dcol:gdConnect,dsync:()=>gdSync(true),dradio:gdRadio,doff:()=>{gd={};gdSave();refresh()},dnuovi:nuoviOk,nonsolo:()=>{const c=DB.cards[cur];delete c.solo;touch(c);gd.on?gdSync(true):toast('Fatto. Si aggiunge al prossimo collegamento con il Drive.')},
+    dodel:()=>{DB.via[cur]={t:Math.max(Date.now(),DB.cards[cur].updatedAt+1)};delete DB.cards[cur];save();$('dlg').close();go(null)}}[D.a]||(()=>{}))()}
 document.addEventListener('change',e=>{const t=e.target;
   if(t.dataset.t)return showDiff(+t.dataset.t);
   if(t.id==='scegli'){const v=t.value;t.value='';if(v==='+')return newDlg();if(v){tab='modello';sub.modello='gen';go(v)}return}
@@ -645,7 +753,7 @@ document.addEventListener('input',e=>{const {p,x,s1}=e.target.dataset;
   if(e.target.id==='testo'&&cur){const c=card();c.manuale.testo=e.target.value;touch(c)}});
 addEventListener('popstate',()=>{if($('dlg').open)$('dlg').close();if(!B)return route();
   const u=location.pathname+location.search;history.pushState(null,'','?m='+encodeURIComponent(cur));chiedi(()=>{history.pushState(null,'',u);route()})});
-load();route();recupera();
+load();gdReturn();route();recupera();if(gdBack)gdSync(true);else if(gd.on&&gdOk())gdSync(false);
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',()=>{const had=!!navigator.serviceWorker.controller;let done=false;
   navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{});
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!done){done=true;toast('App aggiornata: chiudila e riaprila.')}})});

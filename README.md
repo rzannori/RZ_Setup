@@ -17,8 +17,8 @@ Il template è uguale per tutti: dati generali, baricentro, escursioni, valori d
 RZ Ballast Archive non è necessario: serve solo ai modelli con zavorra. Se il nome non è riconosciuto l'app chiede una volta a quale modello appartiene e lo ricorda (`alias`).
 
 ## Stato
-- **Fase 1 (V2.4)**: scheda completa e importazione dei file scelti a mano. I dati restano sul dispositivo (con backup). Le app che leggono `modelli.json` non vedono ancora i modelli nati qui.
-- Fase 2: collegamento a «RZ Dati», aggiunta dei modelli nuovi a `modelli.json`, tag NFC (il link `?m=<id modello>` funziona già).
+- Fase 1: scheda completa e importazione dei file scelti a mano, con backup.
+- **Fase 2 (V3.0)**: collegamento a «RZ Dati» e aggiunta dei modelli nuovi a `modelli.json`. Restano i tag NFC (il link `?m=<id modello>` funziona già, anche con un id vecchio dopo un collegamento).
 - Fase 3: voli e misure letti da soli.
 
 ## Più avanti
@@ -26,14 +26,26 @@ RZ Ballast Archive non è necessario: serve solo ai modelli con zavorra. Se il n
 - Allegare un PDF a un modello (con il collegamento al Drive).
 - RZ Angle: creare un modello nuovo direttamente dall'app.
 
-## Dati di una scheda (sarà `setup/<id>.json`)
+## Dati di una scheda (`setup/<id>.json`)
 `{app:"rz-setup", schema:1, id, name, alias, nata, updatedAt, importedAt, jeti:{…}, misure:{cdg:[…], esc:[…]}, manuale:{nomi, note, controlli, testo, gen, ele, rif, tipo, servi, righe, cos}, foto}`
 - `jeti`: dati del file radio. Ogni importazione lo sostituisce per intero. I numeri di serie non vengono salvati.
 - `misure`: ogni riga una volta sola (`uid`), dalla più recente. `no:true` = esclusa dall'utente.
 - `manuale.rif` sono i valori di progetto del costruttore, `manuale.cos` i valori costruiti scritti a mano (S/D = sinistra/destra). Se c'è una misura, vale la misura.
 - `manuale`: solo ciò che scrive l'utente. L'importazione non lo tocca mai. Le chiavi seguono la funzione (`servo:257` = Alettone 1), non la posizione.
 - I nomi di comandi e interruttori sono in `radio.nomi` e valgono per tutti i modelli.
-- Un modello nuovo riceve subito il suo id definitivo (`rzs…`). Per la fase 2: in `modelli.json` va scritto anche `types:[]`, altrimenti RZ Ballast Archive e lo sportello del hub lo scartano; il hub tiene al massimo 12 modelli.
+- Un modello nuovo riceve subito il suo id definitivo (`rzs…`). In `modelli.json` va scritto anche `types:[]`, altrimenti RZ Ballast Archive e lo sportello del hub lo scartano; il hub tiene al massimo 12 modelli.
+
+## Google Drive
+Stesso progetto Google Cloud «RZ Dati» (client OAuth) di RZ Ballast Archive e RZ Angle. Nel progetto va aggiunto l'**URI di reindirizzamento autorizzato** `https://rzannori.github.io/RZ_Setup/`. Il token vale circa un'ora e resta in `localStorage` (`rzSetupDrive`), mai nel backup.
+
+| File in «RZ Dati» | Uso |
+|---|---|
+| `setup/<id>.json` | legge e scrive una scheda (foto compresa). Eliminata o spostata: `{id, deleted:true, updatedAt, a?: nuovo id}` |
+| `setup/_comune.json` | nomi dei comandi, uguali per tutti i modelli |
+| `modelli.json` | legge; aggiunge in fondo i modelli confermati, non cambia le altre voci |
+| `jeti/*.jsn` | legge soltanto |
+
+Se la cartella «RZ Dati» non c'è l'app si ferma: non la crea, perché di solito vuol dire che l'account è sbagliato. I test (`tests/drive.spec.js`) usano un Drive finto.
 
 ## Valori del file Jeti ancora da verificare
 Divisione del butterfly (`BrakeMix`) in alettoni / flap / elevatore, campo `Direction` delle miscele, condizioni degli ingressi proporzionali dei logici, nomi dei comandi segnati «presunto».

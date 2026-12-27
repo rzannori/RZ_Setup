@@ -1,5 +1,11 @@
 # Storia delle modifiche
 
+## V3.0 (27/12/2026)
+- Collegamento a Google Drive (Set up → Google Drive): le schede sono uguali su tutti i dispositivi, una per file in «RZ Dati/setup».
+- Se la stessa scheda è stata cambiata su due dispositivi vince la modifica più recente e il resto si completa con l'altra. Le eliminazioni valgono ovunque.
+- I modelli nuovi si aggiungono a `modelli.json` solo dopo la conferma; le voci esistenti non vengono toccate.
+- «Leggi i file della radio dal Drive»: importa i `.jsn` nuovi o cambiati della cartella «RZ Dati/jeti».
+
 ## V2.4 (26/12/2026)
 - Tolta la Manutenzione: resta «Note». I lavori già scritti passano nelle Note, con data e stato.
 
