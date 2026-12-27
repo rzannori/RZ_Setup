@@ -1,5 +1,14 @@
 # Storia delle modifiche
 
+## V3.2 (27/12/2026)
+- Manuali in Dati generali: link, oppure PDF caricati in «RZ Dati/manuali» (serve il Drive collegato).
+- La foto del modello si aggiunge in Dati generali e compare in piccolo nelle altre pagine. Si cambia o si toglie toccandola.
+- Salva e Annulla in alto, al posto della testata, solo quando ci sono modifiche. Sul PC il browser avvisa se si chiude senza salvare. Avviso se la memoria è piena.
+- Invio passa alla casella successiva, Maiusc+Invio alla precedente.
+- Il modello scelto resta selezionato nella pagina iniziale, con il pulsante «Apri».
+- «mm» su tutte le escursioni, frecce al posto di su/giù e sinistra/destra, segno + sugli offset, titoli centrati sulle caselle.
+- Elettronica diventa Hardware. Azioni solo in Dati generali.
+
 ## V3.1 (27/12/2026)
 - Progetto: apertura, superficie, peso, baricentro e ballast in alto; escursioni in una matrice per fase di volo, con l'offset (posizione fissa della superficie); note di progetto e foto.
 - Le fasi proposte sono quelle del file radio; «Scegli le fasi» le cambia o ne aggiunge altre.

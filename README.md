@@ -12,7 +12,7 @@ Il template è uguale per tutti: dati generali, baricentro, escursioni, valori d
 | Radio Jeti | `.jsn` | sezioni della radio |
 | Bilancia (RZ Hub) | `misure/bilancia.csv` | baricentro e peso |
 | RZ Angle, RZ Hub | `misure/escursioni.csv` | escursioni |
-| A mano | nell'app | dati generali, foto, riferimenti, elettronica, note |
+| A mano | nell'app | dati generali, foto, manuali, riferimenti, hardware, note |
 
 RZ Ballast Archive non è necessario: serve solo ai modelli con zavorra. Se il nome non è riconosciuto l'app chiede una volta a quale modello appartiene e lo ricorda (`alias`).
 
@@ -27,7 +27,7 @@ RZ Ballast Archive non è necessario: serve solo ai modelli con zavorra. Se il n
 - RZ Angle: creare un modello nuovo direttamente dall'app.
 
 ## Dati di una scheda (`setup/<id>.json`)
-`{app:"rz-setup", schema:2, id, name, alias, nata, updatedAt, importedAt, jeti:{…}, misure:{cdg:[…], esc:[…]}, manuale:{nomi, note, controlli, testo, gen, ele, rif, tipo, fasi, servi, righe, cos}, foto, fotop?}`
+`{app:"rz-setup", schema:2, id, name, alias, nata, updatedAt, importedAt, jeti:{…}, misure:{cdg:[…], esc:[…]}, manuale:{nomi, note, controlli, testo, gen, ele, rif, tipo, fasi, servi, righe, cos, doc}, foto, fotop?}`
 - `jeti`: dati del file radio. Ogni importazione lo sostituisce per intero. I numeri di serie non vengono salvati.
 - `misure`: ogni riga una volta sola (`uid`), dalla più recente. `no:true` = esclusa dall'utente.
 - `manuale.rif` sono i valori di progetto del costruttore, `manuale.cos` i valori costruiti scritti a mano (S/D = sinistra/destra). Se c'è una misura, vale la misura.
@@ -43,6 +43,7 @@ Stesso progetto Google Cloud «RZ Dati» (client OAuth) di RZ Ballast Archive e 
 | File in «RZ Dati» | Uso |
 |---|---|
 | `setup/<id>.json` | legge e scrive una scheda (foto compresa). Eliminata o spostata: `{id, deleted:true, updatedAt, a?: nuovo id}` |
+| `manuali/*.pdf` | carica i manuali scelti dalla pagina Dati generali; la scheda tiene solo nome e indirizzo (`manuale.doc:[{n,u}]`). L'app non li cancella mai |
 | `setup/_comune.json` | nomi dei comandi, uguali per tutti i modelli |
 | `modelli.json` | legge; aggiunge in fondo i modelli confermati, non cambia le altre voci |
 | `jeti/*.jsn` | legge soltanto |

@@ -2,7 +2,7 @@
 const { test, expect } = require('@playwright/test');
 const crypto = require('crypto');
 const { file, modello } = require('./finto');
-const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization,content-type', 'Access-Control-Allow-Methods': 'GET,POST,PATCH,OPTIONS' };
+const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization,content-type,x-upload-content-type', 'Access-Control-Allow-Methods': 'GET,POST,PATCH,PUT,OPTIONS' };
 function drive() {
   const files = {}, scritti = []; let n = 0;
   const add = (name, parent, folder, data) => { const id = 'f' + (++n); files[id] = { id, name, parent, folder: !!folder, data: data || Buffer.alloc(0) }; return id; };
@@ -16,7 +16,9 @@ function drive() {
       return out({ files: Object.values(files).filter(f => f.parent === par && (!nm || f.name === nm[1]) && (!/apps\.folder/.test(q) || f.folder)).map(f => ({ id: f.id, name: f.name, modifiedTime: '2026-12-01T10:00:00Z', ...(f.folder ? {} : { md5Checksum: md5(f) }) })) });
     }
     if (m === 'POST' && u.pathname === '/drive/v3/files') { const b = JSON.parse(req.postData()); return out({ id: add(b.name, b.parents[0], true) }); }
+    if (u.searchParams.get('uploadType') === 'resumable') { const b = JSON.parse(req.postData()), k = add(b.name, b.parents[0]); return route.fulfill({ status: 200, headers: { ...CORS, 'Access-Control-Expose-Headers': 'Location', Location: 'https://www.googleapis.com/upload/drive/v3/files/' + k }, body: '' }); }
     const id = u.pathname.split('/').pop(), buf = req.postDataBuffer();
+    if (m === 'PUT') { files[id].data = buf; scritti.push(files[id].name); return out({ id }); }
     if (m === 'GET') return out(files[id].data);
     if (m === 'PATCH') { files[id].data = buf; scritti.push(files[id].name); return out({ id, md5Checksum: md5(files[id]) }); }
     const s = buf.toString('latin1'), b = /boundary=(\S+)/.exec(req.headers()['content-type'])[1], p1 = s.indexOf('\r\n\r\n') + 4, e1 = s.indexOf('\r\n--' + b, p1), meta = JSON.parse(Buffer.from(s.slice(p1, e1), 'latin1').toString()), h2 = s.indexOf('\r\n\r\n', e1) + 4;
@@ -78,4 +80,11 @@ test('bozza aperta: la sincronizzazione non la tocca; token scaduto e file radio
   const j = d.add('jeti', d.dir, true); d.add('x.jsn', j, false, Buffer.from(JSON.stringify(modello()), 'latin1')); await b.goto('./?p=setup'); await b.waitForFunction(() => !gdP); await b.click('[data-a=dradio]'); await expect(b.locator('#msg')).toContainText('già aggiornati');
   d.add('y.jsn', j, false, Buffer.from(JSON.stringify(modello({ centro: -9 })), 'latin1')); await b.click('[data-a=dradio]'); await expect(b.locator('.diff li')).toHaveText(/7 → -9/); await b.click('dialog [data-a=close]');
   await b.evaluate(() => { gd.exp = 1; gdSave(); }); await b.goto('./'); await expect(b.locator('#drvh')).toHaveText('Drive: tocca per sincronizzare'); expect(await b.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0); expect(b.errs).toEqual([]);
+});
+test('manuali in PDF: piccoli e grandi vanno in «RZ Dati/manuali» e arrivano sull’altro dispositivo', async ({ browser }, info) => {
+  const d = drive(), a = await dispositivo(browser, d, info), b = await dispositivo(browser, d, info); await importa(a, file()); await a.reload(); await sinc(a); if (await a.locator('dialog [data-a=dnuovi]').count()) await conferma(a);
+  await a.goto('./?m=pp'); const pdf = (name, n) => ({ name, mimeType: 'application/pdf', buffer: Buffer.alloc(n, 65) });
+  for (const [f, n] of [['Istruzioni.pdf', 2000], ['Grande.pdf', 6e6]]) { await a.setInputFiles('#f_doc', pdf(f, n)); await expect(a.locator('#msg')).toContainText('Manuale caricato'); await a.click('[data-a=salva]'); }
+  const dir = Object.values(d.files).filter(f => f.name === 'manuali' && f.folder); expect(dir).toHaveLength(1); const M = Object.values(d.files).filter(f => f.parent === dir[0].id); expect(M.map(f => [f.name, f.data.length])).toEqual([['Prova 1 - Istruzioni.pdf', 2000], ['Prova 1 - Grande.pdf', 6e6]]);
+  await sinc(a); await b.reload(); await sinc(b); await b.goto('./?m=pp'); await expect(b.locator('.doc .lnk')).toHaveText(['Istruzioni', 'Grande']); await expect(b.locator('.doc .lnk').first()).toHaveAttribute('href', 'https://drive.google.com/file/d/' + M[0].id + '/view'); expect([...a.errs, ...b.errs]).toEqual([]);
 });
