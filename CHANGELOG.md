@@ -1,5 +1,10 @@
 # Storia delle modifiche
 
+## V3.4 (28/12/2026)
+- Progetto → Miscelazioni: Alettoni → Flap, Flap → Alettoni, Elevatore → Flap, Alettoni → Direzionale, in mm e per fase di volo. Compaiono solo quelle possibili per il tipo di modello.
+- D/R ed Expo (%) per ogni superficie e fase, facoltativi.
+- Set Up → Escursioni: miscelazioni con progetto e costruito, e accanto la percentuale del file radio. D/R ed Expo si leggono dal file radio e si confrontano da soli con il progetto; senza file si scrivono a mano.
+
 ## V3.3 (28/12/2026)
 - Manuali: dopo un aggiornamento l'app rilegge tutte le schede dal Drive, così arrivano anche quelli saltati da una versione precedente. Una versione vecchia non può più cancellarli.
 - PDF: se il caricamento non riesce lo dice in una finestra con «Riprova»; dopo il collegamento a Google si riprende dal PDF. Se non ci sono altre modifiche in sospeso il manuale si salva da solo.

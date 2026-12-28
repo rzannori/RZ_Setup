@@ -175,16 +175,16 @@ test('Set Up: progetto in sola lettura, costruito a mano o dalle misure, differe
 });
 test('matrice per fase: fasi dalla radio, posizione fissa, scelta delle fasi, costruito per fase', async ({ page }) => {
   await importa(page, file()); await apri(page, 'rif'); const th = page.locator('.mx').first().locator('thead th'), M = async () => Object.values((await db(page)).cards)[0].manuale;
-  await expect(th).toHaveText(['mm', 'Normale', 'Velocità']); await expect(page.locator('section')).not.toContainText('Tolleranza escursioni');
+  await expect(th).toHaveText(['', 'Normale', 'Velocità']); await expect(page.locator('section')).not.toContainText('Tolleranza escursioni');
   for (const [k, v] of [['su0', '10'], ['giu0', '6'], ['po1', '0'], ['su0__vel', '8'], ['po0__vel', '-1'], ['su3', '7'], ['giu3', '6'], ['ballast', '1250'], ['libero', 'Dal manuale']]) await page.fill('#rif_' + k, v);
-  await page.click('[data-a=fasi]'); await page.check('[data-fase=ter]'); await page.fill('#f_n', 'Pendio'); await page.click('[data-a=dofasi]'); await expect(th).toHaveText(['mm', 'Normale', 'Velocità', 'Termica', 'Pendio']); await page.fill('#rif_su0__cpendio', '9'); await salva(page);
+  await page.click('[data-a=fasi]'); await page.check('[data-fase=ter]'); await page.fill('#f_n', 'Pendio'); await page.click('[data-a=dofasi]'); await expect(th).toHaveText(['', 'Normale', 'Velocità', 'Termica', 'Pendio']); await page.fill('#rif_su0__cpendio', '9'); await salva(page);
   await page.reload(); expect((await M()).rif).toMatchObject({ su0: '10', su0__vel: '8', po0__vel: '-1', su0__cpendio: '9', ballast: '1250', libero: 'Dal manuale' });
   await apri(page, 'esc'); const df = k => page.locator('#df_' + k); await page.fill('#cos_su0S', '12'); await expect(df('su0S')).toHaveText('! +2 mm'); await page.click('[data-a=fase][data-v=vel]');
   await expect(page.locator('#cos_su0S')).toHaveCount(0); await page.fill('#cos_su0S__vel', '8,5'); await expect(df('su0S__vel')).toHaveText('✓ +0,5 mm'); await page.fill('#cos_po0D__vel', '1'); await expect(df('po0D__vel')).toHaveText('! +2 mm'); await salva(page);
   expect((await M()).cos).toEqual({ su0S: '12', su0S__vel: '8,5', po0D__vel: '1' });
   await importa(page, csv('escursioni.csv', HE + '10/11/2026;11:00;;PROVA 1;Alettoni;50;10,2;10;-0,2;-6;-6;0;0;angle-1\r\n')); await apri(page, 'esc'); await expect(page.locator('#cos_su0S__vel')).toHaveValue('8,5'); await page.click('[data-a=fase][data-v=norm]'); await expect(page.locator('section')).toContainText('10,2');
   await apri(page, 'rif'); await page.click('[data-a=fasi]'); await page.uncheck('[data-fase=vel]'); await page.click('[data-a=dofasi]'); await expect(page.locator('section')).toContainText('valori conservati: Velocità'); await salva(page);
-  await page.click('[data-a=fasi]'); await page.click('[data-a=fasiradio]'); await expect(page.locator('#rif_su0__vel')).toHaveValue('8'); await expect(th).toHaveText(['mm', 'Normale', 'Velocità', 'pendio']);
+  await page.click('[data-a=fasi]'); await page.click('[data-a=fasiradio]'); await expect(page.locator('#rif_su0__vel')).toHaveValue('8'); await expect(th).toHaveText(['', 'Normale', 'Velocità', 'pendio']);
 });
 test('dati della V3.0: kg in grammi, direzionale in due voci, foto del progetto', async ({ page }) => {
   await importa(page, file()); await page.evaluate(() => { const d = JSON.parse(localStorage.rzSetup), c = Object.values(d.cards)[0], m = c.manuale; c.schema = 1; m.tipo = { coda: 'v' }; Object.assign(m.rif, { pesokg: '6,5', vd: '7/6', su3: '5', tole: '2', su4: '5' }); m.cos.pesokg = '800'; localStorage.rzSetup = JSON.stringify(d); });
@@ -244,4 +244,16 @@ test('comandi sul disegno: numeri come sulla radio, tocco, retro ed elenco', asy
 test('le altre app si aprono dalla pagina iniziale e dai dati relativi', async ({ page }) => {
   await expect(page.locator('.wapp a')).toHaveText(['Ballast Archive', 'RZ Angle', 'Flight Dashboard']); await importa(page, file()); await apri(page, 'esc'); await expect(page.locator('section a', { hasText: 'Apri RZ Angle' })).toHaveAttribute('href', 'https://rzannori.github.io/RZ_Angle/');
   await page.setViewportSize({ width: 1500, height: 900 }); for (const s of ['gen', 'rif', 'esc', 'ele', 'fasi']) { await apri(page, s); expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0); expect((await page.locator('section').boundingBox()).x + (await page.locator('section').boundingBox()).width).toBeGreaterThan(1400); }
+});
+test('miscelazioni in mm per fase, D/R ed Expo confrontati con la radio', async ({ page }) => {
+  await importa(page, file()); await apri(page, 'rif'); const man = async () => Object.values((await db(page)).cards)[0].manuale, ac = k => page.locator(`.ac[data-ac="${k}"]`), as = k => ac(k).locator('.as');
+  await expect(page.locator('.ac[data-ac^="mix:"] .at')).toHaveText(['Alettoni → Flap', 'Flap → Alettoni', 'Elevatore → Flap', 'Alettoni → Direzionale']); await expect(as('mix:mfa')).toHaveText('facoltativa');
+  for (const [k, v] of [['mafs', '5'], ['mafg', '3'], ['mafs__vel', '2'], ['ex0', '35'], ['ex0__vel', '10'], ['dr0', '70 / 34'], ['su0', '10'], ['giu0', '6']]) await page.fill('#rif_' + k, v);
+  await expect(as('mix:maf')).toHaveText('3 valori'); await expect(as('rif:0')).toHaveText('2 di 6'); await salva(page);
+  await apri(page, 'esc'); await expect(ac('mix:maf')).toContainText('↑ 5 · ↓ 3 mm · -45% nella radio'); await expect(ac('mix:mfa')).toContainText('non presente nella radio');
+  await expect(ac('esc:0').locator('tr', { hasText: 'Expo' })).toContainText(/35%.*35% dalla radio.*✓ uguale/); await expect(ac('esc:0').locator('tr', { hasText: 'D/R' })).toContainText(/70 \/ 34%.*100% dalla radio.*! diverso/); await expect(as('esc:0')).toHaveText('! 1 da rivedere');
+  await page.fill('#cos_mafsS', '5,5'); await page.fill('#cos_mafsD', '8'); await expect(page.locator('#df_mafsS')).toHaveText('✓ +0,5 mm'); await expect(as('mix:maf')).toHaveText('! 1 da rivedere'); await salva(page); expect((await man()).cos).toEqual({ mafsS: '5,5', mafsD: '8' });
+  await page.click('[data-a=fase][data-v=vel]'); await expect(ac('mix:maf')).toContainText('0% nella radio'); await expect(ac('esc:0').locator('tr', { hasText: 'Expo' })).toContainText('! diverso');
+  await apri(page, 'rif'); await page.selectOption('#tipo_fla', '0'); await tutto(page); await expect(page.locator('.ac[data-ac^="mix:"]')).toHaveCount(1); await expect(page.locator('#rif_mafs')).toHaveValue('5'); await salva(page); await page.click('[data-a=tiporadio]'); await expect(page.locator('.ac[data-ac^="mix:"]')).toHaveCount(4);
+  await page.click('[data-a=pno], [data-a=salva]'); await page.goto('./'); await page.selectOption('#scegli', '+'); await page.fill('#n_n', 'Senza radio'); await page.click('[data-a=docreate]'); await apri(page, 'rif'); await page.fill('#rif_dr0', '70/34'); await salva(page); await apri(page, 'esc'); await page.fill('#cos_dr0', '70 / 34'); await expect(page.locator('#df_dr0')).toHaveText('✓ uguale'); await page.fill('#cos_dr0', '80'); await expect(page.locator('#df_dr0')).toHaveText('! diverso');
 });
