@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-yuZdMQT/COz7KB6BUcmxWqhcqDVXMitZVS+ugkCcjLY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://www.googleapis.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-SUvk8W2V3ydawKVqimNlfiq7yJtydVqnQ1SOP1oJZ+o='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://www.googleapis.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>RZ Setup</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -523,10 +523,10 @@ function secHtml(s,c){if(s.id==='comandi')return sec(s.id,s.title,'',comandi(s,c
 /* ---- comandi sul disegno della radio (forma della DS-24, disegno originale) ---- */
 let ctlOn=0,latoOn='f';
 /* comando del file -> [nome breve, x, y del richiamo, zona da toccare]. Coordinate del disegno 800 x 700 */
-const RF={9:['SA',191,198,[193,204,24]],10:['SB',122,216,[152,232,22]],11:['SC',189,268,[196,298,24]],12:['SD',226,254,[238,286,24]],3:['P4',239,374,[248,372,26],[248,468,26]],4:['P3',194,420,[196,420,26],[300,420,26]],6:['P6',134,348,[146,348,28]],8:['P8',346,497,[346,490,28]],
+const RF={9:['SA',122,216,[152,232,22]],10:['SB',191,198,[193,204,24]],11:['SC',189,268,[196,298,24]],12:['SD',226,254,[238,286,24]],3:['P4',239,374,[248,372,26],[248,468,26]],4:['P3',194,420,[196,420,26],[300,420,26]],6:['P6',134,348,[146,348,28]],8:['P8',346,497,[346,490,28]],
   15:['SG',611,198,[609,204,24]],16:['SH',680,216,[650,232,22]],13:['SE',578,254,[566,286,24]],14:['SF',615,268,[608,298,24]],5:['P5',668,348,[656,348,28]],2:['P2',563,374,[554,372,26],[554,468,26]],1:['P1',609,420,[606,420,26],[502,420,26]],7:['P7',456,497,[456,490,28]]};
 const RB={21:['SM',214,317,[232,312,32]],23:['SO ↑',236,388,[252,388,28]],25:['SO ↓',236,452,[252,452,28]],22:['SN',588,317,[570,312,32]],24:['SP ↑',566,388,[550,388,28]],26:['SP ↓',566,452,[550,452,28]]};
-const RSX=[9,10,12,11,6,3,4,8,21,23,25];   // richiami a sinistra, dall’alto; gli altri a destra
+const RSX=[10,9,12,11,6,3,4,8,21,23,25];   // richiami a sinistra, dall’alto; gli altri a destra
 const RDX=[15,16,13,14,5,2,1,7,22,24,26];
 /* comandi che aprono il butterfly: {stick, sw}. Con tutti e due serve l’interruttore per abilitare lo stick */
 function bfCom(j){let st=0,s2=0;const v=s=>{const x=sw(s);if(x.log>=0){const l=j.logic.find(y=>y.i===x.log);if(l)[l.a,l.b].forEach(y=>{if(sw(y).log<0)v(y)})}else if(x.c>0){if(x.c<9)st=st||x.c;else s2=s2||x.c}};
@@ -536,7 +536,7 @@ function usi(s,j){const B=bfCom(j),nm=n=>ctlName(n),U={};s.rows.forEach(r=>{let 
 const RT=(x,y,t,c,z,a)=>`<text x="${x}" y="${y}" text-anchor="${a||'middle'}" font-size="${z||17}" font-weight="800" fill="${c||'#dfe9f3'}">${esc(t)}</text>`;
 const RDEF='<defs><linearGradient id="rbd" x2=".3" y2="1"><stop stop-color="#33404e"/><stop offset="1" stop-color="#171e27"/></linearGradient><radialGradient id="rgm" cx=".45" cy=".4"><stop stop-color="#4a5868"/><stop offset=".6" stop-color="#151b22"/><stop offset="1" stop-color="#06090d"/></radialGradient></defs>';
 function radioF(c){const N=n=>c(n)==='#5b7590'?'#8a9bad':'#fff',leva=(n,x,y,dx,dy)=>`<path d="M${x} ${y}L${x+dx} ${y+dy}" stroke="${c(n)}" stroke-width="9" stroke-linecap="round"/>`,K='fill="#0a0e13" stroke="#8a9bad" stroke-width="2"';
-  let h='<path d="M152 330Q126 350 128 470V600Q130 640 150 655M650 330Q676 350 674 470V600Q672 640 652 655" fill="#0b0f14" stroke="#0b0f14" stroke-width="14"/>'+leva(10,172,262,-14,-34)+leva(9,204,250,-13,-52)+leva(16,630,262,14,-34)+leva(15,598,250,13,-52)+RT(140,222,'SB',N(10))+RT(186,186,'SA',N(9))+RT(662,222,'SH',N(16))+RT(616,186,'SG',N(15));
+  let h='<path d="M152 330Q126 350 128 470V600Q130 640 150 655M650 330Q676 350 674 470V600Q672 640 652 655" fill="#0b0f14" stroke="#0b0f14" stroke-width="14"/>'+leva(9,172,262,-14,-34)+leva(10,204,250,-13,-52)+leva(16,630,262,14,-34)+leva(15,598,250,13,-52)+RT(140,222,'SA',N(9))+RT(186,186,'SB',N(10))+RT(662,222,'SH',N(16))+RT(616,186,'SG',N(15));
   h+='<path d="M150 300Q150 268 170 260L236 234H566L632 260Q652 268 652 300L662 610Q662 640 634 654L520 690H282L168 654Q140 640 140 610Z" fill="url(#rbd)" stroke="#d8262f" stroke-width="7" stroke-linejoin="round"/><path d="M262 330V90L290 48H512L540 90V330Q540 336 530 336H272Q262 336 262 330Z" fill="#0d1218" stroke="#3c4a59" stroke-width="3"/><rect x="300" y="88" width="202" height="212" rx="4" fill="#0a2a47"/><path d="M318 250l40-44 30 20 42-60 34 34 22-22" stroke="#58b4ff" stroke-width="5" fill="none" stroke-linejoin="round"/>'+RT(401,122,'DS-24','#8fd0ff',20);
   for(let i=0;i<5;i++)h+=`<circle cx="${325+i*38}" cy="353" r="8" fill="#0a0e13" stroke="#3c4a59"/>`;
   [[11,'SC',198,286,-1],[12,'SD',234,272,-1],[13,'SE',570,272,1],[14,'SF',606,286,1]].forEach(([n,l,x,y,s])=>h+=`<circle cx="${x}" cy="${y}" r="13" ${K}/><path d="M${x} ${y}l${s*9} -20" stroke="${c(n)}" stroke-width="9" stroke-linecap="round"/>`+RT(x,y+31,l,N(n),16));
