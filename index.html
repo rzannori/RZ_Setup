@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-HEurmnwz/mrwdHYMqPqgwA2RbFCWfyRPUEa6+jP0uM4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://www.googleapis.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-SyO6dbWRp7Ji1hcrqr04L9PeTY8d89X+X5V+0gHE1EY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://www.googleapis.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>RZ Setup</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -89,6 +89,7 @@ header .crumb{margin-left:auto;font-size:12px;letter-spacing:.16em;color:#9fc0e6
 /* confronto progetto / costruito */
 .pg{color:var(--prog);font-weight:700}.df{display:block;min-height:18px;font-size:13px;font-weight:700;color:var(--muted)}.df.ok{color:var(--ok)}.df.fuori{color:var(--fuori)}
 table.cf td,table.cf th{padding-right:8px}table.cf td{vertical-align:middle}table.cf td:first-child{font-weight:600}table.cf input{padding:8px;font-weight:600;text-align:center}table.cf td+td,table.cf th+th{text-align:center}.cf .u{font-size:18px}.cf b{font-size:17px}
+.rie{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:0 0 12px;padding:10px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg)}.rie .df{display:inline;font-size:15px}.dm{font-size:13px;color:var(--muted)}.mano,.lks .x,.hero .x{padding:0;color:var(--hd)}.lks{display:flex;flex-wrap:wrap;align-items:center;gap:0 24px}.lks .x{min-height:44px;font-size:16px;font-weight:700}
 .qd{font-size:12px;white-space:nowrap}
 .leg{display:flex;flex-wrap:wrap;gap:2px 14px;margin:0 0 6px;font-size:13px;font-weight:700}.leg .df{display:inline}
 h4{font-size:15px;margin:14px 0 2px;color:var(--muted)}
@@ -174,7 +175,7 @@ table.cf input{max-width:170px}#testo{min-height:50vh}section>.act{max-width:340
 const THEMES={blue:'Blu',light:'Chiaro',dark:'Scuro'};
 let theme='blue';try{const v=localStorage.getItem('rzSetupAspetto');if(THEMES[v])theme=v}catch(e){}
 document.documentElement.dataset.theme=theme;
-const VER='3.4';
+const VER='3.5';
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -512,7 +513,7 @@ function home(){cur=null;document.body.className='wel';document.title='RZ Setup'
 /* Set up generale dell’app */
 function setupPage(){cur=null;document.body.className='';document.title='Set up – RZ Setup';$('bk').textContent='Set up';rail();
   $('app').innerHTML=`<div class="card"><h2>Aspetto</h2><label class="f" for="tema">Colori dell’app</label><select id="tema">${Object.entries(THEMES).map(([k,v])=>`<option value="${k}"${k===theme?' selected':''}>${v}</option>`).join('')}</select></div>
-  <div class="card"><h2>Google Drive</h2>${gd.on?`<p id="drv" style="margin:0" role="status"></p><button class="act pri" data-a="dsync">Sincronizza ora</button><button class="act" data-a="dradio">Leggi i file della radio dal Drive</button><button class="act" data-a="doff">Scollega</button><p class="muted" style="margin:12px 0 0">Ogni scheda è un file in «RZ Dati/setup». I file della radio si leggono da «RZ Dati/jeti». Google chiede di ricollegarsi dopo circa un’ora.</p>`
+  <div class="card"><h2>Google Drive</h2>${gd.on?`<p id="drv" style="margin:0" role="status"></p><button class="act pri" data-a="dsync">Sincronizza ora</button><div id="mis"></div><button class="act" data-a="dradio">Leggi i file della radio dal Drive</button><button class="act" data-a="doff">Scollega</button><p class="muted" style="margin:12px 0 0">Ogni scheda è un file in «RZ Dati/setup». Le misure di bilancia e RZ Angle si leggono da «RZ Dati/misure» a ogni sincronizzazione. Per la radio basta «Aggiorna dalla radio» nella scheda; la cartella «RZ Dati/jeti» serve per aggiornare tanti modelli insieme. Google chiede di ricollegarsi dopo circa un’ora.</p>`
     :`<p style="margin:0">Collegando il Drive le schede sono uguali su PC e telefono.</p><p class="muted" style="margin:6px 0 0">Scegli l’account Google che usi per le app RZ. Le schede si salvano in «RZ Dati/setup»; i modelli nuovi entrano nell’elenco comune solo se lo confermi.</p><p id="drv" class="muted" style="margin:6px 0 0" role="status"></p><button class="act pri" data-a="dcol">Collega Google Drive</button>`}</div>
   <div class="card"><h2>Informazioni</h2><p style="margin:0">RZ Setup V${VER} · schede: ${Object.keys(DB.cards).length}</p><p class="muted" style="margin:6px 0 0">${gd.on?'Le schede si allineano con il Drive. Fai comunque un backup ogni tanto.':'I dati sono solo su questo dispositivo. Per portarli su un altro usa «Salva backup» e «Apri backup» nella pagina iniziale.'}</p></div>`;gdShow()}
 const btn=(k,t,ctl)=>`<button class="nm" data-a="edit" data-k="${esc(k)}"${ctl?` data-ctl="${ctl}"`:''}>${esc(t)}</button>`;
@@ -586,14 +587,14 @@ largo.addEventListener('change',()=>{if(cur&&tab==='radio'&&!$('dlg').open)refre
 const fmt=v=>v===null?'–':it(v);
 const srcOf=u=>u.startsWith('angle-')?'RZ Angle':u.startsWith('hub-')?'RZ Hub':'file';
 const quando=x=>[x.data==='senza data'?'senza data':x.data,x.ora,srcOf(x.uid)].filter(Boolean).join(' · ');
-const sec=(id,title,sum,h)=>[{id,title,sum,h}];
+const sec=(id,title,sum,h)=>[{id,title,sum,h}],al1=(s,x)=>{if(x)s[0].al=1;return s};
 /* elenchi richiudibili. st: c = confronto col progetto, n = caselle compilate, altro = testo fisso. Restano aperti o chiusi finché si è nella stessa scheda */
 let AP={},apId='';
 const ac=(k,tit,sm,st,h)=>`<details class="ac" data-ac="${esc(k)}" data-st="${/^[cnmf]$/.test(st)?st:''}"><summary><span class="at">${esc(tit)}${sm?`<small>${esc(sm)}</small>`:''}</span><span class="as">${/^[cnmf]$/.test(st)?'':esc(st||'')}</span></summary><div class="ab">${h}</div></details>`;
 const acs=(h,cl)=>`<button class="x tutto" data-a="tutto"></button><div class="acs ${cl||''}">${h}</div>`;
 function stati(){document.querySelectorAll('#app .ac').forEach(d=>{const s=d.querySelector('.as'),t=d.dataset.st;let n=0;
-    if(t==='c'||t==='m'){const D=[...d.querySelectorAll('.df')].filter(x=>x.dataset.r===undefined?x.textContent:x.dataset.r),ok=D.filter(x=>x.classList.contains('ok')).length;n=d.querySelectorAll('.df.fuori').length;
-      s.className='as'+(n?' fuori':D.length&&ok===D.length?' ok':'');s.textContent=n?'! '+n+' da rivedere':!D.length?([...d.querySelectorAll('input')].some(x=>x.value)?'senza progetto':t==='m'?'facoltativa':'da compilare'):ok===D.length?'✓ ok':ok?'✓ '+ok+' di '+D.length:'da misurare'}
+    if(t==='c'||t==='m'){const D=[...d.querySelectorAll('.df,.dm[data-q]')].filter(x=>x.dataset.r===undefined?x.textContent:x.dataset.r),ok=D.filter(x=>x.classList.contains('ok')).length;n=d.querySelectorAll('.df.fuori').length;
+      s.className='as'+(n?' fuori':D.length&&ok===D.length?' ok':'');s.textContent=n?'! '+n+' da rivedere':!D.length?(d.querySelector('.vh')||[...d.querySelectorAll('input')].some(x=>x.value)?'senza progetto':t==='m'?'facoltativa':'da compilare'):ok===D.length?'✓ ok':ok?'✓ '+ok+' di '+D.length:'da misurare'}
     else if(t==='f'){const f=[...d.querySelectorAll('input')].filter(x=>x.value.trim()).length;s.textContent=f?f===1?'1 valore':f+' valori':'facoltativa'}
     else if(t==='n'){const I=[...d.querySelectorAll('input:not([data-opt])')],f=I.filter(x=>x.value.trim()).length;s.className='as'+(f&&f===I.length?' ok':'');s.textContent=!I.length?'':f===I.length?'✓ completo':f?f+' di '+I.length:'da compilare'}
     const k=d.dataset.ac;if(!d.dataset.gia){d.dataset.gia=1;d.open=k in AP?AP[k]:n>0}});tuttoTx()}
@@ -622,8 +623,16 @@ function diffe(v,rif,tol,m){if(m==='pct'){const a=perc(v),b=perc(rif);return !a|
 const dfHtml=(v,rif,tol,m,key)=>{const [c,s]=diffe(v,rif,tol,m);return `<span class="df ${c}"${key?` id="df_${key}" data-r="${esc(rif||'')}" data-tol="${tol===null?'':tol}" data-m="${m}"`:''}>${s}</span>`};
 const prog=(v,u)=>v?`<span class="pg">${esc(v)}${u||''}</span>`:'<span class="muted">–</span>';
 /* valore costruito: dalla misura, altrimenti scritto a mano */
-const cella=(k,v,key,rif,tol,m,nome)=>{const a=k.manuale.cos[key];return v!==null&&v!==undefined?`<td><b>${fmt(v)} ${m==='peso'?'g':'mm'}</b>${dfHtml(v,rif,tol,m)}${a?`<span class="orig">a mano: ${esc(a)}</span>`:''}</td>`
-  :`<td><input type="text" id="cos_${key}" data-p="cos.${key}" maxlength="20"${m==='seg'||m==='pct'?'':' inputmode="decimal"'} aria-label="${esc(nome)}, costruito" value="${esc(m==='seg'?segno(a):a||'')}">${dfHtml(m==='pct'?a:dec(a),rif,tol,m,key)}</td>`};
+/* Set Up si legge soltanto. «Scrivi a mano» apre le caselle di un blocco, per ciò che bilancia, RZ Angle e radio non dicono */
+let MAN=new Set(),inMano=false;
+const manBtn=q=>`<button class="x mano" data-a="mano" data-v="${q}" aria-pressed="${MAN.has(q)}">${MAN.has(q)?'Chiudi le caselle':'Scrivi a mano'}</button>`;
+const cella=(k,v,key,rif,tol,m,nome)=>{const a=k.manuale.cos[key],u=m==='peso'?' g':m==='pct'?'%':' mm';return v!==null&&v!==undefined?`<td><b>${fmt(v)}${u}</b>${dfHtml(v,rif,tol,m)}${a?`<span class="orig">a mano: ${esc(a)}</span>`:''}</td>`
+  :inMano?`<td><input type="text" id="cos_${key}" data-p="cos.${key}" maxlength="20"${m==='seg'||m==='pct'?'':' inputmode="decimal"'} aria-label="${esc(nome)}, costruito" value="${esc(m==='seg'?segno(a):a||'')}">${dfHtml(m==='pct'?a:dec(a),rif,tol,m,key)}</td>`
+  :a?`<td><b class="vh">${esc(m==='seg'?segno(a):a)}${u}</b>${dfHtml(m==='pct'?a:dec(a),rif,tol,m)}<span class="orig">a mano</span></td>`
+  :rif?'<td><span class="dm" data-q>da misurare</span></td>':'<td><span class="dm">–</span></td>'};
+/* conta gli esiti in un pezzo di pagina */
+const conta=h=>{h=h.split(LEG).join('');const n=x=>(h.match(x)||[]).length;return {no:n(/class="df fuori"/g),ok:n(/class="df ok"/g),man:h.split('<details class="ac"').filter(x=>/class="dm" data-q|data-r="[^"]+"[^>]*><\/span>/.test(x)).length}};   // «da misurare» conta le superfici, non le singole caselle
+const riep=x=>x.no+x.ok+x.man?`<p class="rie" role="status">${[x.no?`<span class="df fuori">! ${x.no} da rivedere</span>`:'',x.man?`<span class="df">${x.man===1?'1 voce':x.man+' voci'} da misurare</span>`:'',x.ok?`<span class="df ok">✓ ${x.ok} ok</span>`:''].filter(Boolean).join('')}<span class="muted">in tutto il Set Up</span></p>`:'<p class="muted" style="margin:0 0 8px">Per il confronto scrivi prima i valori del costruttore in Modello → Progetto.</p>';
 const LEG='<p class="leg"><span class="pg">Progetto</span><span>Costruito</span><span class="df ok">✓ in tolleranza</span><span class="df fuori">! oltre la tolleranza</span></p>';
 const cfTab=(H,rows)=>`<table class="st cf"><thead><tr>${H.map(x=>`<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`;
 /* superfici da confrontare, secondo il tipo di modello: [titolo, chiave, due lati, nome usato da RZ Angle e hub] */
@@ -633,32 +642,35 @@ let faseOn='norm';
 const noBtn=(g,x)=>`<button class="x" data-a="excl" data-g="${g}" data-u="${esc(x.uid)}">${x.no?'Riammetti':'Escludi misura'}</button>`;
 const escluse=(k,g)=>{const L=k.misure[g].filter(x=>x.no);return L.length?`<details class="old"><summary>Misure escluse (${L.length})</summary>${L.map(x=>`<div class="chk"><span class="g">${g==='cdg'?fmt(x.cdg)+' mm, '+fmt(x.peso)+' g':esc(x.sup||'Superficie')+', ↑ '+fmt(x.suS)+' / '+fmt(x.suD)+' mm'}<span class="orig">${esc(quando(x))}</span></span>${noBtn(g,x)}</div>`).join('')}</details>`:''};
 /* parti del template: ci sono sempre, anche vuote */
-function parts(k){const R=k.manuale.rif,te=TOLE,FF=fasi(k),fz=FF.some(x=>x[0]===faseOn)?faseOn:'norm',K=q=>conF(q,fz),TT0=String(R.tol||'').replace(/^[+±\s-]+/,''),C=k.misure.cdg.filter(x=>!x.no),E=k.misure.esc.filter(x=>!x.no),tol=dec(TT0);
+function parts(k){const R=k.manuale.rif,te=TOLE,FF=fasi(k);let fz=FF.some(x=>x[0]===faseOn)?faseOn:'norm';const K=q=>conF(q,fz),TT0=String(R.tol||'').replace(/^[+±\s-]+/,''),C=k.misure.cdg.filter(x=>!x.no),E=k.misure.esc.filter(x=>!x.no),tol=dec(TT0);
   const c=C[0],bar=c?`<div class="big">${fmt(c.cdg)} <small>mm dal bordo d’attacco</small></div><p style="margin:4px 0 0">Peso ${fmt(c.peso)} g (anteriore ${fmt(c.ant)}, posteriore ${fmt(c.post)})</p><p class="muted" style="margin:4px 0 0">${esc(quando(c))} ${noBtn('cdg',c)}</p>${C.length>1?`<details class="old"><summary>Misure precedenti (${C.length-1})</summary><table><thead><tr><th>Quando</th><th>CdG mm</th><th>Peso g</th></tr></thead><tbody>${C.slice(1).map(x=>`<tr><td>${esc(quando(x))}</td><td>${fmt(x.cdg)}</td><td>${fmt(x.peso)}</td></tr>`).join('')}</tbody></table></details>`:''}`
-    :'<p class="muted" style="margin:0 0 8px">Nessuna misura: scrivi i valori a mano, oppure importa quelli della bilancia (bilancia.csv).</p>';
-  const cb=LEG+cfTab(['','Progetto','Costruito'],[`<tr><td>Baricentro (mm)</td><td>${prog(R.cdg,(TT0?' ± '+esc(TT0):'')+' mm')}</td>${cella(k,c?c.cdg:null,'cdg',R.cdg,tol,'cdg','Baricentro')}</tr>`,`<tr><td>Peso (g)</td><td>${prog(R.peso,' g')}</td>${cella(k,c?c.peso:null,'peso',R.peso,null,'peso','Peso')}</tr>`]);
+    :'<p class="muted" style="margin:0 0 8px">Nessuna misura della bilancia. Arrivano dal Drive quando tocchi «Sincronizza», oppure con «Importa file» (bilancia.csv).</p>';
+  inMano=MAN.has('cdg');const cb=LEG+cfTab(['','Progetto','Costruito'],[`<tr><td>Baricentro (mm)</td><td>${prog(R.cdg,(TT0?' ± '+esc(TT0):'')+' mm')}</td>${cella(k,c?c.cdg:null,'cdg',R.cdg,tol,'cdg','Baricentro')}</tr>`,`<tr><td>Peso (g)</td><td>${prog(R.peso,' g')}</td>${cella(k,c?c.peso:null,'peso',R.peso,null,'peso','Peso')}</tr>`]);
   const FR=(s,l)=>`<span class="u" role="img" aria-label="${l}">${s}</span> (mm)`;
   const row=x=>`<tr><td>${FR('↑','Su')}</td><td>${fmt(x.suS)}</td><td>${fmt(x.suD)}</td></tr><tr><td>${FR('↓','Giù')}</td><td>${fmt(x.giuS)}</td><td>${fmt(x.giuD)}</td></tr>`;
   /* misure di una superficie: la più recente si confronta col progetto, le altre restano nello storico */
   const mis=s=>E.filter(x=>(x.sup||'Superficie')===s),sotto=L=>L.length?`<p class="muted" style="margin:4px 0 0">${esc(quando(L[0]))}${L[0].r!==null?' · raggio '+fmt(L[0].r)+' mm':''} ${noBtn('esc',L[0])}</p>${L.length>1?`<details class="old"><summary>Misure precedenti (${L.length-1})</summary>${L.slice(1).map(y=>`<p class="muted" style="margin:8px 0 0">${esc(quando(y))}</p><table class="st"><tbody>${row(y)}</tbody></table>`).join('')}</details>`:''}`:'';
   /* le misure non dicono in quale fase sono fatte: valgono per Normale */
-  const j0=k.jeti,SF=superfici(k,fz),blocco=([tit,n,due,sup])=>{const L=sup&&fz==='norm'?mis(sup):[],x=L[0]||{},d2=due||L.length,H=d2?['','Progetto','SX','DX']:['','Progetto','Costruito'],[qs,qg,qp]=n==='aer'?['aer']:chiavi(n);
+  const j0=k.jeti,SF=superfici(k,fz),blocco=([tit,n,due,sup])=>{inMano=MAN.has('esc:'+n);const L=sup&&fz==='norm'?mis(sup):[],x=L[0]||{},d2=due||L.length,H=d2?['','Progetto','SX','DX']:['','Progetto','Costruito'],[qs,qg,qp]=n==='aer'?['aer']:chiavi(n);
     const riga=(l,q,a,b,m='abs',h)=>{const pr=R[K(q)];return `<tr><td>${h||l+' (mm)'}</td><td>${prog(m==='seg'?segno(pr):pr,' mm')}</td>${d2?cella(k,a,K(q+'S'),pr,te,m,tit+' '+l+' sinistra')+cella(k,b,K(q+'D'),pr,te,m,tit+' '+l+' destra'):cella(k,null,K(q+'S'),pr,te,m,tit+' '+l)}</tr>`};
     const lato=(l,q,c,h)=>`<tr><td>${h}</td><td>${prog(R[K(q)],' mm')}</td>${cella(k,null,K(c),R[K(q)],te,'abs',tit+' '+l)}</tr>`;
     const rows=n==='aer'?[riga('Apertura',qs)]:n===3&&!L.length?[lato('A sinistra',qs,'su3S',FR('←','A sinistra')),lato('A destra',qg,'su3D',FR('→','A destra'))]:[riga('Su',qs,x.suS,x.suD,'abs',FR('↑','Su')),riga('Giù',qg,x.giuS,x.giuD,'abs',FR('↓','Giù'))];
     if(qp)rows.unshift(riga('Offset',qp,null,null,'seg','Offset ± (mm)'));if(n!=='aer')[['dr','D/R (%)',0],['ex','Expo (%)',1]].forEach(([q,l,e])=>{const c=q+n,pr=R[K(c)],x=drRadio(k,n,fz,e);if(!x){if(!j0||pr||k.manuale.cos[K(c)])rows.push(`<tr><td>${l}</td><td>${prog(pr,'%')}</td>${cella(k,null,K(c),pr,null,'pct',tit+' '+l).replace('<td>',`<td colspan="${H.length-2}">`)}</tr>`);return}
       const ok=x.L.map(y=>diffe(y,pr,null,'pct')),s=ok.find(y=>y[0]==='ok')||ok[0];rows.push(`<tr><td>${l}</td><td>${prog(pr,'%')}</td><td colspan="${H.length-2}"><b>${esc(x.L.join(' · '))}%</b> <span class="muted">dalla radio${x.sw&&x.L.length>1?', con '+esc(x.sw):''}</span><span class="df ${s[0]}">${s[1]}</span></td></tr>`)});
-    const u=R[K(qs)],w=qg&&R[K(qg)],[f1,f2]=n===3?['←','→']:['↑','↓'];return ac('esc:'+n,tit,u||w?`${f1} ${u||'–'}${qg?` · ${f2} ${w||'–'}`:''} mm`:'','c',cfTab(H,rows)+sotto(L))};
+    const u=R[K(qs)],w=qg&&R[K(qg)],[f1,f2]=n===3?['←','→']:['↑','↓'];return ac('esc:'+n,tit,u||w?`${f1} ${u||'–'}${qg?` · ${f2} ${w||'–'}`:''} mm`:'','c',cfTab(H,rows)+sotto(L)+manBtn('esc:'+n))};
   /* miscelazioni: i mm si scrivono a mano, accanto c'è la percentuale della radio */
-  const Tm=tipo(k),mixBl=m=>{const d2=m[5]===1?Tm.fla!=='1':m[5]===0&&Tm.ali!=='1',x=mixRadio(k,m,fz),u=m[4].map(v=>R[K(v[0])]);
-    return ac('mix:'+m[0],m[1],[u.some(Boolean)?m[4].map((v,i)=>v[1]+' '+(u[i]||'–')).join(' · ')+' mm':'',x?x.t:''].filter(Boolean).join(' · '),'m',cfTab(d2?['','Progetto','SX','DX']:['','Progetto','Costruito'],m[4].map(([q,f,w],i)=>`<tr><td><span class="u" aria-hidden="true">${f}</span> (mm)${w?`<span class="orig qd">${w}</span>`:''}</td><td>${prog(u[i],' mm')}</td>${(d2?[['S',' sinistra'],['D',' destra']]:[['S','']]).map(([z,l])=>cella(k,null,K(q+z),u[i],te,'abs',m[1]+' '+f+l)).join('')}</tr>`)))};
+  const Tm=tipo(k),mixBl=m=>{inMano=MAN.has('mix:'+m[0]);const d2=m[5]===1?Tm.fla!=='1':m[5]===0&&Tm.ali!=='1',x=mixRadio(k,m,fz),u=m[4].map(v=>R[K(v[0])]);
+    return ac('mix:'+m[0],m[1],[u.some(Boolean)?m[4].map((v,i)=>v[1]+' '+(u[i]||'–')).join(' · ')+' mm':'',x?x.t:''].filter(Boolean).join(' · '),'m',cfTab(d2?['','Progetto','SX','DX']:['','Progetto','Costruito'],m[4].map(([q,f,w],i)=>`<tr><td><span class="u" aria-hidden="true">${f}</span> (mm)${w?`<span class="orig qd">${w}</span>`:''}</td><td>${prog(u[i],' mm')}</td>${(d2?[['S',' sinistra'],['D',' destra']]:[['S','']]).map(([z,l])=>cella(k,null,K(q+z),u[i],te,'abs',m[1]+' '+f+l)).join('')}</tr>`))+manBtn('mix:'+m[0]))};
   /* misure di superfici che il tipo di modello non ha, o che non dicono quale coppia */
   const altra=s=>{const L=mis(s),x=L[0],q=tipo(k),e4=s==='Alettoni'&&q.ali==='4'||s==='Flap'&&q.fla==='4';return ac('mis:'+s,s+', misura','','',`${e4?'<p class="muted" style="margin:0">La misura non dice se è la coppia esterna o interna: riporta tu i valori sopra.</p>':s==='Crow/butterfly'?'':'<p class="muted" style="margin:0">Questa superficie non c’è nel tipo di modello scelto in Progetto.</p>'}<table class="st"><thead><tr><th></th><th>SX mm</th><th>DX mm</th></tr></thead><tbody>${row(x)}</tbody></table>${sotto(L)}`)};
   const fuori=[...new Set(E.map(x=>x.sup||'Superficie'))].filter(s=>!SF.some(y=>y[3]===s)),CR='Crow/butterfly';
   const nas=fNascoste(k),nasTx=nas.length?`<p class="muted">Fasi tolte dall’elenco, con valori conservati: ${esc(nas.join(', '))}.</p>`:'';
-  const esc_=(FF.length>1?`<div class="fs" role="group" aria-label="Fase di volo">${FF.map(([i,n])=>`<button data-a="fase" data-v="${i}" aria-pressed="${i===fz}">${esc(n)}</button>`).join('')}</div>`:'')+LEG+acs(SF.map(blocco).join('')+(fz==='norm'?fuori.filter(s=>s!==CR).map(altra).join(''):''))+(miscele(k).length?`<h3>Miscelazioni</h3><div class="acs">${miscele(k).map(mixBl).join('')}</div>`:'')+nasTx+(fz!=='norm'?(E.length?'<p class="muted">Le misure di RZ Angle e dell’hub sono nella fase Normale.</p>':''):E.length?'':'<p class="muted">Scrivi i valori a mano, oppure importa le misure di RZ Angle o dell’hub (escursioni.csv).</p>');
+  /* esiti di ogni fase: servono al riepilogo e ai pulsanti delle fasi */
+  const fz0=fz,CF={};FF.forEach(([i])=>{fz=i;CF[i]=conta(superfici(k,i).map(blocco).join('')+miscele(k).map(mixBl).join(''))});fz=fz0;
+  const esc_=(FF.length>1?`<div class="fs" role="group" aria-label="Fase di volo">${FF.map(([i,n])=>`<button data-a="fase" data-v="${i}" aria-pressed="${i===fz}">${esc(n)}${CF[i].no?`<em class="al" role="img" aria-label="da rivedere: ${CF[i].no}">${CF[i].no}</em>`:''}</button>`).join('')}</div>`:'')+LEG+acs(SF.map(blocco).join('')+(fz==='norm'?fuori.filter(s=>s!==CR).map(altra).join(''):''))+(miscele(k).length?`<h3>Miscelazioni</h3><div class="acs">${miscele(k).map(mixBl).join('')}</div>`:'')+nasTx+(fz!=='norm'?(E.length?'<p class="muted">Le misure di RZ Angle e dell’hub per ora valgono solo per Normale. Qui usa «Scrivi a mano».</p>':''):E.length?'':'<p class="muted">Le misure di RZ Angle e dell’hub arrivano dal Drive quando tocchi «Sincronizza», oppure con «Importa file» (escursioni.csv).</p>');
   const BF=(rifCampi(k).find(g=>g[0]==='Butterfly')||[0,[]])[1];
-  const bfly=BF.length?LEG+cfTab(['','Progetto','Costruito'],BF.map(([q,l])=>{const n=l.replace('Compensazione elevatore ± (mm, + ↓)','Elevatore ± (mm, + ↓)');return `<tr><td>${esc(n)}</td><td>${prog(q==='be'?segno(R[q]):R[q],' mm')}</td>${cella(k,null,q,R[q],te,q==='be'?'seg':'abs','Butterfly, '+n)}</tr>`})):'<p class="muted">Il tipo di modello scelto non ha alettoni né flap.</p>';
+  inMano=MAN.has('bfly');const bfly=BF.length?LEG+cfTab(['','Progetto','Costruito'],BF.map(([q,l])=>{const n=l.replace('Compensazione elevatore ± (mm, + ↓)','Elevatore ± (mm, + ↓)');return `<tr><td>${esc(n)}</td><td>${prog(q==='be'?segno(R[q]):R[q],' mm')}</td>${cella(k,null,q,R[q],te,q==='be'?'seg':'abs','Butterfly, '+n)}</tr>`}))+manBtn('bfly'):'<p class="muted">Il tipo di modello scelto non ha alettoni né flap.</p>';
+  const c1=conta(cb),c2=conta(bfly),tot=riep([c1,c2,...Object.values(CF)].reduce((a,x)=>({no:a.no+x.no,ok:a.ok+x.ok,man:a.man+x.man}),{no:0,ok:0,man:0})),nE=Object.values(CF).some(x=>x.no);
   const j=k.jeti,S2=j?sections(j).filter(s=>s.rows.length):[],W=j?warnings(j).concat(tipoDiverso(k)):[];
   const live=new Set(S2.flatMap(s=>s.rows.map(r=>r.k))),lost=[...new Set([...Object.keys(k.manuale.nomi),...Object.keys(k.manuale.note)])].filter(x=>!live.has(x));
   const TR=tipoRadio(j),TT=tipo(k);
@@ -672,7 +684,7 @@ function parts(k){const R=k.manuale.rif,te=TOLE,FF=fasi(k),fz=FF.some(x=>x[0]===
     <h3>Note di progetto</h3><textarea id="rif_libero" data-p="rif.libero" maxlength="2000" aria-label="Note di progetto" placeholder="Campo libero">${esc(R.libero||'')}</textarea>
     <h3>Foto</h3>${k.fotop?fotoBtn(k.fotop,'fotop','Foto del progetto'):'<p class="muted" style="margin:0">Per esempio la tabella del costruttore.</p><button class="act" data-a="pickfotop">Aggiungi foto</button>'}`),
     sec('note','Note','',`<label class="f" for="testo" style="margin-top:0">Scrivi e poi tocca «Salva»</label><textarea id="testo" maxlength="20000">${esc(k.manuale.testo)}</textarea>`)].flat(),
-    setup:[sec('cdg','Baricentro e peso','',bar+cb+escluse(k,'cdg')+appLink('ballast')),sec('esc','Escursioni','',esc_+escluse(k,'esc')+appLink('angle')),sec('bfly','Butterfly','',bfly+fuori.filter(s=>s===CR).map(altra).join('')),
+    setup:[al1(sec('cdg','Baricentro e peso','',tot+bar+cb+manBtn('cdg')+escluse(k,'cdg')+`<div>${appLink('ballast')}</div>`),c1.no),al1(sec('esc','Escursioni','',tot+esc_+escluse(k,'esc')+`<p class="muted" style="margin:12px 0 0">${j?'D/R, Expo e percentuali: file radio'+(j.fileDate?' del '+day(j.fileDate):' '+esc(j.file)):'Manca il file della radio: senza, D/R ed Expo non si confrontano'}.</p><div class="lks"><button class="x" data-a="agg">Aggiorna dalla radio</button>${appLink('angle')}</div>`),nE),al1(sec('bfly','Butterfly','',tot+bfly+fuori.filter(s=>s===CR).map(altra).join('')),c2.no),
     sec('ele','Hardware',contati(k,'ele'),`<p class="muted" style="margin:0 0 8px">I servi seguono il tipo di modello scelto in Progetto.</p>${acs((serviRighe(k).map(([h,F])=>ac('ele:'+h,h,F.some(x=>x.o)?'uscite '+F.filter(x=>x.o).map(x=>x.o).join(', '):'','n',`${F.map(x=>{const own=x.ok&&k.manuale.nomi['servo:'+x.c];return `<div class="srv"><label for="srv_${x.c}">${esc(own||x.l)}<span class="orig">${x.o?'uscita '+x.o+(own&&own!==x.l?' · '+esc(x.l):''):j?'non è nel file radio':''}</span></label><input type="text" id="srv_${x.c}" data-s1="${x.c}" maxlength="120" placeholder="Tipo di servo" value="${esc(k.manuale.servi[x.c]||'')}"></div>`}).join('')}${F.length>1?`<button class="x" tabindex="-1" data-a="copia" data-c="${F.map(x=>x.c).join()}">Copia il primo nelle righe vuote</button>`:''}`)).join('')||'<p class="muted">Scegli il tipo di modello in Progetto, o importa il file della radio.</p>')+ac('ele:comp','Componenti','ricevente, motore, regolatore, batteria…','n',fields('ele',ELE,k.manuale.ele,1,righe(k,'ele'))+piu('ele')))}${serviNascosti(k).length?`<p class="muted">Conservati, di superfici che ora non ci sono: ${esc(serviNascosti(k).join(' · '))}</p>`:''}`)].flat(),
     radio:(j?S2.flatMap(s=>secHtml(s,k)):sec('servi','Radio','','<p class="muted">Da completare: importa il file .jsn della radio.</p>'+imp)).map(x=>x.id==='servi'&&W.length?Object.assign(x,{al:1,h:`<div class="warn" style="margin:0 0 12px"><b>Da controllare</b><ul>${W.map(y=>`<li>${esc(y)}</li>`).join('')}</ul></div>`+x.h}):x)
       .concat(lost.length?sec('lost','Note senza riga nel file','',`<p class="muted">Queste voci non ci sono più nel file Jeti. I tuoi testi sono stati conservati.</p><table><tbody>${lost.map(x=>`<tr><td>${btn(x,k.manuale.nomi[x]||x)}${k.manuale.note[x]?`<span class="nt">${esc(k.manuale.note[x])}</span>`:''}</td></tr>`).join('')}</tbody></table>`):[])}}
@@ -680,9 +692,9 @@ const CHIP={rif:'Progetto',cdg:'Baricentro e peso',butterfly:'Differenziale e bu
 function page(id){const v=DB.via[id];if(v&&v.a&&!DB.cards[id])return page(v.a);const m=modelOf(id),c=vista(id);document.body.className='';
   if(!m&&!c){cur=null;rail();$('bk').textContent='';$('app').innerHTML=`<div class="card"><h1>Modello non trovato</h1><p>Su questo dispositivo non c’è un modello con id «${esc(id)}».</p><button class="act pri" data-a="home">Vai alla pagina iniziale</button></div>`;return}
   cur=id;$('bk').textContent=TABS[tab][0];const name=m?m.name:c.name;document.title=name+' – RZ Setup';
-  const k=c||newCard(id,name),j=k.jeti,P=parts(k),L=P[tab],x=L.find(y=>y.id===sub[tab])||L[0];rail(P.al);if(apId!==id){AP={};apId=id;ctlOn=0;latoOn='f'}
+  const k=c||newCard(id,name),j=k.jeti,P=parts(k),L=P[tab],x=L.find(y=>y.id===sub[tab])||L[0];rail(P.al);if(apId!==id){AP={};MAN.clear();apId=id;ctlOn=0;latoOn='f'}
   const G=tab==='modello'&&x.id==='gen';if(DB.cards[id])ricorda(id);
-  $('app').innerHTML=`<div class="card hero${!G&&k.foto?' p':''}">${G&&DB.cards[id]?'<button class="menu" data-a="azioni" aria-haspopup="dialog">Azioni</button>':''}${G&&k.foto?fotoBtn(k.foto,'foto','Foto di '+name):''}${!G&&k.foto?`<button class="mini" data-a="vaigen" aria-label="Vai a Dati generali"><img src="${k.foto}" alt="Foto di ${esc(name)}"></button>`:''}<div><h1>${esc(name)}</h1>${tab==='radio'&&j?`<p class="muted" style="margin:0">File ${esc(j.file)}${j.fileDate?' del '+day(j.fileDate):''}<br>Importato il ${day(k.importedAt)} · firmware radio ${esc(j.tx)}</p>`:''}${G&&!k.foto?'<button class="act" data-a="pickfoto">Aggiungi foto</button>':''}</div></div>
+  $('app').innerHTML=`<div class="card hero${!G&&k.foto?' p':''}">${G&&DB.cards[id]?'<button class="menu" data-a="azioni" aria-haspopup="dialog">Azioni</button>':''}${G&&k.foto?fotoBtn(k.foto,'foto','Foto di '+name):''}${!G&&k.foto?`<button class="mini" data-a="vaigen" aria-label="Vai a Dati generali"><img src="${k.foto}" alt="Foto di ${esc(name)}"></button>`:''}<div><h1>${esc(name)}</h1>${tab==='radio'&&j?`<p class="muted" style="margin:0">File ${esc(j.file)}${j.fileDate?' del '+day(j.fileDate):''}<br>Importato il ${day(k.importedAt)} · firmware radio ${esc(j.tx)}</p><button class="x" data-a="agg">Aggiorna dalla radio</button>`:''}${G&&!k.foto?'<button class="act" data-a="pickfoto">Aggiungi foto</button>':''}</div></div>
   ${L.length>1?`<div class="chips">${L.map(y=>`<button data-a="sub" data-v="${y.id}"${y===x?' aria-current="true"':''}>${esc(CHIP[y.id]||y.title)}${y.al?'<em class="al" role="img" aria-label="da controllare">!</em>':''}</button>`).join('')}</div>`:''}
   <section class="card" data-s="${x.id}"><h2>${esc(x.title)}${x.sum?`<span class="sum">${esc(x.sum)}</span>`:''}</h2>${x.h}${tab==='radio'&&j&&x.id!=='lost'&&x.id!=='comandi'?'<p class="muted" style="margin:12px 0 0">Tocca un nome sottolineato per cambiarlo o aggiungere una nota.</p>':''}</section>`;if(G)document.body.className='gen';stati()}
 /* la foto si cambia o si toglie toccandola */
@@ -736,7 +748,7 @@ function saveEdit(k,ctl){const c=DB.cards[cur],n=$('e_n').value.trim(),t=$('e_t'
   put(c.manuale.note,k,t);touch(c);$('dlg').close();refresh()}
 
 /* ================= 6. Importazione ================= */
-let pend=[];
+let pend=[],perChi='';   // perChi = scheda da cui si è toccato «Aggiorna dalla radio»
 /* Riconosce il modello: id, poi nome o nomi già ricordati. Se non è sicuro lo chiede una volta e ricorda la risposta (alias della scheda). */
 const namesOf=id=>{const m=modelOf(id),c=DB.cards[id];return [m&&m.name,...(m?m.alias:[]),c&&c.name,...(c?c.alias:[]),c&&c.jeti&&c.jeti.name].filter(Boolean)};
 function guess(name,id){if(id&&(DB.cards[id]||modelOf(id)))return {id,sure:true};
@@ -759,6 +771,8 @@ const KIND={jeti:'radio',cdg:'baricentro',esc:'escursioni'};
 function readModels(b){let o;try{o=JSON.parse(new TextDecoder().decode(b).replace(/^\uFEFF/,''))}catch(e){return false}
   if(!o||!Array.isArray(o.models)||o.app==='rz-setup-backup')return false;
   leggiElenco(o);save();return true}
+/* misure del Drive con un nome che non corrisponde a nessuna scheda */
+function abbina(){pend=arr(gd.mis).map(g=>Object.assign(clone(g),{drive:1},guess(g.nome,g.mid)));if(pend.length)pendDlg([])}
 async function readJeti(files){pend=[];const bad=[];let elenco=false;files=[...files].sort((a,b)=>/\.json$/i.test(b.name)-/\.json$/i.test(a.name));
   for(const f of files)try{if(f.size>2e6)throw new Error('troppo grande');const b=await f.arrayBuffer();
       if(/\.json$/i.test(f.name)&&readModels(b)){elenco=true;continue}
@@ -767,6 +781,8 @@ async function readJeti(files){pend=[];const bad=[];let elenco=false;files=[...f
     catch(e){bad.push(f.name+': '+e.message)}
   if(!pend.length&&elenco&&!bad.length){refresh();return toast('Elenco dei modelli aggiornato.')}
   if(!pend.length)return toast('Non importato. '+(bad.join(' · ')||'Nessun dato nel file.'));
+  pendDlg(bad)}
+function pendDlg(bad){
   dlg(`<h2>A quale modello appartiene?</h2><p class="muted">Ogni file completa solo la sua parte della scheda. I nomi scelti qui vengono ricordati.</p>
   ${bad.length?`<div class="warn">${bad.map(esc).join('<br>')}</div>`:''}${pend.map((p,i)=>`<div class="file"><b>${esc(p.nome)}</b> <span class="muted">${esc(p.file)} · ${p.kind==='jeti'?'radio':KIND[p.kind]+', '+p.righe.length+(p.righe.length===1?' misura':' misure')}</span><select id="t${i}" data-t="${i}" aria-label="Modello per ${esc(p.nome)}, ${KIND[p.kind]}" style="margin-top:8px">
     <option value="">Nuova scheda «${esc(p.nome)}»</option>${rows().map(r=>`<option value="${esc(r.id)}"${r.id===p.id?' selected':''}>${esc(r.name)}</option>`).join('')}<option value="!"${p.id==='!'?' selected':''}>Non importare</option></select><div id="d${i}"></div></div>`).join('')}
@@ -775,6 +791,7 @@ async function readJeti(files){pend=[];const bad=[];let elenco=false;files=[...f
 function showDiff(i){const p=pend[i],v=$('t'+i).value,old=DB.cards[v];let h='';
   if(v&&v!=='!'&&v===p.id&&!p.sure)h='<div class="warn">Il nome non è identico: controlla che il modello sia giusto.</div>';
   if(p.tolto&&v==='!')h='<div class="warn">Questo modello è stato eliminato nelle altre app RZ.</div>';
+  if(p.kind==='jeti'&&perChi&&v!==perChi&&DB.cards[perChi])h+=`<div class="warn">Attenzione: questo file è di «${esc(p.nome)}», non di «${esc(cardName(DB.cards[perChi]))}».</div>`;
   if(p.kind!=='jeti'){$('d'+i).innerHTML=h;return}
   if(old&&old.jeti){if(p.j.fileDate&&old.jeti.fileDate&&p.j.fileDate<old.jeti.fileDate)h+='<div class="warn">Questo file è più vecchio di quello già importato.</div>';
     const d=diff(old.jeti,p.j);h+=d.length?`<p style="margin:8px 0 0">Cambia ${d.length===1?'un valore':d.length+' valori'}:</p><ul class="diff">${d.slice(0,30).map(x=>`<li>${esc(x.w)}: <del>${esc(x.a)}</del> → <b>${esc(x.b)}</b></li>`).join('')}</ul>${d.length>30?`<p class="muted">e altri ${d.length-30}.</p>`:''}`:'<p class="muted">Nessun valore cambiato.</p>'}
@@ -782,14 +799,14 @@ function showDiff(i){const p=pend[i],v=$('t'+i).value,old=DB.cards[v];let h='';
 function doImport(){const T=pend.map((_,i)=>$('t'+i).value),u=T.filter((x,i)=>x&&x!=='!'&&pend[i].kind==='jeti');
   if(new Set(u).size!==u.length)return toast('Due file della radio sono assegnati allo stesso modello: correggi la scelta.');
   const done=new Set(),nuove={};let mis=0;const now=Date.now();
-  pend.forEach((p,i)=>{let id=T[i];if(id==='!')return;const n=norm(p.nome);
+  pend.forEach((p,i)=>{let id=T[i];if(p.drive){gd.mis=arr(gd.mis).filter(g=>g.nome!==p.nome||g.kind!==p.kind);if(id==='!')gd.no=arr(gd.no).concat(p.righe.map(y=>y.uid)).slice(-500);gdSave()}if(id==='!')return;const n=norm(p.nome);
     if(!id){id=nuove[n];if(!id||(p.kind==='jeti'&&DB.cards[id].jeti)){id=p.mid&&!DB.cards[p.mid]&&!modelOf(p.mid)&&!DB.tolti.includes(p.mid)?p.mid:newId();nuove[n]=id;DB.cards[id]=newCard(id,p.nome);DB.cards[id].nata=KIND[p.kind]}}
     const m=modelOf(id),c=DB.cards[id]=DB.cards[id]||newCard(id,m?m.name:p.nome);
     if(!namesOf(id).some(x=>norm(x)===n))c.alias.push(p.nome);
     if(p.kind==='jeti'){c.jeti=clone(p.j);c.importedAt=now}
     else{const b=c.misure[p.kind].length;c.misure[p.kind]=c.misure[p.kind].concat(p.righe);DB.cards[id]=cleanCard(c);mis+=DB.cards[id].misure[p.kind].length-b}
     DB.cards[id].updatedAt=Math.max(now,c.updatedAt+1);done.add(id)});
-  const pendKind=(pend.find((p,i)=>T[i]!=='!')||{}).kind,csv=pend.some((p,i)=>p.kind!=='jeti'&&T[i]!=='!');pend=[];$('dlg').close();if(!done.size)return;
+  const pendKind=(pend.find((p,i)=>T[i]!=='!')||{}).kind,csv=pend.some((p,i)=>p.kind!=='jeti'&&T[i]!=='!');pend=[];$('dlg').close();gdShow();if(!done.size)return;
   if(save())toast((done.size===1?'Scheda aggiornata':done.size+' schede aggiornate')+(csv?', misure nuove: '+mis:'')+'.');
   const one=[...done][0];if(done.size===1){const q=pendKind;tab=q==='jeti'?'radio':'setup';if(q!=='jeti')sub.setup=q;else sub.radio='servi'}if(done.size===1&&one!==cur)go(one);else refresh()}
 const readText=async f=>JSON.parse((await f.text()).replace(/^\uFEFF/,''));
@@ -894,6 +911,12 @@ async function gdRun(man){gd.st=obj(gd.st);gd.v=gd.ver===VER?obj(gd.v):{};/* app
       if(r.updatedAt!==L.updatedAt&&r.updatedAt!==s){const [n,v]=L.updatedAt>r.updatedAt?[L,r]:[r,L],due=v.updatedAt&&!(s!==undefined&&s===L.updatedAt),u=due?Object.assign({},v.nomi,n.nomi):n.nomi;
         DB.radio={nomi:u,updatedAt:n.updatedAt+(JSON.stringify(u,ord)!==JSON.stringify(n.nomi,ord)?1:0)}}gd.st[id]=r.updatedAt}
     else if(!ricevi(id,o))return;gd.v[f.id]=f.md5Checksum});
+  /* 2b. misure di bilancia e RZ Angle: entrano da sole solo se il modello è sicuro e ha già la scheda; le altre si abbinano a mano */
+  const md=await gdDir('misure',dir);gd.mis=[];gd.no=arr(gd.no);
+  if(md)for(const f of (await gdList(`'${md.id}' in parents`)).filter(f=>/^(bilancia|escursioni)\.csv$/.test(f.name))){let G;try{G=parseCsv(new TextDecoder().decode(await gdGet(f.id)),f.name)}catch(e){if(e.message==='auth'||e instanceof TypeError)throw e;continue}
+    G.forEach(g=>{const x=guess(g.nome,g.mid),c=DB.cards[x.id];if(x.tolto)return;
+      if(x.sure&&c){if(B&&B.id===c.id)return;const n=cleanCard(Object.assign({},c,{misure:Object.assign({},c.misure,{[g.kind]:c.misure[g.kind].concat(g.righe)})}));if(n.misure[g.kind].length>c.misure[g.kind].length){n.updatedAt=Math.max(Date.now(),c.updatedAt+1);DB.cards[c.id]=n}return}
+      g.righe=g.righe.filter(y=>!gd.no.includes(y.uid));if(g.righe.length)gd.mis.push(g)})}
   if(JSON.stringify(DB)!==prima){save(true);const e=document.activeElement;if(!B&&!$('dlg').open&&!(e&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName)))refresh()}gdSave();
   /* 3. modelli che le altre app non conoscono: si chiede una volta */
   const manca=()=>Object.values(DB.cards).filter(c=>ids&&!ids.has(c.id)&&!c.solo&&!arr(gd.add).includes(c.id));
@@ -923,19 +946,20 @@ async function gdRadio(){if(!gdOk())return gdConnect();toast('Leggo i file della
     for(const f of F){let g=null,j;try{j=parseJeti(await f.arrayBuffer(),f.name,f.lastModified);g=guess(j.name)}catch(e){}const c=g&&g.sure&&DB.cards[g.id];if(!(c&&c.jeti&&!diff(c.jeti,j).length))N.push(f)}
     if(!N.length)return toast('I file della radio sono già aggiornati.');await readJeti(N)}
   catch(e){if(e.message==='auth')return gdConnect();toast('Lettura non riuscita: '+(e instanceof TypeError?'connessione assente':e.message)+'.')}}
-function gdShow(){const h=$('drvh'),s=$('drv'),q=gd.last?day(gd.last):'',ok=gdOk();
+function gdShow(){const mi=$('mis'),mg=arr(gd.mis);if(mi)mi.innerHTML=mg.length?`<div class="warn">Misure senza un modello sicuro: ${mg.map(g=>'«'+esc(g.nome)+'» ('+g.righe.length+')').join(', ')}.<br><button class="x" data-a="abbina">Scegli il modello</button></div>`:'';
+  const h=$('drvh'),s=$('drv'),q=gd.last?day(gd.last):'',ok=gdOk();
   if(s)s.textContent=gdMsg||(!gd.on?'':ok?(q?'Aggiornato il '+q+'.':'Collegato.')+(gdN?' Modelli da confermare: '+gdN+'. Tocca «Sincronizza ora».':''):'Da ricollegare: tocca «Sincronizza ora».'+(q?' Ultimo aggiornamento il '+q+'.':''));
   if(h){h.textContent=gdMsg?(/…$/.test(gdMsg)?gdMsg:'Drive: non riuscito, tocca per riprovare'):!ok?'Drive: tocca per sincronizzare':gdN?'Drive: modelli da confermare ('+gdN+')':q?'Drive aggiornato il '+q:'Drive collegato';h.className='wsync'+((gdMsg&&!/…$/.test(gdMsg))||!ok||gdN?' no':'')}}
 addEventListener('online',gdSoon);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')gdSoon()});
 
 /* ================= 8. Eventi ================= */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const D=b.dataset;if(D.m)$('dlg').close();
-  if(B&&/^(home|tab|sub|imp|pickjeti|pickbak|backup|azioni|vaigen)$/.test(D.a)){if(b.getAttribute('aria-current')==='true')return;return chiedi(()=>azione(D))}
+  if(B&&/^(home|tab|sub|imp|agg|abbina|pickjeti|pickbak|backup|azioni|vaigen)$/.test(D.a)){if(b.getAttribute('aria-current')==='true')return;return chiedi(()=>azione(D))}
   azione(D)});
 function azione(D){
-  ({home:()=>go(null),tab:()=>{tab=D.v;page(cur);scrollTo(0,0)},sub:()=>{sub[tab]=D.v;page(cur);scrollTo(0,0)},imp:goSetup,pickjeti:()=>$('f_jeti').click(),pickbak:()=>$('f_bak').click(),backup,
+  ({home:()=>go(null),tab:()=>{tab=D.v;page(cur);scrollTo(0,0)},sub:()=>{sub[tab]=D.v;page(cur);scrollTo(0,0)},imp:goSetup,pickjeti:()=>{perChi='';$('f_jeti').click()},agg:()=>{perChi=cur;$('f_jeti').click()},mano:()=>{const q=D.v;MAN.has(q)?MAN.delete(q):MAN.add(q);if(/:/.test(q))AP[q]=true;refresh();const b=document.querySelector(`[data-a=mano][data-v="${q}"]`),x=b&&b.parentElement.querySelector('input[type=text]');if(MAN.has(q)&&x)x.focus();else if(b)b.focus()},pickbak:()=>$('f_bak').click(),backup,
     edit:()=>{const r=(DB.cards[cur].jeti?sections(DB.cards[cur].jeti):[]).flatMap(s=>s.rows).find(x=>x.k===D.k);edit(D.k,D.ctl,r?r.label:D.k)},
-    salva:()=>{registra();refresh()},annulla:()=>{butta();refresh();toast('Modifiche annullate.')},psalva:()=>{$('dlg').close();registra();poi()},pno:()=>{$('dlg').close();butta();poi()},precupera:()=>{$('dlg').close();poi()},pbutta:()=>{$('dlg').close();butta()},
+    salva:()=>{registra();if(!B)MAN.clear();refresh()},annulla:()=>{butta();MAN.clear();refresh();toast('Modifiche annullate.')},psalva:()=>{$('dlg').close();registra();poi()},pno:()=>{$('dlg').close();butta();poi()},precupera:()=>{$('dlg').close();poi()},pbutta:()=>{$('dlg').close();butta()},
     tiporadio:()=>{const c=card();c.manuale.tipo={};touch(c);refresh()},
     saveedit:()=>saveEdit(D.k,D.ctl),close:()=>$('dlg').close(),doimport:doImport,link:linkDlg,dolink:doLink,newcard:()=>newDlg(),alias:aliasDlg,excl:()=>{const c=card(),x=c.misure[D.g].find(y=>y.uid===D.u);if(!x)return;if(x.no)delete x.no;else x.no=true;touch(c);refresh()},delalias:()=>{const c=DB.cards[cur];c.alias.splice(+D.i,1);touch(c);$('dlg').close();refresh()},docreate:doCreate,rename:()=>newDlg(1),dorename:doRename,pickfoto:()=>$('f_foto').click(),delfoto:()=>{const c=card();c.foto='';sub.modello='gen';touch(c);refresh()},
     fase:()=>{faseOn=D.v;refresh()},fasi:fasiDlg,dofasi:doFasi,fasiradio:()=>{const c=card();c.manuale.fasi={};touch(c);$('dlg').close();refresh()},pickfotop:()=>$('f_fotop').click(),delfotop:()=>{const c=card();delete c.fotop;touch(c);refresh()},
@@ -944,7 +968,7 @@ function azione(D){
     riga:()=>rigaDlg(D.g,D.i),doriga:()=>doRiga(D.g,D.i),delriga:()=>{const c=card();c.manuale.righe[D.g].splice(+D.i,1);touch(c);$('dlg').close();refresh()},
     copia:()=>{const C=D.c.split(','),c=card(),S=c.manuale.servi,v=S[C[0]];if(!v)return toast('Scrivi prima il servo nella prima riga.');C.forEach(x=>{if(!S[x])S[x]=v});touch(c);refresh()},
     delcard:()=>dlg('<h2>Eliminare la scheda?</h2><p>Si perdono i dati importati, le misure, la foto e le note di questo modello'+(gd.on?', anche sugli altri dispositivi collegati al Drive':' su questo dispositivo')+'. Il file Jeti e l’elenco dei modelli delle altre app non vengono toccati.</p><div class="two"><button class="act pri" data-a="close">Annulla</button><button class="act danger" data-a="dodel">Elimina</button></div>'),
-    dcol:gdConnect,dcoldoc:()=>{gd.dopo=cur;gdConnect()},dsync:()=>gdSync(true),dradio:gdRadio,doff:()=>{gd={};gdSave();refresh()},dnuovi:nuoviOk,nonsolo:()=>{const c=DB.cards[cur];delete c.solo;touch(c);gd.on?gdSync(true):toast('Fatto. Si aggiunge al prossimo collegamento con il Drive.')},
+    abbina,dcol:gdConnect,dcoldoc:()=>{gd.dopo=cur;gdConnect()},dsync:()=>gdSync(true),dradio:gdRadio,doff:()=>{gd={};gdSave();refresh()},dnuovi:nuoviOk,nonsolo:()=>{const c=DB.cards[cur];delete c.solo;touch(c);gd.on?gdSync(true):toast('Fatto. Si aggiunge al prossimo collegamento con il Drive.')},
     dodel:()=>{DB.via[cur]={t:Math.max(Date.now(),DB.cards[cur].updatedAt+1)};delete DB.cards[cur];save();$('dlg').close();go(null)}}[D.a]||(()=>{}))()}
 document.addEventListener('change',e=>{const t=e.target;
   if(t.dataset.t)return showDiff(+t.dataset.t);

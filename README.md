@@ -19,7 +19,7 @@ RZ Ballast Archive non è necessario: serve solo ai modelli con zavorra. Se il n
 ## Stato
 - Fase 1: scheda completa e importazione dei file scelti a mano, con backup.
 - **Fase 2 (V3.0)**: collegamento a «RZ Dati» e aggiunta dei modelli nuovi a `modelli.json`. Restano i tag NFC (il link `?m=<id modello>` funziona già, anche con un id vecchio dopo un collegamento).
-- Fase 3: voli e misure letti da soli.
+- Fase 3: misure lette da sole (fatta, V3.5); restano i voli.
 
 ## Più avanti
 - RZ Hub: alzare il limite di 12 modelli (prima va controllata la memoria) e lista a scorrere per sceglierli.
