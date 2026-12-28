@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-XCjt/2qwAWvMuM8MHxScghQ0CdNWGQN2Pi4MOjJ5bJA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://www.googleapis.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-yuZdMQT/COz7KB6BUcmxWqhcqDVXMitZVS+ugkCcjLY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://www.googleapis.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>RZ Setup</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -108,6 +108,16 @@ button.ren{display:flex;align-items:flex-end;gap:6px;width:100%;min-height:38px;
 .salva{position:fixed;left:0;right:0;top:0;z-index:21;display:flex;align-items:center;justify-content:center;gap:10px;padding:calc(env(safe-area-inset-top) + 6px) 14px 6px;background:#0c1e30;border-bottom:2px solid #ffb347;color:#fff}
 .salva[hidden]{display:none}.salva p{flex:1;max-width:460px;margin:0;font-size:14px;font-weight:700;line-height:1.2}.salva button.act{width:auto;min-height:44px;margin:0;padding:8px 16px 8px 30px}
 input,textarea,select{scroll-margin:80px 20px 130px 100px}
+.tutto{display:block;margin:0 0 0 auto;color:var(--hd)}
+/* elenchi richiudibili */
+.acs{display:grid;gap:10px;align-items:start;margin:2px 0 12px}
+.ac{min-width:0;border:1.5px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden}.ac[open]{border-color:var(--hd)}
+.ac>summary{justify-content:flex-start;gap:10px;min-height:58px;padding:8px 14px}.ac>summary::after{flex:none;margin:-5px 2px 0 4px}.ac[open]>summary::after{margin-top:5px}
+.at{min-width:0;flex:1;overflow-wrap:anywhere}.at small{display:block;font-size:13px;font-weight:500;color:var(--muted)}.as{flex:none;max-width:45%;font-size:13px;font-weight:700;color:var(--muted);text-align:right}.as.ok{color:var(--ok)}.as.fuori{color:var(--fuori)}
+.ab{padding:4px 14px 12px;border-top:1px solid var(--line)}.ab .tw{margin:0 -14px;padding:0 14px}.ab .tw.mx{margin-left:0;padding-left:0}.ab tr:last-child td{border-bottom:0}.ab .srv:last-child{border-bottom:0}
+/* disegno della radio */
+.rad{display:block;width:100%;border-radius:14px;background:#0a1b2c;font-family:inherit}.rad.st{max-width:420px;margin:0 auto}.tc{cursor:pointer;outline:none}.tc:focus-visible circle{stroke:#4aa3ff;stroke-width:4}
+#det{scroll-margin:80px 0 125px}.det{display:grid;gap:12px;margin:10px 0;padding:12px 14px;border:2px solid var(--fuori);border-radius:14px}.det h3{margin:0 0 4px}.det h3 b{color:var(--fuori)}.det ul,.ac ul{margin:6px 0 0;padding-left:20px}.det li,.ac li{margin:4px 0}
 .x[data-a=copia]{padding:0;color:var(--hd)}
 /* barra in basso con i pomelli */
 .rail{position:fixed;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom) + 8px);z-index:20;display:flex;justify-content:space-around;max-width:520px;margin:0 auto;padding:8px 6px 6px;border-radius:28px;background:linear-gradient(180deg,#1c4a78,#0a1e34);border:1.5px solid #26507a;box-shadow:0 10px 30px rgba(0,0,0,.45)}
@@ -133,8 +143,15 @@ body.wel main{max-width:none;min-height:100vh;min-height:100dvh;padding:calc(env
 .wk{width:62px;height:62px;box-shadow:0 6px 0 #0a1420,0 12px 18px rgba(0,0,0,.5)}.wkr button:active .wk{transform:translateY(4px)}
 .wsync{min-height:44px;margin:0 0 4px;padding:8px 18px;border:1.5px solid #26507a;border-radius:22px;background:#102a43;color:#cfe3ff;font:inherit;font-size:14px;font-weight:700}.wsync.no{border-color:#ffb347;color:#ffd9a3}
 .wfoot{margin:0;font-size:13px;color:#a9c8ec;text-align:center}
+.wapp{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 6px;margin:0 0 12px}.wapp a{display:flex;align-items:center;min-height:40px;padding:4px 10px;border:1.5px solid #26507a;border-radius:20px;background:#102a43;color:#cfe3ff;font-size:13px;font-weight:700;text-decoration:none;white-space:nowrap}
 @media(min-width:900px){.wk{width:84px;height:84px}.wsel,.wkr{max-width:560px}}
-@media print{.rail,.salva,.chips,header,button.act,.x{display:none}.card{box-shadow:none;padding:0}details>*{display:block}}
+/* PC: tutta la larghezza, riquadri affiancati */
+@media(min-width:1000px){body:not(.wel) main{display:grid;grid-template-columns:minmax(300px,auto) 1fr;gap:16px 20px;align-items:start;max-width:none;padding:20px 28px}
+main>.card{margin:0;min-width:0}main>section,main>.card:only-child{grid-column:1/-1}main>.chips{margin:0;align-self:center}.chips button{flex:0 1 auto;padding:8px 20px}
+.gen main{grid-template-columns:minmax(320px,5fr) 7fr;grid-template-rows:auto 1fr}.gen main>.hero{grid-row:1/3}.gen main>section{grid-column:2}.gen main>.hero:last-child{grid-column:1/-1}.foto{max-height:60vh;object-fit:contain}.fotop{max-width:900px}
+.grid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}.acs{grid-template-columns:repeat(auto-fill,minmax(max(440px,34%),1fr))}.acs.una{grid-template-columns:repeat(auto-fit,minmax(min(100%,800px),1fr))}.det{grid-template-columns:1fr 1fr}
+table.cf input{max-width:170px}#testo{min-height:50vh}section>.act{max-width:340px}section>.two{max-width:560px}}
+@media print{.ac::details-content{content-visibility:visible}.tutto{display:none}.rail,.salva,.chips,header,button.act,.x{display:none}.card{box-shadow:none;padding:0}details>*{display:block}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -156,7 +173,7 @@ body.wel main{max-width:none;min-height:100vh;min-height:100dvh;padding:calc(env
 const THEMES={blue:'Blu',light:'Chiaro',dark:'Scuro'};
 let theme='blue';try{const v=localStorage.getItem('rzSetupAspetto');if(THEMES[v])theme=v}catch(e){}
 document.documentElement.dataset.theme=theme;
-const VER='3.2';
+const VER='3.3';
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -252,8 +269,8 @@ function rifCampi(k){const T=tipo(k),R=k.manuale.rif,G=[];
 /* fasi tolte dall'elenco che hanno ancora valori */
 const fNascoste=k=>{const F=fasi(k).map(x=>x[0]);return [...fScritte(k)].filter(i=>!F.includes(i)).map(i=>FASI[i]||i.slice(1))};
 function matHtml(k){const R=k.manuale.rif,F=fasi(k),I=(q,l,[f,n])=>{const c=conF(q,f);return `<input type="text" id="rif_${c}" data-p="rif.${c}" maxlength="20"${q.startsWith('po')?'':' inputmode="decimal"'} aria-label="${esc(l+', '+n)}" value="${esc(q.startsWith('po')?segno(R[c]):R[c]||'')}">`};
-  return `<div class="tw mx"><table><thead><tr><th scope="col">mm</th>${F.map(x=>`<th scope="col">${esc(x[1])}</th>`).join('')}</tr></thead><tbody>${matrice(k).map(([l,n])=>{const [a,b,p]=chiavi(n),D=n===3?['a sinistra','a destra']:['su','giù'];
-    return `<tr class="g"><th scope="rowgroup">${esc(l)}</th><td colspan="${F.length}"></td></tr>${p?`<tr><th scope="row">Offset ± (mm)</th>${F.map(f=>`<td>${I(p,l+' offset',f)}</td>`).join('')}</tr>`:''}<tr class="c"><th scope="row">Corsa (mm)</th>${F.map(f=>`<td><div class="du"><span class="ar" aria-hidden="true">${n===3?'←':'↑'}</span><span class="ar" aria-hidden="true">${n===3?'→':'↓'}</span>${I(a,l+' '+D[0],f)}${I(b,l+' '+D[1],f)}</div></td>`).join('')}</tr>`}).join('')}</tbody></table></div>`}
+  return acs(matrice(k).map(([l,n])=>{const [a,b,p]=chiavi(n),L3=n===3,D=L3?['a sinistra','a destra']:['su','giù'],[x,y]=L3?['←','→']:['↑','↓'];
+    return ac('rif:'+n,l,R[a]||R[b]?`${x} ${R[a]||'–'} · ${y} ${R[b]||'–'} mm`:'','n',`<div class="tw mx"><table><thead><tr><th scope="col">mm</th>${F.map(x=>`<th scope="col">${esc(x[1])}</th>`).join('')}</tr></thead><tbody>${p?`<tr><th scope="row">Offset ± (mm)</th>${F.map(f=>`<td>${I(p,l+' offset',f)}</td>`).join('')}</tr>`:''}<tr class="c"><th scope="row">Corsa (mm)</th>${F.map(f=>`<td><div class="du"><span class="ar" aria-hidden="true">${x}</span><span class="ar" aria-hidden="true">${y}</span>${I(a,l+' '+D[0],f)}${I(b,l+' '+D[1],f)}</div></td>`).join('')}</tr></tbody></table></div>`)}).join('')+rifCampi(k).map(([h,F])=>ac('rif:'+h,h,'','n',fields('rif',F,R,1))).join(''),'una')}
 const VECCHI='Altri valori già scritti';
 
 /* Un servo per ogni superficie: chiave = funzione, quindi resta giusto anche se cambia l’uscita.
@@ -275,13 +292,16 @@ let DB=EMPTY(),noStore=false;
 const obj=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{};
 const texts=v=>Object.fromEntries(Object.entries(obj(v)).filter(([k,x])=>typeof x==='string'&&x).map(([k,x])=>[k.slice(0,80),x.slice(0,2000)]));
 const okId=id=>typeof id==='string'&&/^[\w-]{1,40}$/.test(id)&&id!=='__proto__';
+/* campi scritti da una versione più nuova: non si mostrano, ma si conservano e tornano sul Drive */
+const CAMPI='app schema id name alias nata updatedAt importedAt solo jeti foto fotop misure manuale deleted a'.split(' '),CAMPIM='nomi note tipo fasi cos servi righe controlli testo lavori gen rif ele doc'.split(' ');
+const ignoti=(o,K)=>Object.fromEntries(Object.entries(o).filter(([k,v])=>/^[a-z]\w{0,29}$/i.test(k)&&!K.includes(k)&&k!=='constructor'&&JSON.stringify(v).length<2e5));
 function cleanCard(c){c=obj(c);if(!okId(c.id))return null;const m=obj(c.manuale);
   const j=c.jeti&&Array.isArray(c.jeti.servos)&&Array.isArray(c.jeti.modes)&&Array.isArray(c.jeti.funs)&&Array.isArray(c.jeti.mixes)&&Array.isArray(c.jeti.logic)?c.jeti:null;
   const rif=texts(m.rif),cos=texts(m.cos),gen=texts(m.gen);converti(num(c.schema)||1,gen,rif,cos);
-  return {app:'rz-setup',schema:2,id:c.id,name:str(c.name)||c.id,alias:[...new Set(arr(c.alias).map(str).filter(Boolean))].slice(0,20),nata:str(c.nata),updatedAt:num(c.updatedAt),importedAt:num(c.importedAt),...(c.solo?{solo:true}:{}),jeti:j,
+  return {...ignoti(c,CAMPI),app:'rz-setup',schema:2,id:c.id,name:str(c.name)||c.id,alias:[...new Set(arr(c.alias).map(str).filter(Boolean))].slice(0,20),nata:str(c.nata),updatedAt:num(c.updatedAt),importedAt:num(c.importedAt),...(c.solo?{solo:true}:{}),jeti:j,
     foto:typeof c.foto==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(c.foto)?c.foto:'',...(typeof c.fotop==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(c.fotop)?{fotop:c.fotop}:{}),   // fotop = foto della pagina Progetto
     misure:{cdg:cleanMis(obj(c.misure).cdg,['peso','cdg','ant','post']),esc:cleanMis(obj(c.misure).esc,['r','suS','suD','giuS','giuD','zero'])},
-    manuale:{nomi:texts(m.nomi),note:texts(m.note),tipo:cleanTipo(m.tipo),fasi:Object.fromEntries(Object.entries(texts(m.fasi)).filter(([i])=>/^[a-z0-9]{1,30}$/.test(i)).map(([i,n])=>[i,n.slice(0,40)])),cos,servi:texts(m.servi),righe:Object.fromEntries(['gen','rif','ele'].map(g=>[g,arr(obj(m.righe)[g]).filter(x=>x&&(str(x.n)||str(x.v))).slice(0,100).map(x=>({n:str(x.n).slice(0,80),v:str(x.v).slice(0,300)}))])),controlli:/* tolti dalle pagine nella V2.0: i testi già scritti restano nei dati */arr(m.controlli).filter(x=>x&&typeof x.t==='string'&&x.t.trim()).map(x=>({t:x.t.slice(0,500),ok:!!x.ok})),testo:noteLavori(typeof m.testo==='string'?m.testo.slice(0,20000):'',m.lavori),
+    manuale:{...ignoti(m,CAMPIM),nomi:texts(m.nomi),note:texts(m.note),tipo:cleanTipo(m.tipo),fasi:Object.fromEntries(Object.entries(texts(m.fasi)).filter(([i])=>/^[a-z0-9]{1,30}$/.test(i)).map(([i,n])=>[i,n.slice(0,40)])),cos,servi:texts(m.servi),righe:Object.fromEntries(['gen','rif','ele'].map(g=>[g,arr(obj(m.righe)[g]).filter(x=>x&&(str(x.n)||str(x.v))).slice(0,100).map(x=>({n:str(x.n).slice(0,80),v:str(x.v).slice(0,300)}))])),controlli:/* tolti dalle pagine nella V2.0: i testi già scritti restano nei dati */arr(m.controlli).filter(x=>x&&typeof x.t==='string'&&x.t.trim()).map(x=>({t:x.t.slice(0,500),ok:!!x.ok})),testo:noteLavori(typeof m.testo==='string'?m.testo.slice(0,20000):'',m.lavori),
       gen,rif,ele:oldServi(texts(m.ele)),
       /* manuali: n = nome, u = indirizzo (per i PDF caricati, quello su Google Drive) */doc:arr(m.doc).map(x=>({n:str(obj(x).n),u:typeof obj(x).u==='string'?url(x.u.slice(0,2000)):''})).filter(x=>x.u).slice(0,50)}}}
 /* la Manutenzione non c’è più (V2.4): i lavori già scritti passano nelle Note */
@@ -332,8 +352,9 @@ function recupera(){let o;try{o=JSON.parse(localStorage.getItem(KB))}catch(e){}c
 
 /* ================= 3. Nomi e testi ================= */
 const SERVO={257:'Alettone 1',258:'Alettone 2',259:'Alettone 3',260:'Alettone 4',261:'Flap 1',262:'Flap 2',263:'Flap 3',264:'Flap 4',265:'Direzionale',267:'Elevatore',268:'Elevatore 2',271:'Motore',279:'Aerofreno 1',280:'Aerofreno 2'};
-/* numero del comando -> nome; true = confermato sulla scheda ARCUS, false = presunto */
-const CTL={1:['P1',0],2:['P2',0],3:['P3',1],4:['P4',1],5:['P5',0],6:['P6',0],7:['P7',0],8:['P8',0],9:['SA',1],10:['SB',1],11:['SC',0],12:['SD',0],13:['SE',0],14:['SF',0],15:['SG',0],16:['SH',1],23:['SO su',1],24:['SP su',1],25:['SO giù',1],26:['SP giù',1]};
+/* I numeri P sono quelli stampati sulla DS-24: nel file il 3 è lo stick sinistro su/giù (P4 sul pannello) e il 4 è destra/sinistra (P3).
+   numero del comando -> nome; true = confermato sulla scheda ARCUS, false = presunto */
+const CTL={1:['P1',1],2:['P2',1],3:['P4',1],4:['P3',1],5:['P5',0],6:['P6',0],7:['P7',0],8:['P8',0],9:['SA',1],10:['SB',1],11:['SC',0],12:['SD',0],13:['SE',0],14:['SF',0],15:['SG',0],16:['SH',1],17:['SI',0],18:['SJ',0],19:['SK',0],20:['SL',0],21:['SM',0],22:['SN',0],23:['SO su',1],24:['SP su',1],25:['SO giù',1],26:['SP giù',1]};
 const ctlName=n=>DB.radio.nomi[n]||(CTL[n]?CTL[n][0]:'Comando '+n);
 /* «9,0,0,0,1,-4000,-1,0» = comando, invertito, proporzionale, ?, ?, soglia, interruttore logico (-1 = nessuno), ? */
 const sw=s=>{const a=String(s||'').split(',').map(Number);return {c:a[0]||0,rev:a[1]===1,prop:a[2]===1,pos:a[5]||0,log:Number.isInteger(a[6])?a[6]:-1}};
@@ -469,6 +490,7 @@ function home(){cur=null;document.body.className='wel';document.title='RZ Setup'
   $('app').innerHTML=`<img class="wlogo" src="icons/logo.webp" alt="RZ"><h1>RZ Setup</h1><p class="wsub">Schede setup dei modelli RC</p><img class="wpil" src="icons/pilot.png" alt="">
   <div class="wsel"><label for="scegli">Seleziona modello</label><div class="wrow"><select id="scegli"><option value="">${r.length?'Scegli tra '+r.length+(r.length===1?' modello':' modelli'):'Nessun modello: importa un file'}</option>${r.map(x=>`<option value="${esc(x.id)}"${x.id===u?' selected':''}>${esc(x.name)}</option>`).join('')}<option value="+">+ Nuova scheda a mano</option></select>${u?'<button data-a="apri">Apri</button>':''}</div></div>
   <div class="wkr"><button data-a="pickjeti">${ico('file','wk','#2be06a')}Importa file</button><button data-a="backup">${ico('su','wk','#58b4ff')}Salva backup</button><button data-a="pickbak">${ico('giu','wk','#b78bff')}Apri backup</button><button data-a="imp">${ico('set','wk','#ffb347')}Set up</button></div>
+  <nav class="wapp" aria-label="Altre app RZ">${Object.values(APP).map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join('')}</nav>
   ${gd.on?`<button class="wsync" id="drvh" data-a="dsync"></button>`:''}<p class="wfoot">${gd.on?'':'I dati restano su questo dispositivo · '}V${VER}</p>`;gdShow()}
 /* Set up generale dell’app */
 function setupPage(){cur=null;document.body.className='';document.title='Set up – RZ Setup';$('bk').textContent='Set up';rail();
@@ -477,17 +499,92 @@ function setupPage(){cur=null;document.body.className='';document.title='Set up 
     :`<p style="margin:0">Collegando il Drive le schede sono uguali su PC e telefono.</p><p class="muted" style="margin:6px 0 0">Scegli l’account Google che usi per le app RZ. Le schede si salvano in «RZ Dati/setup»; i modelli nuovi entrano nell’elenco comune solo se lo confermi.</p><p id="drv" class="muted" style="margin:6px 0 0" role="status"></p><button class="act pri" data-a="dcol">Collega Google Drive</button>`}</div>
   <div class="card"><h2>Informazioni</h2><p style="margin:0">RZ Setup V${VER} · schede: ${Object.keys(DB.cards).length}</p><p class="muted" style="margin:6px 0 0">${gd.on?'Le schede si allineano con il Drive. Fai comunque un backup ogni tanto.':'I dati sono solo su questo dispositivo. Per portarli su un altro usa «Salva backup» e «Apri backup» nella pagina iniziale.'}</p></div>`;gdShow()}
 const btn=(k,t,ctl)=>`<button class="nm" data-a="edit" data-k="${esc(k)}"${ctl?` data-ctl="${ctl}"`:''}>${esc(t)}</button>`;
-function secHtml(s,c){const N=c.manuale.nomi,O=c.manuale.note,n=s.rows[0].cells.length,st=n>1,cols=st?s.cols.slice(-n):s.cols;
-  const body=s.rows.map(r=>{const own=r.ctl?DB.radio.nomi[r.ctl]:N[r.k];
+/* tabella di una parte delle righe della sezione */
+function secTab(s,c,rows){const N=c.manuale.nomi,O=c.manuale.note,n=s.rows[0].cells.length,st=n>1,cols=st?s.cols.slice(-n):s.cols;
+  const body=rows.map(r=>{const own=r.ctl?DB.radio.nomi[r.ctl]:N[r.k];
     const one=s.modes&&r.cells.length>1&&r.cells.every(x=>x===r.cells[0]);
     const nm=btn(r.k,own||r.label,r.ctl)+(own&&own!==r.label?`<span class="orig">${esc(r.label)}</span>`:'')+(O[r.k]?`<span class="nt">${esc(O[r.k])}</span>`:'');
     const vals=one?`<td colspan="${r.cells.length}">${esc(r.cells[0])} <span class="muted">(tutte le fasi)</span></td>`:r.cells.map(x=>`<td>${esc(x)}</td>`).join('');
-    return st?`<tr class="h"><td colspan="${r.cells.length}">${r.pre?`<span class="muted">Uscita ${esc(r.pre)} · </span>`:''}${nm}</td></tr><tr class="v">${vals}</tr>`:`<tr>${r.pre?`<td class="n">${esc(r.pre)}</td>`:''}<td>${nm}</td>${vals}</tr>`}).join('');
-  return sec(s.id,s.title,'',`<div class="tw"><table${st?` class="st"${n>4&&s.modes?` style="min-width:${n*92}px"`:''}`:''}><thead><tr>${cols.map((x,i)=>`<th scope="col"${st&&s.w?` style="width:${s.w[i]}%"`:''}>${esc(x)}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>${s.foot?`<p class="muted">${esc(s.foot)}</p>`:''}`)}
+    return st?`<tr class="h"><td colspan="${r.cells.length}">${nm}</td></tr><tr class="v">${vals}</tr>`:`<tr><td>${nm}</td>${vals}</tr>`}).join('');
+  return `<div class="tw"><table${st?` class="st"${n>4&&s.modes?` style="min-width:${n*92}px"`:''}`:''}><thead><tr>${cols.map((x,i)=>`<th scope="col"${st&&s.w?` style="width:${s.w[i]}%"`:''}>${esc(x)}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>`}
+/* righe raccolte per argomento: [chiave, titolo, riassunto, righe]. Le altre sezioni restano una tabella sola */
+const TELG=[[/^(sensori|schermi)$/,'Sensori e schermate'],[/^all:/,'Allarmi'],[/^(vario|voce:)/,'Vario e annunci'],[/^timer:/,'Timer'],[/^suono:/,'Suoni'],[/./,'Altro']];
+function gruppi(s,c){const j=c.jeti,M=new Map(),N=c.manuale.nomi,al=(k,tit,r)=>{if(!M.has(k))M.set(k,[k,tit,'',[]]);M.get(k)[3].push(r)};
+  if(s.id==='servi')return s.rows.map(r=>[r.k,N[r.k]||r.label,'uscita '+r.pre+' · centro '+r.cells[0]+' · corsa '+r.cells[1],[r]]);
+  if(s.id==='fasi')s.rows.forEach(r=>{const f=/^\w+:(\d+)$/.exec(r.k);f?al(f[1],funName(j,+f[1]),r):al('sw','Attivazione delle fasi',r)});
+  else if(s.id==='miscele')s.rows.forEach(r=>al(/^mix:[^:]+/.exec(r.k)[0],N[r.k]||r.label,r));
+  else if(s.id==='telemetria')s.rows.forEach(r=>{const g=TELG.find(x=>x[0].test(r.k))[1];al(g,g,r)});
+  else return null;
+  const F=s.id==='miscele'?r=>r[0].cells.every(x=>x===r[0].cells[0])?r[0].cells[0]+' in tutte le fasi':r[0].cells.map((x,i)=>modeName(j,i)+' '+x).join(' · '):s.id==='fasi'?r=>r[0].k==='fase:sw'?'':[...new Set(r.map(x=>({expo:'expo',dr:'dual rate',drsw:'dual rate',ptrim:'trim di fase',dtrim:'trim',curva:'curva',rit:'ritardo'}[x.k.split(':')[0]])))].join(', '):r=>r.length>1?r.length+' voci':'';
+  return [...M.values()].map(g=>{g[2]=F(g[3]);return g})}
+function secHtml(s,c){if(s.id==='comandi')return sec(s.id,s.title,'',comandi(s,c));const G=gruppi(s,c);
+  return sec(s.id,s.title,'',(G?acs(G.map(([k,l,sm,R])=>ac(s.id+':'+k,l,sm,'',secTab(s,c,R))).join('')):secTab(s,c,s.rows))+(s.foot?`<p class="muted">${esc(s.foot)}</p>`:''))}
+
+/* ---- comandi sul disegno della radio (forma della DS-24, disegno originale) ---- */
+let ctlOn=0,latoOn='f';
+/* comando del file -> [nome breve, x, y del richiamo, zona da toccare]. Coordinate del disegno 800 x 700 */
+const RF={9:['SA',191,198,[193,204,24]],10:['SB',122,216,[152,232,22]],11:['SC',189,268,[196,298,24]],12:['SD',226,254,[238,286,24]],3:['P4',239,374,[248,372,26],[248,468,26]],4:['P3',194,420,[196,420,26],[300,420,26]],6:['P6',134,348,[146,348,28]],8:['P8',346,497,[346,490,28]],
+  15:['SG',611,198,[609,204,24]],16:['SH',680,216,[650,232,22]],13:['SE',578,254,[566,286,24]],14:['SF',615,268,[608,298,24]],5:['P5',668,348,[656,348,28]],2:['P2',563,374,[554,372,26],[554,468,26]],1:['P1',609,420,[606,420,26],[502,420,26]],7:['P7',456,497,[456,490,28]]};
+const RB={21:['SM',214,317,[232,312,32]],23:['SO ↑',236,388,[252,388,28]],25:['SO ↓',236,452,[252,452,28]],22:['SN',588,317,[570,312,32]],24:['SP ↑',566,388,[550,388,28]],26:['SP ↓',566,452,[550,452,28]]};
+const RSX=[9,10,12,11,6,3,4,8,21,23,25];   // richiami a sinistra, dall’alto; gli altri a destra
+const RDX=[15,16,13,14,5,2,1,7,22,24,26];
+/* comandi che aprono il butterfly: {stick, sw}. Con tutti e due serve l’interruttore per abilitare lo stick */
+function bfCom(j){let st=0,s2=0;const v=s=>{const x=sw(s);if(x.log>=0){const l=j.logic.find(y=>y.i===x.log);if(l)[l.a,l.b].forEach(y=>{if(sw(y).log<0)v(y)})}else if(x.c>0){if(x.c<9)st=st||x.c;else s2=s2||x.c}};
+  if(j.modes.some(m=>m.bm.some(Boolean)))j.modes.forEach(m=>v(m.bs));return {st,sw:s2}}
+function usi(s,j){const B=bfCom(j),nm=n=>ctlName(n),U={};s.rows.forEach(r=>{let L=r.cells[0].split(', ').filter(Boolean).map(x=>x.replace(/^Logico (L\d+) (.+)$/,'$2 ($1)').replace('Atterragio','Atterraggio'));
+    if(r.ctl===B.st||r.ctl===B.sw){L=L.filter(x=>!/^(Butterfly|Crow|Freni?)\b/i.test(x));L.unshift(r.ctl===B.st?'Butterfly'+(B.sw?', solo con '+nm(B.sw)+' inserito':''):B.st?'Abilita il butterfly ('+nm(B.st)+')':'Butterfly')}U[r.ctl]=L});return [U,B]}
+const RT=(x,y,t,c,z,a)=>`<text x="${x}" y="${y}" text-anchor="${a||'middle'}" font-size="${z||17}" font-weight="800" fill="${c||'#dfe9f3'}">${esc(t)}</text>`;
+const RDEF='<defs><linearGradient id="rbd" x2=".3" y2="1"><stop stop-color="#33404e"/><stop offset="1" stop-color="#171e27"/></linearGradient><radialGradient id="rgm" cx=".45" cy=".4"><stop stop-color="#4a5868"/><stop offset=".6" stop-color="#151b22"/><stop offset="1" stop-color="#06090d"/></radialGradient></defs>';
+function radioF(c){const N=n=>c(n)==='#5b7590'?'#8a9bad':'#fff',leva=(n,x,y,dx,dy)=>`<path d="M${x} ${y}L${x+dx} ${y+dy}" stroke="${c(n)}" stroke-width="9" stroke-linecap="round"/>`,K='fill="#0a0e13" stroke="#8a9bad" stroke-width="2"';
+  let h='<path d="M152 330Q126 350 128 470V600Q130 640 150 655M650 330Q676 350 674 470V600Q672 640 652 655" fill="#0b0f14" stroke="#0b0f14" stroke-width="14"/>'+leva(10,172,262,-14,-34)+leva(9,204,250,-13,-52)+leva(16,630,262,14,-34)+leva(15,598,250,13,-52)+RT(140,222,'SB',N(10))+RT(186,186,'SA',N(9))+RT(662,222,'SH',N(16))+RT(616,186,'SG',N(15));
+  h+='<path d="M150 300Q150 268 170 260L236 234H566L632 260Q652 268 652 300L662 610Q662 640 634 654L520 690H282L168 654Q140 640 140 610Z" fill="url(#rbd)" stroke="#d8262f" stroke-width="7" stroke-linejoin="round"/><path d="M262 330V90L290 48H512L540 90V330Q540 336 530 336H272Q262 336 262 330Z" fill="#0d1218" stroke="#3c4a59" stroke-width="3"/><rect x="300" y="88" width="202" height="212" rx="4" fill="#0a2a47"/><path d="M318 250l40-44 30 20 42-60 34 34 22-22" stroke="#58b4ff" stroke-width="5" fill="none" stroke-linejoin="round"/>'+RT(401,122,'DS-24','#8fd0ff',20);
+  for(let i=0;i<5;i++)h+=`<circle cx="${325+i*38}" cy="353" r="8" fill="#0a0e13" stroke="#3c4a59"/>`;
+  [[11,'SC',198,286,-1],[12,'SD',234,272,-1],[13,'SE',570,272,1],[14,'SF',606,286,1]].forEach(([n,l,x,y,s])=>h+=`<circle cx="${x}" cy="${y}" r="13" ${K}/><path d="M${x} ${y}l${s*9} -20" stroke="${c(n)}" stroke-width="9" stroke-linecap="round"/>`+RT(x,y+31,l,N(n),16));
+  [[248,4,3,'3','4',1],[554,1,2,'1','2',-1]].forEach(([x,o,v,a,b,s])=>h+=`<circle cx="${x}" cy="420" r="76" fill="url(#rgm)" stroke="#dfe9f3" stroke-width="2.5"/><path d="M${x-54} 420h108M${x-46} 411l-9 9 9 9M${x+46} 411l9 9-9 9" stroke="${c(o)}" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M${x} 366v108M${x-9} 374l9-9 9 9M${x-9} 466l9 9 9-9" stroke="${c(v)}" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${x}" cy="420" r="19" fill="#aebdcc" stroke="#fff" stroke-width="2"/>`+RT(x,517,a)+RT(x+s*90,426,b));
+  [[8,346],[7,456]].forEach(([n,x])=>h+=`<circle cx="${x}" cy="480" r="17" fill="#0a0e13" stroke="${c(n)}" stroke-width="4"/><path d="M${x} 480v-13" stroke="${c(n)}" stroke-width="4"/>`+RT(x,519,String(n),N(n),15));
+  [[6,146,172],[5,656,630]].forEach(([n,x,q])=>h+=`<rect x="${x-9}" y="318" width="18" height="62" rx="8" ${K}/><rect x="${x-12}" y="338" width="24" height="20" rx="5" fill="${c(n)}"/>`+RT(q,354,String(n),N(n),16));
+  [296,506].forEach(x=>h+=`<g fill="#0a0e13" stroke="#4a5868"><circle cx="${x-22}" cy="550" r="7"/><circle cx="${x+22}" cy="550" r="7"/><circle cx="${x}" cy="528" r="7"/><circle cx="${x}" cy="572" r="7"/></g>`);
+  return h+'<circle cx="401" cy="560" r="24" fill="#0a0e13" stroke="#6d88a5" stroke-width="4"/><circle cx="590" cy="610" r="34" fill="#0a0e13" stroke="#4a5868" stroke-width="3"/><circle cx="590" cy="610" r="14" fill="#2a3642"/><path d="M190 610h40M190 624h40M190 596h40" stroke="#0a0e13" stroke-width="6" stroke-linecap="round"/>'}
+function radioB(c){const N=n=>c(n)==='#5b7590'?'#8a9bad':'#fff';let h='<path d="M170 300V262L240 234H562L632 262V300L650 340V600L560 670H242L152 600V340Z" fill="url(#rbd)" stroke="#d8262f" stroke-width="7" stroke-linejoin="round"/><path d="M262 230V120L300 84H502L540 120V230Z" fill="#0d1218" stroke="#3c4a59" stroke-width="3"/><rect x="286" y="150" width="230" height="60" rx="6" fill="#1a2430"/><path d="M178 350Q214 360 216 420V540Q214 600 178 620ZM624 350Q588 360 586 420V540Q588 600 624 620Z" fill="#05080b" stroke="#2b3743" stroke-width="3"/>';
+  [[21,'SM',232],[22,'SN',570]].forEach(([n,l,x])=>h+=RT(x,290,l,N(n))+`<rect x="${x-32}" y="302" width="64" height="30" rx="6" fill="#0a0e13" stroke="${c(n)}" stroke-width="3"/><path d="M${x-14} 308v18M${x} 308v18M${x+14} 308v18" stroke="${c(n)}" stroke-width="4"/>`);
+  [[23,25,'SO',252,300],[24,26,'SP',550,502]].forEach(([a,b,l,x,q])=>h+=`<circle cx="${x}" cy="388" r="16" fill="#0a0e13" stroke="${c(a)}" stroke-width="5"/><circle cx="${x}" cy="452" r="16" fill="#0a0e13" stroke="${c(b)}" stroke-width="5"/><path d="M${x-6} 391l6-8 6 8z" fill="${c(a)}"/><path d="M${x-6} 449l6 8 6-8z" fill="${c(b)}"/>`+RT(q,426,l,'#fff',20));
+  return h+RT(401,600,'RETRO','#6d88a5',18)}
+const largo=matchMedia('(min-width:1100px)');
+function comandi(s,k){const j=k.jeti,[U,B]=usi(s,j),pc=largo.matches,lt=pc&&latoOn==='b'?'f':latoOn,sel=U[ctlOn]?ctlOn:0,due=B.st&&B.sw&&(sel===B.st||sel===B.sw)?[B.st,B.sw]:[sel];
+  const c=n=>due.includes(n)?'#ffb347':U[n]?'#3ddc84':'#5b7590',R=Object.fromEntries(s.rows.map(r=>[r.ctl,r])),br=n=>(RF[n]||RB[n]||[])[0]||ctlName(n),mio=n=>DB.radio.nomi[n]&&DB.radio.nomi[n]!==br(n)?br(n)+' · '+DB.radio.nomi[n]:br(n);
+  const lista=n=>`<ul>${U[n].map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${R[n]?`<p style="margin:8px 0 0">${btn(R[n].k,'Nome e nota',n)}</p>`:''}${k.manuale.note[R[n].k]?`<span class="nt">${esc(k.manuale.note[R[n].k])}</span>`:''}`;
+  const tocco=P=>Object.keys(P).filter(n=>U[n]).map(n=>`<g class="tc" role="button" tabindex="0" data-a="ctl" data-v="${n}" aria-pressed="${+n===sel}" aria-label="${esc(mio(n)+': '+U[n].join(', '))}">${P[n].slice(3).map(([x,y,q])=>`<circle cx="${x}" cy="${y}" r="${q}" fill="transparent"/>`).join('')}</g>`).join('');
+  /* PC: la radio al centro e un richiamo per ogni comando usato */
+  const tx=(L,m)=>{let o=L[0],i=1;while(i<L.length&&(o+', '+L[i]).length<=m-(i+1<L.length?8:0))o+=', '+L[i++];return (o.length>m?o.slice(0,m-1)+'…':o)+(i<L.length?' + '+(L.length-i):'')};
+  const larga=(P,f,H)=>{let h='';[RSX,RDX].forEach((O,d)=>{const L=O.filter(n=>P[n]&&U[n]),q=Math.min(84,(H-90)/Math.max(1,L.length-1)),y0=(H-54-q*(L.length-1))/2;L.forEach((n,i)=>{const y=y0+i*q,x=d?1205:20,ex=d?x:x+360,px=P[n][1]+395,py=P[n][2],o=c(n);
+      h+=`<g class="tc" data-a="ctl" data-v="${n}"><path d="M${ex} ${y+27}H${d?ex-18:ex+18}L${px} ${py}" fill="none" stroke="${o}" stroke-width="2.5"/><circle cx="${px}" cy="${py}" r="5" fill="${o}"/><rect x="${x}" y="${y}" width="360" height="54" rx="12" fill="#0c1e30" stroke="${o}" stroke-width="2"/>${RT(x+14,y+35,br(n),o,21,'start')}${RT(x+(br(n).length>2?78:62),y+34,tx(U[n],br(n).length>2?25:31),'#eaf3ff',17,'start')}</g>`})});
+    return `<svg class="rad" viewBox="0 30 1585 ${H}" role="group" aria-label="Disegno della radio">${RDEF}<g transform="translate(395 0)">${f(c)}${tocco(P)}</g>${h}</svg>`};
+  const stretta=(P,f,vb)=>`<svg class="rad st" viewBox="${vb}" role="group" aria-label="Disegno della radio">${RDEF}${f(c)}${tocco(P)}</svg>`;
+  const det=due[0]?`<div class="det" id="det">${due.map(n=>`<div><h3><b>${esc(mio(n))}</b> · ${U[n].length===1?'1 funzione':U[n].length+' funzioni'}</h3>${lista(n)}</div>`).join('')}</div>`:'<p class="muted" id="det">Tocca un comando verde per vedere cosa fa.</p>';
+  const altri=Object.keys(U).map(Number).filter(n=>!RF[n]&&!RB[n]),seg=`<div class="fs" role="group" aria-label="Vista">${[['f',pc?'Disegno':'Davanti'],...(pc?[]:[['b','Dietro']]),['l','Elenco']].map(([v,l])=>`<button data-a="lato" data-v="${v}" aria-pressed="${v===lt}">${l}</button>`).join('')}</div>`,leg='<p class="leg"><span class="df ok">● usato</span><span class="df fuori">● scelto</span><span class="df">● libero</span></p>';
+  const el=L=>L.map(n=>ac('com:'+n,mio(n)+(CTL[n]&&CTL[n][1]?'':' (presunto)'),U[n].slice(0,2).join(', ')+(U[n].length>2?'…':''),String(U[n].length),lista(n))).join('');
+  if(lt==='l')return seg+acs(el([...new Set([...RSX,...RDX])].filter(n=>U[n]).sort((a,b)=>br(a).localeCompare(br(b))).concat(altri)))+(s.foot?`<p class="muted">${esc(s.foot)}</p>`:'');
+  return seg+(pc?larga(RF,radioF,690)+leg+det+larga(RB,radioB,660):(lt==='f'?stretta(RF,radioF,'110 36 582 664'):stretta(RB,radioB,'110 74 582 606'))+leg+det)+(altri.length?`<h3>Altri comandi</h3>${acs(el(altri))}`:'')}
+largo.addEventListener('change',()=>{if(cur&&tab==='radio'&&!$('dlg').open)refresh()});
 const fmt=v=>v===null?'–':it(v);
 const srcOf=u=>u.startsWith('angle-')?'RZ Angle':u.startsWith('hub-')?'RZ Hub':'file';
 const quando=x=>[x.data==='senza data'?'senza data':x.data,x.ora,srcOf(x.uid)].filter(Boolean).join(' · ');
 const sec=(id,title,sum,h)=>[{id,title,sum,h}];
+/* elenchi richiudibili. st: c = confronto col progetto, n = caselle compilate, altro = testo fisso. Restano aperti o chiusi finché si è nella stessa scheda */
+let AP={},apId='';
+const ac=(k,tit,sm,st,h)=>`<details class="ac" data-ac="${esc(k)}" data-st="${st==='c'||st==='n'?st:''}"><summary><span class="at">${esc(tit)}${sm?`<small>${esc(sm)}</small>`:''}</span><span class="as">${st==='c'||st==='n'?'':esc(st||'')}</span></summary><div class="ab">${h}</div></details>`;
+const acs=(h,cl)=>`<button class="x tutto" data-a="tutto"></button><div class="acs ${cl||''}">${h}</div>`;
+function stati(){document.querySelectorAll('#app .ac').forEach(d=>{const s=d.querySelector('.as'),t=d.dataset.st;let n=0;
+    if(t==='c'){const D=[...d.querySelectorAll('.df')].filter(x=>x.dataset.r===undefined?x.textContent:x.dataset.r),ok=D.filter(x=>x.classList.contains('ok')).length;n=d.querySelectorAll('.df.fuori').length;
+      s.className='as'+(n?' fuori':D.length&&ok===D.length?' ok':'');s.textContent=n?'! '+n+' da rivedere':!D.length?([...d.querySelectorAll('input')].some(x=>x.value)?'senza progetto':'da compilare'):ok===D.length?'✓ ok':ok?'✓ '+ok+' di '+D.length:'da misurare'}
+    else if(t==='n'){const I=[...d.querySelectorAll('input')],f=I.filter(x=>x.value.trim()).length;s.className='as'+(f&&f===I.length?' ok':'');s.textContent=!I.length?'':f===I.length?'✓ completo':f?f+' di '+I.length:'da compilare'}
+    const k=d.dataset.ac;if(!d.dataset.gia){d.dataset.gia=1;d.open=k in AP?AP[k]:n>0}});tuttoTx()}
+const tuttoTx=()=>{const b=document.querySelector('.tutto');if(b)b.textContent=[...document.querySelectorAll('#app .ac')].some(d=>!d.open)?'Apri tutto':'Chiudi tutto'};
+document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('ac')&&d.isConnected){AP[d.dataset.ac]=d.open;tuttoTx()}},true);
+/* porta il cursore su una casella, aprendo l’elenco che la contiene */
+const vai=x=>{for(let d=x.closest('details');d;d=d.parentElement.closest('details'))d.open=true;x.focus()};
+const APP={ballast:['Ballast Archive','https://rzannori.github.io/RZBallastArchive/'],angle:['RZ Angle','https://rzannori.github.io/RZ_Angle/'],volo:['Flight Dashboard','https://rzannori.github.io/rz-flight-dashboard/']};
+const appLink=k=>`<a class="lnk" href="${APP[k][1]}" target="_blank" rel="noopener">Apri ${APP[k][0]}</a>`;
 const imp='<button class="act pri" data-a="pickjeti">Importa file</button>';
 const fields=(g,F,v,two,extra)=>`<div${two?' class="grid"':''}>${F.map(([k,l])=>`<div><label class="f" for="${g}_${k}">${esc(l)}</label><input type="text" id="${g}_${k}" data-p="${g}.${k}" maxlength="300"${g==='rif'&&!/^(be|po)/.test(k)?' inputmode="decimal"':''} value="${esc(g==='rif'&&/^(be|po)/.test(k)?segno(v[k]):v[k]||'')}"></div>`).join('')}${extra||''}</div>`;
 /* righe aggiunte dall’utente: come le altre voci; toccando il nome si cambia o si toglie */
@@ -529,12 +626,12 @@ function parts(k){const R=k.manuale.rif,te=TOLE,FF=fasi(k),fz=FF.some(x=>x[0]===
     const riga=(l,q,a,b,m='abs',h)=>{const pr=R[K(q)];return `<tr><td>${h||l+' (mm)'}</td><td>${prog(m==='seg'?segno(pr):pr,' mm')}</td>${d2?cella(k,a,K(q+'S'),pr,te,m,tit+' '+l+' sinistra')+cella(k,b,K(q+'D'),pr,te,m,tit+' '+l+' destra'):cella(k,null,K(q+'S'),pr,te,m,tit+' '+l)}</tr>`};
     const lato=(l,q,c,h)=>`<tr><td>${h}</td><td>${prog(R[K(q)],' mm')}</td>${cella(k,null,K(c),R[K(q)],te,'abs',tit+' '+l)}</tr>`;
     const rows=n==='aer'?[riga('Apertura',qs)]:n===3&&!L.length?[lato('A sinistra',qs,'su3S',FR('←','A sinistra')),lato('A destra',qg,'su3D',FR('→','A destra'))]:[riga('Su',qs,x.suS,x.suD,'abs',FR('↑','Su')),riga('Giù',qg,x.giuS,x.giuD,'abs',FR('↓','Giù'))];
-    if(qp)rows.unshift(riga('Offset',qp,null,null,'seg','Offset ± (mm)'));return `<h3>${esc(tit)}</h3>${cfTab(H,rows)}${sotto(L)}`};
+    if(qp)rows.unshift(riga('Offset',qp,null,null,'seg','Offset ± (mm)'));const u=R[K(qs)],w=qg&&R[K(qg)],[f1,f2]=n===3?['←','→']:['↑','↓'];return ac('esc:'+n,tit,u||w?`${f1} ${u||'–'}${qg?` · ${f2} ${w||'–'}`:''} mm`:'','c',cfTab(H,rows)+sotto(L))};
   /* misure di superfici che il tipo di modello non ha, o che non dicono quale coppia */
-  const altra=s=>{const L=mis(s),x=L[0],q=tipo(k),e4=s==='Alettoni'&&q.ali==='4'||s==='Flap'&&q.fla==='4';return `<h3>${esc(s)}, misura</h3>${e4?'<p class="muted" style="margin:0">La misura non dice se è la coppia esterna o interna: riporta tu i valori sopra.</p>':s==='Crow/butterfly'?'':'<p class="muted" style="margin:0">Questa superficie non c’è nel tipo di modello scelto in Progetto.</p>'}<table class="st"><thead><tr><th></th><th>SX mm</th><th>DX mm</th></tr></thead><tbody>${row(x)}</tbody></table>${sotto(L)}`};
+  const altra=s=>{const L=mis(s),x=L[0],q=tipo(k),e4=s==='Alettoni'&&q.ali==='4'||s==='Flap'&&q.fla==='4';return ac('mis:'+s,s+', misura','','',`${e4?'<p class="muted" style="margin:0">La misura non dice se è la coppia esterna o interna: riporta tu i valori sopra.</p>':s==='Crow/butterfly'?'':'<p class="muted" style="margin:0">Questa superficie non c’è nel tipo di modello scelto in Progetto.</p>'}<table class="st"><thead><tr><th></th><th>SX mm</th><th>DX mm</th></tr></thead><tbody>${row(x)}</tbody></table>${sotto(L)}`)};
   const fuori=[...new Set(E.map(x=>x.sup||'Superficie'))].filter(s=>!SF.some(y=>y[3]===s)),CR='Crow/butterfly';
   const nas=fNascoste(k),nasTx=nas.length?`<p class="muted">Fasi tolte dall’elenco, con valori conservati: ${esc(nas.join(', '))}.</p>`:'';
-  const esc_=(FF.length>1?`<div class="fs" role="group" aria-label="Fase di volo">${FF.map(([i,n])=>`<button data-a="fase" data-v="${i}" aria-pressed="${i===fz}">${esc(n)}</button>`).join('')}</div>`:'')+LEG+SF.map(blocco).join('')+(fz==='norm'?fuori.filter(s=>s!==CR).map(altra).join(''):'')+nasTx+(fz!=='norm'?(E.length?'<p class="muted">Le misure di RZ Angle e dell’hub sono nella fase Normale.</p>':''):E.length?'':'<p class="muted">Scrivi i valori a mano, oppure importa le misure di RZ Angle o dell’hub (escursioni.csv).</p>');
+  const esc_=(FF.length>1?`<div class="fs" role="group" aria-label="Fase di volo">${FF.map(([i,n])=>`<button data-a="fase" data-v="${i}" aria-pressed="${i===fz}">${esc(n)}</button>`).join('')}</div>`:'')+LEG+acs(SF.map(blocco).join('')+(fz==='norm'?fuori.filter(s=>s!==CR).map(altra).join(''):''))+nasTx+(fz!=='norm'?(E.length?'<p class="muted">Le misure di RZ Angle e dell’hub sono nella fase Normale.</p>':''):E.length?'':'<p class="muted">Scrivi i valori a mano, oppure importa le misure di RZ Angle o dell’hub (escursioni.csv).</p>');
   const BF=(rifCampi(k).find(g=>g[0]==='Butterfly')||[0,[]])[1];
   const bfly=BF.length?LEG+cfTab(['','Progetto','Costruito'],BF.map(([q,l])=>{const n=l.replace('Compensazione elevatore ± (mm, + ↓)','Elevatore ± (mm, + ↓)');return `<tr><td>${esc(n)}</td><td>${prog(q==='be'?segno(R[q]):R[q],' mm')}</td>${cella(k,null,q,R[q],te,q==='be'?'seg':'abs','Butterfly, '+n)}</tr>`})):'<p class="muted">Il tipo di modello scelto non ha alettoni né flap.</p>';
   const j=k.jeti,S2=j?sections(j).filter(s=>s.rows.length):[],W=j?warnings(j).concat(tipoDiverso(k)):[];
@@ -544,26 +641,25 @@ function parts(k){const R=k.manuale.rif,te=TOLE,FF=fasi(k),fz=FF.some(x=>x[0]===
     <h3>Manuali</h3>${k.manuale.doc.map((x,i)=>`<div class="doc"><a class="lnk" href="${esc(x.u)}" target="_blank" rel="noopener noreferrer">${esc(x.n||x.u)}</a><button class="x" data-a="doc" data-i="${i}" aria-label="Cambia o togli: ${esc(x.n||x.u)}">Cambia</button></div>`).join('')||'<p class="muted" style="margin:0">Istruzioni del modello, del regolatore, dei servi…</p>'}<div class="two"><button class="act" data-a="doc">Aggiungi link</button><button class="act" data-a="pickdoc">Carica PDF</button></div>`),
     sec('rif','Valori di progetto',contati(k,'rif'),`<p class="muted" style="margin:0">I valori del costruttore: si scrivono qui una volta sola. In Set Up li ritrovi in <span class="pg">azzurro</span>, accanto al costruito.</p>
     ${fields('rif',TOP,R,1)}
-    <h3>Tipo di modello</h3>${Object.entries(TIPO).map(([q,[l,O]])=>`<label class="f" for="tipo_${q}">${l}</label><select id="tipo_${q}" data-tipo="${q}">${TR?`<option value="">${esc(O[TR[q]])} (dalla radio)</option>`:''}${Object.entries(O).map(([v,x])=>`<option value="${v}"${(TR?k.manuale.tipo[q]:TT[q])===v?' selected':''}>${esc(x)}</option>`).join('')}</select>`).join('')}${tipoDiverso(k).length?`<div class="warn" style="margin:12px 0 0">${tipoDiverso(k).map(esc).join('<br>')}</div>`:''}${TR&&Object.keys(k.manuale.tipo).length?'<button class="act" data-a="tiporadio">Torna al tipo della radio</button>':''}
-    <h3>Escursioni per fase di volo</h3><p class="muted" style="margin:0 0 8px">Offset: <b>+ ↓</b> verso il basso, <b>− ↑</b> verso l’alto.${FF.length>2?' Scorri di lato per le altre fasi.':''}</p>${matHtml(k)}${nasTx}<button class="act" data-a="fasi">Scegli le fasi</button>
-    ${rifCampi(k).map(([h,F])=>`<h3>${esc(h)}</h3>${fields('rif',F,R,1)}`).join('')}${k.manuale.righe.rif.length?`<h3>Altre voci</h3><div class="grid">${righe(k,'rif')}</div>`:''}${piu('rif')}
+    <div style="margin-top:16px">${ac('rif:tipo','Tipo di modello',Object.entries(TIPO).map(([q,[l,O]])=>l+': '+O[TT[q]]).join(' · '),tipoDiverso(k).length?'! diverso dalla radio':'',`<div class="grid tre">${Object.entries(TIPO).map(([q,[l,O]])=>`<div><label class="f" for="tipo_${q}">${l}</label><select id="tipo_${q}" data-tipo="${q}">${TR?`<option value="">${esc(O[TR[q]])} (dalla radio)</option>`:''}${Object.entries(O).map(([v,x])=>`<option value="${v}"${(TR?k.manuale.tipo[q]:TT[q])===v?' selected':''}>${esc(x)}</option>`).join('')}</select></div>`).join('')}</div>${tipoDiverso(k).length?`<div class="warn" style="margin:12px 0 0">${tipoDiverso(k).map(esc).join('<br>')}</div>`:''}${TR&&Object.keys(k.manuale.tipo).length?'<button class="act" data-a="tiporadio">Torna al tipo della radio</button>':''}`)}</div>
+    <h3>Escursioni per fase di volo</h3><p class="muted" style="margin:0 0 8px">Offset: <b>+ ↓</b> verso il basso, <b>− ↑</b> verso l’alto.</p>${matHtml(k)}${nasTx}<button class="act" data-a="fasi">Scegli le fasi</button>
+    ${k.manuale.righe.rif.length?`<h3>Altre voci</h3><div class="grid">${righe(k,'rif')}</div>`:''}${piu('rif')}
     <h3>Note di progetto</h3><textarea id="rif_libero" data-p="rif.libero" maxlength="2000" aria-label="Note di progetto" placeholder="Campo libero">${esc(R.libero||'')}</textarea>
     <h3>Foto</h3>${k.fotop?fotoBtn(k.fotop,'fotop','Foto del progetto'):'<p class="muted" style="margin:0">Per esempio la tabella del costruttore.</p><button class="act" data-a="pickfotop">Aggiungi foto</button>'}`),
     sec('note','Note','',`<label class="f" for="testo" style="margin-top:0">Scrivi e poi tocca «Salva»</label><textarea id="testo" maxlength="20000">${esc(k.manuale.testo)}</textarea>`)].flat(),
-    setup:[sec('cdg','Baricentro e peso','',bar+cb+escluse(k,'cdg')),sec('esc','Escursioni','',esc_+escluse(k,'esc')),sec('bfly','Butterfly','',bfly+fuori.filter(s=>s===CR).map(altra).join('')),
-    sec('ele','Hardware',contati(k,'ele'),`<h3 style="margin-top:0">Servi</h3><p class="muted" style="margin:0">Le righe seguono il tipo di modello scelto in Progetto.</p>${serviRighe(k).map(([h,F])=>`<h4>${esc(h)}</h4>${F.map(x=>{const own=x.ok&&k.manuale.nomi['servo:'+x.c];return `<div class="srv"><label for="srv_${x.c}">${esc(own||x.l)}<span class="orig">${x.o?'uscita '+x.o+(own&&own!==x.l?' · '+esc(x.l):''):j?'non è nel file radio':''}</span></label><input type="text" id="srv_${x.c}" data-s1="${x.c}" maxlength="120" placeholder="Tipo di servo" value="${esc(k.manuale.servi[x.c]||'')}"></div>`}).join('')}${F.length>1?`<button class="x" tabindex="-1" data-a="copia" data-c="${F.map(x=>x.c).join()}">Copia il primo nelle righe vuote</button>`:''}`).join('')||'<p class="muted">Scegli il tipo di modello in Progetto, o importa il file della radio.</p>'}${serviNascosti(k).length?`<p class="muted">Conservati, di superfici che ora non ci sono: ${esc(serviNascosti(k).join(' · '))}</p>`:''}
-    <h3>Componenti</h3>${fields('ele',ELE,k.manuale.ele,0,righe(k,'ele'))}${piu('ele')}`)].flat(),
+    setup:[sec('cdg','Baricentro e peso','',bar+cb+escluse(k,'cdg')+appLink('ballast')),sec('esc','Escursioni','',esc_+escluse(k,'esc')+appLink('angle')),sec('bfly','Butterfly','',bfly+fuori.filter(s=>s===CR).map(altra).join('')),
+    sec('ele','Hardware',contati(k,'ele'),`<p class="muted" style="margin:0 0 8px">I servi seguono il tipo di modello scelto in Progetto.</p>${acs((serviRighe(k).map(([h,F])=>ac('ele:'+h,h,F.some(x=>x.o)?'uscite '+F.filter(x=>x.o).map(x=>x.o).join(', '):'','n',`${F.map(x=>{const own=x.ok&&k.manuale.nomi['servo:'+x.c];return `<div class="srv"><label for="srv_${x.c}">${esc(own||x.l)}<span class="orig">${x.o?'uscita '+x.o+(own&&own!==x.l?' · '+esc(x.l):''):j?'non è nel file radio':''}</span></label><input type="text" id="srv_${x.c}" data-s1="${x.c}" maxlength="120" placeholder="Tipo di servo" value="${esc(k.manuale.servi[x.c]||'')}"></div>`}).join('')}${F.length>1?`<button class="x" tabindex="-1" data-a="copia" data-c="${F.map(x=>x.c).join()}">Copia il primo nelle righe vuote</button>`:''}`)).join('')||'<p class="muted">Scegli il tipo di modello in Progetto, o importa il file della radio.</p>')+ac('ele:comp','Componenti','ricevente, motore, regolatore, batteria…','n',fields('ele',ELE,k.manuale.ele,1,righe(k,'ele'))+piu('ele')))}${serviNascosti(k).length?`<p class="muted">Conservati, di superfici che ora non ci sono: ${esc(serviNascosti(k).join(' · '))}</p>`:''}`)].flat(),
     radio:(j?S2.flatMap(s=>secHtml(s,k)):sec('servi','Radio','','<p class="muted">Da completare: importa il file .jsn della radio.</p>'+imp)).map(x=>x.id==='servi'&&W.length?Object.assign(x,{al:1,h:`<div class="warn" style="margin:0 0 12px"><b>Da controllare</b><ul>${W.map(y=>`<li>${esc(y)}</li>`).join('')}</ul></div>`+x.h}):x)
       .concat(lost.length?sec('lost','Note senza riga nel file','',`<p class="muted">Queste voci non ci sono più nel file Jeti. I tuoi testi sono stati conservati.</p><table><tbody>${lost.map(x=>`<tr><td>${btn(x,k.manuale.nomi[x]||x)}${k.manuale.note[x]?`<span class="nt">${esc(k.manuale.note[x])}</span>`:''}</td></tr>`).join('')}</tbody></table>`):[])}}
 const CHIP={rif:'Progetto',cdg:'Baricentro e peso',butterfly:'Differenziale e butterfly',telemetria:'Telemetria e suoni',lost:'Note senza riga'};
 function page(id){const v=DB.via[id];if(v&&v.a&&!DB.cards[id])return page(v.a);const m=modelOf(id),c=vista(id);document.body.className='';
   if(!m&&!c){cur=null;rail();$('bk').textContent='';$('app').innerHTML=`<div class="card"><h1>Modello non trovato</h1><p>Su questo dispositivo non c’è un modello con id «${esc(id)}».</p><button class="act pri" data-a="home">Vai alla pagina iniziale</button></div>`;return}
   cur=id;$('bk').textContent=TABS[tab][0];const name=m?m.name:c.name;document.title=name+' – RZ Setup';
-  const k=c||newCard(id,name),j=k.jeti,P=parts(k),L=P[tab],x=L.find(y=>y.id===sub[tab])||L[0];rail(P.al);
+  const k=c||newCard(id,name),j=k.jeti,P=parts(k),L=P[tab],x=L.find(y=>y.id===sub[tab])||L[0];rail(P.al);if(apId!==id){AP={};apId=id;ctlOn=0;latoOn='f'}
   const G=tab==='modello'&&x.id==='gen';if(DB.cards[id])ricorda(id);
   $('app').innerHTML=`<div class="card hero${!G&&k.foto?' p':''}">${G&&DB.cards[id]?'<button class="menu" data-a="azioni" aria-haspopup="dialog">Azioni</button>':''}${G&&k.foto?fotoBtn(k.foto,'foto','Foto di '+name):''}${!G&&k.foto?`<button class="mini" data-a="vaigen" aria-label="Vai a Dati generali"><img src="${k.foto}" alt="Foto di ${esc(name)}"></button>`:''}<div><h1>${esc(name)}</h1>${tab==='radio'&&j?`<p class="muted" style="margin:0">File ${esc(j.file)}${j.fileDate?' del '+day(j.fileDate):''}<br>Importato il ${day(k.importedAt)} · firmware radio ${esc(j.tx)}</p>`:''}${G&&!k.foto?'<button class="act" data-a="pickfoto">Aggiungi foto</button>':''}</div></div>
   ${L.length>1?`<div class="chips">${L.map(y=>`<button data-a="sub" data-v="${y.id}"${y===x?' aria-current="true"':''}>${esc(CHIP[y.id]||y.title)}${y.al?'<em class="al" role="img" aria-label="da controllare">!</em>':''}</button>`).join('')}</div>`:''}
-  <section class="card" data-s="${x.id}"><h2>${esc(x.title)}${x.sum?`<span class="sum">${esc(x.sum)}</span>`:''}</h2>${x.h}${tab==='radio'&&j&&x.id!=='lost'?'<p class="muted" style="margin:12px 0 0">Tocca un nome sottolineato per cambiarlo o aggiungere una nota.</p>':''}</section>`}
+  <section class="card" data-s="${x.id}"><h2>${esc(x.title)}${x.sum?`<span class="sum">${esc(x.sum)}</span>`:''}</h2>${x.h}${tab==='radio'&&j&&x.id!=='lost'&&x.id!=='comandi'?'<p class="muted" style="margin:12px 0 0">Tocca un nome sottolineato per cambiarlo o aggiungere una nota.</p>':''}</section>`;if(G)document.body.className='gen';stati()}
 /* la foto si cambia o si toglie toccandola */
 const fotoBtn=(s,cl,alt)=>`<button class="fbtn" data-a="fotodlg" data-v="${cl}" aria-haspopup="dialog"><img class="${cl}" src="${s}" alt="${esc(alt)}"></button><p class="muted tocca">Tocca la foto per cambiarla o toglierla.</p>`;
 const fotoDlg=v=>dlg(`<h2>Foto</h2><button class="act pri" data-a="pick${v}" data-m="1">Cambia foto</button><button class="act danger" data-a="del${v}" data-m="1">Togli foto</button><button class="act" data-a="close">Chiudi</button>`);
@@ -587,19 +683,19 @@ function azioni(){const c=DB.cards[cur],m=modelOf(cur),b=(a,l,x)=>`<button class
 function rigaDlg(g,i){const x=i===undefined?null:vista(cur).manuale.righe[g][+i],d=`data-g="${g}"${x?` data-i="${i}"`:''}`;
   dlg(`<h2>${x?'Cambia riga':'Nuova riga'}</h2><label class="f" for="r_n">Nome</label><input type="text" id="r_n" maxlength="80" placeholder="Per esempio: Giroscopio" value="${x?esc(x.n):''}"><div class="two"><button class="act" data-a="close">Annulla</button><button class="act pri" data-a="doriga" ${d}>${x?'Cambia':'Aggiungi'}</button></div>${x?`<button class="act danger" data-a="delriga" ${d}>Togli questa riga</button>`:''}`);$('r_n').focus()}
 function doRiga(g,i){const n=str($('r_n').value);if(!n)return $('r_n').focus();const c=card(),L=c.manuale.righe[g];if(i===undefined){if(L.length>=100)return toast('Hai raggiunto il limite di 100 righe.');i=L.push({n,v:''})-1}else L[+i].n=n;
-  touch(c);$('dlg').close();refresh();document.querySelector(`[data-x="${g}.${i}"]`).focus()}
+  touch(c);$('dlg').close();refresh();vai(document.querySelector(`[data-x="${g}.${i}"]`))}
 /* manuali: un link, oppure un PDF caricato in «RZ Dati/manuali» */
 function docDlg(i){const x=i===undefined?null:vista(cur).manuale.doc[+i],d=x?` data-i="${i}"`:'';
   dlg(`<h2>${x?'Cambia manuale':'Link a un manuale'}</h2><label class="f" for="d_n">Nome</label><input type="text" id="d_n" maxlength="120" placeholder="Per esempio: Istruzioni di montaggio" value="${x?esc(x.n):''}"><label class="f" for="d_u">Indirizzo</label><input type="text" id="d_u" inputmode="url" maxlength="2000" autocapitalize="off" placeholder="https://…" value="${x?esc(x.u):''}"><div class="two"><button class="act" data-a="close">Annulla</button><button class="act pri" data-a="dodoc"${d}>${x?'Cambia':'Aggiungi'}</button></div>${x?`<button class="act danger" data-a="deldoc"${d}>Togli dalla scheda</button>${/^https:\/\/drive\.google\.com\//.test(x.u)?'<p class="muted">Il PDF resta nel tuo Google Drive.</p>':''}`:''}`);$(x?'d_n':'d_u').focus()}
 function doDoc(i){const u=url($('d_u').value),n=str($('d_n').value);if(!u){toast('L’indirizzo non è valido.');return $('d_u').focus()}
   const c=card(),L=c.manuale.doc;if(i===undefined){if(L.length>=50)return toast('Hai raggiunto il limite di 50 manuali.');L.push({n:n||new URL(u).hostname,u})}else L[+i]={n:n||new URL(u).hostname,u};touch(c);$('dlg').close();refresh()}
-function pickDoc(){if(gdOk())return $('f_doc').click();dlg(`<h2>Serve Google Drive</h2><p>Il PDF si salva nel tuo Drive, in «RZ Dati/manuali». ${gd.on?'Il collegamento è scaduto: ricollegati e poi tocca di nuovo «Carica PDF».':'Prima collega il Drive.'}</p><div class="two"><button class="act" data-a="close">Annulla</button><button class="act pri" data-a="dcol">${gd.on?'Ricollega':'Collega Google Drive'}</button></div>`)}
+function pickDoc(){if(gdOk())return $('f_doc').click();dlg(`<h2>Serve Google Drive</h2><p>Il PDF si salva nel tuo Drive, in «RZ Dati/manuali». ${gd.on?'Il collegamento è scaduto: ricollegati, poi scegli il PDF.':'Prima collega il Drive.'}</p><div class="two"><button class="act" data-a="close">Annulla</button><button class="act pri" data-a="dcoldoc">${gd.on?'Ricollega':'Collega Google Drive'}</button></div>`)}
 async function setDoc(f){const id=cur;if(f.type!=='application/pdf'&&!/\.pdf$/i.test(f.name))return toast('Scegli un file PDF.');if(f.size>100e6)return toast('Il PDF supera i 100 MB.');
   const c0=vista(id);if(c0&&c0.manuale.doc.length>=50)return toast('Hai raggiunto il limite di 50 manuali.');
   dlg('<h2>Carico il manuale…</h2><p role="status">Non chiudere l’app. Con un file grande ci vuole un po’.</p>');
   try{const b=await gdBase(),dir=(await gdDir('manuali',b)||await gdNuova('manuali',b)).id,n=f.name.replace(/\.pdf$/i,''),m=modelOf(id),x=await gdSu((m?m.name:c0?c0.name:'')+' - '+n+'.pdf',dir,f);if(!x.id)throw new Error('risposta non valida');
-    const c=cur===id?card():DB.cards[id];$('dlg').close();if(!c)return;c.manuale.doc.push({n:str(n),u:'https://drive.google.com/file/d/'+x.id+'/view'});touch(c);refresh();toast(cur===id?'Manuale caricato: tocca «Salva».':'Manuale caricato.')}
-  catch(e){$('dlg').close();if(e.message==='auth')return pickDoc();toast('Caricamento non riuscito: '+(e instanceof TypeError?'connessione assente':e.message)+'.')}}
+    const b0=!B,c=cur===id?card():DB.cards[id];$('dlg').close();if(!c)return;c.manuale.doc.push({n:str(n),u:'https://drive.google.com/file/d/'+x.id+'/view'});touch(c);const solo=b0&&cur===id;/* niente altro in sospeso: si salva subito, così il PDF non resta senza collegamento */if(solo)registra();refresh();toast(solo?'Manuale caricato e salvato.':cur===id?'Manuale caricato: tocca «Salva».':'Manuale caricato.')}
+  catch(e){$('dlg').close();if(e.message==='auth')return pickDoc();dlg(`<h2>PDF non caricato</h2><p role="alert">«${esc(f.name)}» non è arrivato sul Drive: ${esc(e instanceof TypeError?'connessione assente o interrotta':e.message)}.</p><div class="two"><button class="act" data-a="close">Chiudi</button><button class="act pri" data-a="pickdoc" data-m="1">Riprova</button></div>`)}}
 /* scelta delle fasi: togliere una fase non cancella i suoi valori */
 function fasiDlg(){const k=vista(cur)||nuova(cur),F=Object.fromEntries(fasi(k)),L={...FASI,...F};
   dlg(`<h2>Fasi di volo</h2><p class="muted" style="margin:0">Togliendo una fase i suoi valori restano conservati.</p>${Object.entries(L).map(([i,n])=>`<div class="chk"><label><input type="checkbox" data-fase="${i}" data-n="${esc(n)}"${F[i]?' checked':''}${i==='norm'?' disabled':''}><span>${esc(n)}</span></label></div>`).join('')}
@@ -748,8 +844,10 @@ function ricevi(id,o){o=obj(o);if(o.id!==id)return true;const L=DB.cards[id],s=g
   const c=cleanCard(o);if(!c)return true;
   if(!L&&v){if(c.updatedAt!==s&&v.a){c.id=v.a;DB.cards[v.a]=DB.cards[v.a]?fondi(DB.cards[v.a],c):c}else if(c.updatedAt!==s&&c.updatedAt>v.t){DB.cards[id]=c;gd.st[id]=c.updatedAt;return true}
     delete v.s;return true}
-  if(!L||(s===L.updatedAt&&c.updatedAt!==s))DB.cards[id]=c;else if(c.updatedAt!==L.updatedAt&&c.updatedAt!==s)DB.cards[id]=fondi(L,c);
-  gd.st[id]=c.updatedAt;return true}
+  /* scheda scritta da una versione che non conosceva i manuali: quelli già qui restano */
+  if(L&&L.manuale.doc.length&&!Array.isArray(obj(o.manuale).doc)){c.manuale.doc=clone(L.manuale.doc);c.updatedAt=Math.max(Date.now(),t+1)}
+  if(!L||(s===L.updatedAt&&t!==s))DB.cards[id]=c;else if(t!==L.updatedAt?t!==s:contenuto(c)!==contenuto(L))DB.cards[id]=fondi(L,c);
+  gd.st[id]=t;return true}
 function gdSoon(){if(!gd.on)return;clearTimeout(gdT);gdT=setTimeout(()=>{if(gdOk())gdSync(false);else gdShow()},4000)}
 /* una sincronizzazione alla volta */
 async function gdSync(man){while(gdP)await gdP;if(!gdOk()){if(man)return gdConnect();return gdShow()}
@@ -757,7 +855,7 @@ async function gdSync(man){while(gdP)await gdP;if(!gdOk()){if(man)return gdConne
   gdMsg='Sincronizzazione…';gdShow();gdP=gdRun(man).then(m=>{gdMsg=m||''},e=>{gdMsg=e.message==='auth'?'':'Sincronizzazione non riuscita: '+(e instanceof TypeError?'connessione assente':e.message);return e.message}).then(e=>{gdP=null;gdSave();gdShow();return e});
   if(await gdP==='auth'&&man)gdConnect()}
 async function gdBase(){const d=await gdDir('RZ Dati','root');if(!d)throw new Error('in questo account Google non c’è la cartella «RZ Dati». Scollega e scegli l’account delle app RZ');return d.id}
-async function gdRun(man){gd.st=obj(gd.st);gd.v=obj(gd.v);const prima=JSON.stringify(DB),dir=await gdBase();
+async function gdRun(man){gd.st=obj(gd.st);gd.v=gd.ver===VER?obj(gd.v):{};/* app aggiornata: rilegge tutto, perché la versione di prima può aver saltato dati che non conosceva */const prima=JSON.stringify(DB),dir=await gdBase();
   /* 1. elenco comune dei modelli */
   const mf=(await gdList(`name='modelli.json' and '${dir}' in parents`))[0];let ids=null;
   if(mf){const o=await gdJson(mf.id);if(!Array.isArray(o.models))throw new Error('modelli.json non è leggibile');leggiElenco(o);ids=new Set(o.models.map(m=>m&&m.id))}
@@ -784,7 +882,7 @@ async function gdRun(man){gd.st=obj(gd.st);gd.v=obj(gd.v);const prima=JSON.strin
   if(mf&&arr(gd.add).length){const o=await gdJson(mf.id);if(!Array.isArray(o.models))throw new Error('modelli.json non è leggibile');
     const N=gd.add.filter(id=>DB.cards[id]&&!o.models.some(m=>m&&m.id===id)).map(id=>{const c=DB.cards[id],a=[...new Set([c.jeti&&c.jeti.name,...c.alias].filter(x=>x&&x!==c.name).map(x=>x.slice(0,40)))].slice(0,20);return {id,name:c.name,...(a.length?{alias:a}:{}),types:[],updatedAt:Date.now()}});
     if(N.length){o.models.push(...N);o.updatedAt=Date.now();await gdPut(mf.id,'modelli.json',dir,o);leggiElenco(o)}gd.add=[]}
-  gd.last=Date.now();save(true);return ''}
+  gd.ver=VER;gd.last=Date.now();save(true);return ''}
 const leggiElenco=o=>{DB.models=cleanModels(o.models);DB.tolti=o.models.filter(m=>m&&m.deleted&&okId(m.id)).map(m=>m.id)};
 function nuoviDlg(L){const tot=DB.models.length+L.length;
   dlg(`<h2>Modelli nuovi per le altre app RZ</h2><p class="muted">Questi modelli non sono ancora nell’elenco comune (modelli.json). Se un modello c’è già con un altro nome, sceglilo: le schede si uniscono.</p>${L.map((c,i)=>{const e=DB.models.filter(m=>[m.name,...m.alias].some(x=>namesOf(c.id).some(y=>norm(x)===norm(y)))),q=(x,y)=>{x=norm(x);y=norm(y);return Math.min(x.length,y.length)>3&&(x.includes(y)||y.includes(x))},f=e.length===1?null:DB.models.find(m=>[m.name,...m.alias].some(x=>namesOf(c.id).some(y=>q(x,y))));
@@ -816,11 +914,12 @@ function azione(D){
     tiporadio:()=>{const c=card();c.manuale.tipo={};touch(c);refresh()},
     saveedit:()=>saveEdit(D.k,D.ctl),close:()=>$('dlg').close(),doimport:doImport,link:linkDlg,dolink:doLink,newcard:()=>newDlg(),alias:aliasDlg,excl:()=>{const c=card(),x=c.misure[D.g].find(y=>y.uid===D.u);if(!x)return;if(x.no)delete x.no;else x.no=true;touch(c);refresh()},delalias:()=>{const c=DB.cards[cur];c.alias.splice(+D.i,1);touch(c);$('dlg').close();refresh()},docreate:doCreate,rename:()=>newDlg(1),dorename:doRename,pickfoto:()=>$('f_foto').click(),delfoto:()=>{const c=card();c.foto='';sub.modello='gen';touch(c);refresh()},
     fase:()=>{faseOn=D.v;refresh()},fasi:fasiDlg,dofasi:doFasi,fasiradio:()=>{const c=card();c.manuale.fasi={};touch(c);$('dlg').close();refresh()},pickfotop:()=>$('f_fotop').click(),delfotop:()=>{const c=card();delete c.fotop;touch(c);refresh()},
+    tutto:()=>{const L=[...document.querySelectorAll('#app .ac')],o=L.some(d=>!d.open);L.forEach(d=>{d.open=o;AP[d.dataset.ac]=o});tuttoTx()},lato:()=>{latoOn=D.v;refresh()},ctl:()=>{ctlOn=+D.v;refresh();const x=document.querySelector(`[data-a=ctl][data-v="${D.v}"]`);if(x)x.focus({preventScroll:true});$('det').scrollIntoView({block:'nearest'})},
     azioni,apri:()=>{const i=ultimo();if(i){tab='modello';sub.modello='gen';go(i)}},vaigen:()=>{tab='modello';sub.modello='gen';page(cur);scrollTo(0,0)},fotodlg:()=>fotoDlg(D.v),doc:()=>docDlg(D.i),dodoc:()=>doDoc(D.i),pickdoc:pickDoc,deldoc:()=>{const c=card();c.manuale.doc.splice(+D.i,1);touch(c);$('dlg').close();refresh()},
     riga:()=>rigaDlg(D.g,D.i),doriga:()=>doRiga(D.g,D.i),delriga:()=>{const c=card();c.manuale.righe[D.g].splice(+D.i,1);touch(c);$('dlg').close();refresh()},
     copia:()=>{const C=D.c.split(','),c=card(),S=c.manuale.servi,v=S[C[0]];if(!v)return toast('Scrivi prima il servo nella prima riga.');C.forEach(x=>{if(!S[x])S[x]=v});touch(c);refresh()},
     delcard:()=>dlg('<h2>Eliminare la scheda?</h2><p>Si perdono i dati importati, le misure, la foto e le note di questo modello'+(gd.on?', anche sugli altri dispositivi collegati al Drive':' su questo dispositivo')+'. Il file Jeti e l’elenco dei modelli delle altre app non vengono toccati.</p><div class="two"><button class="act pri" data-a="close">Annulla</button><button class="act danger" data-a="dodel">Elimina</button></div>'),
-    dcol:gdConnect,dsync:()=>gdSync(true),dradio:gdRadio,doff:()=>{gd={};gdSave();refresh()},dnuovi:nuoviOk,nonsolo:()=>{const c=DB.cards[cur];delete c.solo;touch(c);gd.on?gdSync(true):toast('Fatto. Si aggiunge al prossimo collegamento con il Drive.')},
+    dcol:gdConnect,dcoldoc:()=>{gd.dopo=cur;gdConnect()},dsync:()=>gdSync(true),dradio:gdRadio,doff:()=>{gd={};gdSave();refresh()},dnuovi:nuoviOk,nonsolo:()=>{const c=DB.cards[cur];delete c.solo;touch(c);gd.on?gdSync(true):toast('Fatto. Si aggiunge al prossimo collegamento con il Drive.')},
     dodel:()=>{DB.via[cur]={t:Math.max(Date.now(),DB.cards[cur].updatedAt+1)};delete DB.cards[cur];save();$('dlg').close();go(null)}}[D.a]||(()=>{}))()}
 document.addEventListener('change',e=>{const t=e.target;
   if(t.dataset.t)return showDiff(+t.dataset.t);
@@ -833,19 +932,24 @@ document.addEventListener('change',e=>{const t=e.target;
 document.addEventListener('input',e=>{const {p,x,s1}=e.target.dataset;
   if(cur&&(p||x||s1)){const c=card(),M=c.manuale,v=e.target.value.trim(),put=(o,k)=>{if(v)o[k]=v;else delete o[k]};let g='ele';
     if(p){const q=p.split('.');g=q[0];put(M[g],q[1])}else if(x){const q=x.split('.');g=q[0];M.righe[g][+q[1]].v=v}else put(M.servi,s1);
-    touch(c);const s=document.querySelector('#app .sum'),d=p&&$('df_'+p.split('.')[1]);if(d&&g==='cos'){const [a,b]=diffe(dec(v),d.dataset.r,dec(d.dataset.tol),d.dataset.m);d.className='df '+a;d.textContent=b}if(s&&g!=='cos')s.textContent=contati(c,g);if(p==='gen.link')$('sito').innerHTML=sito(c)}
+    touch(c);const s=document.querySelector('#app .sum'),d=p&&$('df_'+p.split('.')[1]);if(d&&g==='cos'){const [a,b]=diffe(dec(v),d.dataset.r,dec(d.dataset.tol),d.dataset.m);d.className='df '+a;d.textContent=b}stati();if(s&&g!=='cos')s.textContent=contati(c,g);if(p==='gen.link')$('sito').innerHTML=sito(c)}
   if(e.target.id==='testo'&&cur){const c=card();c.manuale.testo=e.target.value;touch(c)}});
+/* comandi sul disegno: si usano anche da tastiera */
+document.addEventListener('keydown',e=>{const g=e.target.closest&&e.target.closest('g[data-a]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();azione(g.dataset)}});
 /* Invio = casella dopo, Maiusc+Invio = casella prima; nelle finestre conferma */
 document.addEventListener('keydown',e=>{const x=e.target;if(e.key!=='Enter'||e.isComposing||x.tagName!=='INPUT'||x.type!=='text')return;e.preventDefault();
   if(x.closest('dialog')){const b=document.querySelector('#dlg .act.pri');if(b)b.click();return}
-  const L=[...document.querySelectorAll('#app input[type=text]')],y=L[L.indexOf(x)+(e.shiftKey?-1:1)];if(y){y.focus();y.select()}});
+  const L=[...document.querySelectorAll('#app input[type=text]')],y=L[L.indexOf(x)+(e.shiftKey?-1:1)];if(y){vai(y);y.select()}});
 /* offset positivi: aggiunge il + quando si esce dalla casella */
 document.addEventListener('focusout',e=>{const p=e.target.dataset&&e.target.dataset.p;if(p&&/^(rif|cos)\.(po|be)/.test(p))e.target.value=segno(e.target.value.trim())});
 /* PC: chiudendo la scheda del browser con modifiche da salvare, chiede conferma */
 addEventListener('beforeunload',e=>{if(B&&!viaGoogle){e.preventDefault();e.returnValue=''}});
 addEventListener('popstate',()=>{if($('dlg').open)$('dlg').close();if(!B)return route();
   const u=location.pathname+location.search;history.pushState(null,'','?m='+encodeURIComponent(cur));chiedi(()=>{history.pushState(null,'',u);route()})});
-load();gdReturn();route();recupera();if(gdBack)gdSync(true);else if(gd.on&&gdOk())gdSync(false);
+load();gdReturn();route();recupera();
+/* tornando da Google dopo «Carica PDF» si riprende da lì */
+if(gd.dopo){const id=gd.dopo;delete gd.dopo;gdSave();if(gdBack&&cur===id&&!$('dlg').open)dlg('<h2>Drive collegato</h2><p>Ora scegli il PDF da caricare.</p><div class="two"><button class="act" data-a="close">Annulla</button><button class="act pri" data-a="pickdoc" data-m="1">Scegli il PDF</button></div>')}
+if(gdBack)gdSync(true);else if(gd.on&&gdOk())gdSync(false);
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',()=>{const had=!!navigator.serviceWorker.controller;let done=false;
   navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{});
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!done){done=true;toast('App aggiornata: chiudila e riaprila.')}})});

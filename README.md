@@ -43,7 +43,7 @@ Stesso progetto Google Cloud «RZ Dati» (client OAuth) di RZ Ballast Archive e 
 | File in «RZ Dati» | Uso |
 |---|---|
 | `setup/<id>.json` | legge e scrive una scheda (foto compresa). Eliminata o spostata: `{id, deleted:true, updatedAt, a?: nuovo id}` |
-| `manuali/*.pdf` | carica i manuali scelti dalla pagina Dati generali; la scheda tiene solo nome e indirizzo (`manuale.doc:[{n,u}]`). L'app non li cancella mai |
+| `manuali/*.pdf` | carica i manuali scelti dalla pagina Dati generali; la scheda tiene solo nome e indirizzo (`manuale.doc:[{n,u}]`). L'app non li cancella mai. I campi della scheda che questa versione non conosce si conservano |
 | `setup/_comune.json` | nomi dei comandi, uguali per tutti i modelli |
 | `modelli.json` | legge; aggiunge in fondo i modelli confermati, non cambia le altre voci |
 | `jeti/*.jsn` | legge soltanto |

@@ -2,7 +2,9 @@ const { test, expect } = require('@playwright/test');
 const { modello, file, modelli } = require('./finto');
 const importa = async (p, f) => { await p.setInputFiles('#f_jeti', f); await p.click('[data-a=doimport]'); };
 const DOVE = { gen: 'modello', rif: 'modello', ele: 'setup', bfly: 'setup', note: 'modello', cdg: 'setup', esc: 'setup' };
-const apri = async (p, s) => { await p.click(`#rail [data-v=${DOVE[s] || 'radio'}]`); if (await p.locator(`.chips [data-v=${s}]`).count()) await p.click(`.chips [data-v=${s}]`); await expect(p.locator(`section[data-s=${s}]`)).toBeVisible(); };
+const apri = async (p, s) => { await p.click(`#rail [data-v=${DOVE[s] || 'radio'}]`); if (await p.locator(`.chips [data-v=${s}]`).count()) await p.click(`.chips [data-v=${s}]`); await expect(p.locator(`section[data-s=${s}]`)).toBeVisible(); await tutto(p); };
+/* apre tutti gli elenchi richiudibili della pagina */
+const tutto = p => p.evaluate(() => { const b = document.querySelector('.tutto'); if (b && b.textContent === 'Apri tutto') b.click(); });
 const salva = async p => { await p.click('[data-a=salva]'); await expect(p.locator('#salva')).toBeHidden(); };
 const csv = (name, txt) => ({ name, mimeType: 'text/csv', buffer: Buffer.from('\ufeff' + txt) });
 const HB = 'data;ora;id_modello;modello;peso_g;cdg_mm;anteriore_g;posteriore_g;uid\r\n', HE = 'data;ora;id_modello;modello;superficie;R_mm;max_sx_mm;max_dx_mm;diff_max_mm;min_sx_mm;min_dx_mm;diff_min_mm;zero_dx_sx_mm;uid\r\n';
@@ -128,8 +130,8 @@ test('menu Azioni, sito del costruttore, righe aggiunte e contatore aggiornato',
 test('riferimento: i campi seguono ala e coda; cambiando tipo i valori restano', async ({ page }) => {
   await importa(page, file()); await apri(page, 'rif'); await expect(page.locator('#tipo_ali option:checked')).toHaveText('2 servi (dalla radio)');
   await expect(page.locator('#rif_su0')).toBeVisible(); await expect(page.locator('#rif_su1')).toBeVisible(); await expect(page.locator('#rif_su4')).toHaveCount(0); await page.fill('#rif_su0', '12');
-  await page.selectOption('#tipo_ali', '4'); await expect(page.locator('#rif_suae')).toBeVisible(); await expect(page.locator('#rif_suai')).toBeVisible(); await expect(page.locator('#rif_su0')).toHaveValue('12');
-  await page.selectOption('#tipo_coda', 'v'); await expect(page.locator('#rif_su4')).toBeVisible(); await expect(page.locator('#rif_su2')).toHaveCount(0); await expect(page.locator('section .warn')).toContainText('Alettoni: hai scelto «4 servi»'); await salva(page);
+  await page.selectOption('#tipo_ali', '4'); await tutto(page); await expect(page.locator('#rif_suae')).toBeVisible(); await expect(page.locator('#rif_suai')).toBeVisible(); await expect(page.locator('#rif_su0')).toHaveValue('12');
+  await page.selectOption('#tipo_coda', 'v'); await tutto(page); await expect(page.locator('#rif_su4')).toBeVisible(); await expect(page.locator('#rif_su2')).toHaveCount(0); await expect(page.locator('section .warn')).toContainText('Alettoni: hai scelto «4 servi»'); await salva(page);
   await importa(page, file({ centro: 1 })); await apri(page, 'rif'); await expect(page.locator('#tipo_ali')).toHaveValue('4');
   await apri(page, 'servi'); await expect(page.locator('.warn')).toContainText('Coda: hai scelto «A V»'); await apri(page, 'rif');
   await page.click('[data-a=tiporadio]'); await expect(page.locator('#tipo_ali')).toHaveValue(''); await expect(page.locator('#rif_suae')).toHaveCount(0); await expect(page.locator('#rif_su0')).toHaveValue('12');
@@ -172,7 +174,7 @@ test('Set Up: progetto in sola lettura, costruito a mano o dalle misure, differe
   await apri(page, 'rif'); await page.selectOption('#tipo_ali', '4'); await salva(page); await apri(page, 'esc'); await expect(page.locator('#cos_suaeS')).toBeVisible(); await expect(s).toContainText('non dice se è la coppia esterna o interna');
 });
 test('matrice per fase: fasi dalla radio, posizione fissa, scelta delle fasi, costruito per fase', async ({ page }) => {
-  await importa(page, file()); await apri(page, 'rif'); const th = page.locator('.mx thead th'), M = async () => Object.values((await db(page)).cards)[0].manuale;
+  await importa(page, file()); await apri(page, 'rif'); const th = page.locator('.mx').first().locator('thead th'), M = async () => Object.values((await db(page)).cards)[0].manuale;
   await expect(th).toHaveText(['mm', 'Normale', 'Velocità']); await expect(page.locator('section')).not.toContainText('Tolleranza escursioni');
   for (const [k, v] of [['su0', '10'], ['giu0', '6'], ['po1', '0'], ['su0__vel', '8'], ['po0__vel', '-1'], ['su3', '7'], ['giu3', '6'], ['ballast', '1250'], ['libero', 'Dal manuale']]) await page.fill('#rif_' + k, v);
   await page.click('[data-a=fasi]'); await page.check('[data-fase=ter]'); await page.fill('#f_n', 'Pendio'); await page.click('[data-a=dofasi]'); await expect(th).toHaveText(['mm', 'Normale', 'Velocità', 'Termica', 'Pendio']); await page.fill('#rif_su0__cpendio', '9'); await salva(page);
@@ -198,9 +200,9 @@ test('i lavori della vecchia Manutenzione passano nelle Note, una volta sola', a
 });
 test('Invio passa alla casella dopo, offset col segno, frecce, mm e Azioni solo in Dati generali', async ({ page }) => {
   await importa(page, file()); await apri(page, 'gen'); await expect(page.locator('[data-a=azioni]')).toBeVisible(); await apri(page, 'rif'); await expect(page.locator('[data-a=azioni]')).toHaveCount(0);
-  const foc = () => page.evaluate(() => document.activeElement.id); await page.fill('#rif_ballast', '100'); await page.click('#rif_po0'); await page.keyboard.type('2'); await page.keyboard.press('Enter'); expect(await foc()).toBe('rif_po0__vel'); await expect(page.locator('#rif_po0')).toHaveValue('+2');
+  const foc = () => page.evaluate(() => document.activeElement.id); await page.fill('#rif_ballast', '100'); await tutto(page); await page.click('#rif_po0'); await page.keyboard.type('2'); await page.keyboard.press('Enter'); expect(await foc()).toBe('rif_po0__vel'); await expect(page.locator('#rif_po0')).toHaveValue('+2');
   await page.keyboard.type('-1'); await page.keyboard.press('Enter'); expect(await foc()).toBe('rif_su0'); await page.keyboard.press('Shift+Enter'); expect(await foc()).toBe('rif_po0__vel'); await expect(page.locator('#rif_po0__vel')).toHaveValue('-1');
-  await expect(page.locator('.mx')).toContainText('Corsa (mm)'); await expect(page.locator('.mx')).toContainText('↑'); await page.fill('#rif_su0', '10'); await salva(page);
+  await expect(page.locator('.mx').first()).toContainText('Corsa (mm)'); await expect(page.locator('.mx').first()).toContainText('↑'); await page.fill('#rif_su0', '10'); await salva(page);
   await apri(page, 'esc'); const s = page.locator('section'); await expect(s).toContainText('10 mm'); await expect(s).toContainText('+2 mm'); await expect(page.locator('.chips')).toContainText('Hardware');
   await apri(page, 'note'); await page.click('#testo'); await page.keyboard.type('a'); await page.keyboard.press('Enter'); await page.keyboard.type('b'); await expect(page.locator('#testo')).toHaveValue('a\nb');
   await page.click('.chips [data-v=gen]'); await page.click('[data-a=pno]'); await page.locator('section [data-a=riga]').click(); await page.fill('#r_n', 'Prova'); await page.keyboard.press('Enter'); await expect(page.locator('[data-x="gen.0"]')).toBeFocused();
@@ -222,4 +224,24 @@ test('manuali: link aggiunto, cambiato e tolto; indirizzi pericolosi rifiutati',
   await page.fill('#d_u', 'www.esempio.it/m.pdf'); await page.fill('#d_n', 'Istruzioni'); await page.keyboard.press('Enter'); await salva(page); await page.reload(); const l = page.locator('.doc .lnk'); await expect(l).toHaveText('Istruzioni'); await expect(l).toHaveAttribute('href', 'https://www.esempio.it/m.pdf');
   await page.click('[data-a=pickdoc]'); await expect(page.locator('dialog')).toContainText('Prima collega il Drive'); await page.click('dialog [data-a=close]');
   await page.click('.doc [data-a=doc]'); await page.click('[data-a=deldoc]'); await expect(l).toHaveCount(0); await salva(page); expect(Object.values((await db(page)).cards)[0].manuale.doc).toEqual([]);
+});
+test('elenchi richiudibili: esito nella riga, si apre ciò che è da rivedere, Apri tutto, Invio apre la parte dopo', async ({ page }) => {
+  await importa(page, file()); await apri(page, 'rif'); await page.fill('#rif_su0', '20'); await page.fill('#rif_giu0', '10'); await page.fill('#rif_su1', '5'); await salva(page); await page.reload();
+  const v = async (t, s) => { await page.click(`#rail [data-v=${t}]`); await page.click(`.chips [data-v=${s}]`); }, ac = k => page.locator(`.ac[data-ac="${k}"]`), open = k => ac(k).evaluate(d => d.open); await v('setup', 'esc');
+  expect(await open('esc:0')).toBe(false); await expect(ac('esc:0').locator('summary')).toContainText('↑ 20 · ↓ 10 mm'); await expect(ac('esc:0').locator('.as')).toHaveText('da misurare'); await expect(ac('esc:2').locator('.as')).toHaveText('da compilare');
+  await ac('esc:0').locator('summary').click(); for (const k of ['su0S', 'su0D', 'giu0S', 'giu0D']) await page.fill('#cos_' + k, k.startsWith('su') ? '20' : '10'); await expect(ac('esc:0').locator('.as')).toHaveText('✓ ok'); await page.fill('#cos_giu0D', '15'); await expect(ac('esc:0').locator('.as')).toHaveText('! 1 da rivedere');
+  await page.locator('#cos_giu0D').press('Enter'); expect(await open('esc:1')).toBe(true); await salva(page); await page.reload(); await v('setup', 'esc'); expect(await open('esc:0')).toBe(true); expect(await open('esc:1')).toBe(false);
+  await ac('esc:0').locator('summary').click(); await v('radio', 'fasi'); await v('setup', 'esc'); expect(await open('esc:0')).toBe(false);
+  await page.click('.tutto'); await expect(page.locator('.tutto')).toHaveText('Chiudi tutto'); expect(await page.locator('.ac:not([open])').count()).toBe(0); await page.click('.tutto'); expect(await page.locator('.ac[open]').count()).toBe(0);
+});
+test('comandi sul disegno: numeri come sulla radio, tocco, retro ed elenco', async ({ page }) => {
+  await importa(page, file()); await page.click('#rail [data-v=radio]'); await page.click('.chips [data-v=comandi]'); const g = n => page.locator(`g[role=button][data-v="${n}"]`), det = page.locator('#det');
+  await expect(g(3)).toHaveAttribute('aria-label', /^P4: .*Elevatore/); await expect(g(5)).toHaveCount(0); await g(3).focus(); await page.keyboard.press('Enter'); await expect(det).toContainText('P4'); await expect(det).toContainText('Elevatore'); await expect(g(3)).toBeFocused();
+  await det.locator('[data-a=edit]').click(); await page.fill('#e_n', 'Cloche'); await page.fill('#e_t', 'molla dura'); await page.click('[data-a=saveedit]'); await expect(det).toContainText('P4 · Cloche'); await expect(det).toContainText('molla dura');
+  await page.click('[data-a=lato][data-v=l]'); await expect(page.locator('.ac', { hasText: 'Cloche' })).toHaveCount(1); await page.setViewportSize({ width: 390, height: 800 }); await page.click('[data-a=lato][data-v=b]'); await expect(page.locator('svg.rad')).toBeVisible();
+  await page.setViewportSize({ width: 1400, height: 900 }); await expect(page.locator('svg.rad')).toHaveCount(2);
+});
+test('le altre app si aprono dalla pagina iniziale e dai dati relativi', async ({ page }) => {
+  await expect(page.locator('.wapp a')).toHaveText(['Ballast Archive', 'RZ Angle', 'Flight Dashboard']); await importa(page, file()); await apri(page, 'esc'); await expect(page.locator('section a', { hasText: 'Apri RZ Angle' })).toHaveAttribute('href', 'https://rzannori.github.io/RZ_Angle/');
+  await page.setViewportSize({ width: 1500, height: 900 }); for (const s of ['gen', 'rif', 'esc', 'ele', 'fasi']) { await apri(page, s); expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0); expect((await page.locator('section').boundingBox()).x + (await page.locator('section').boundingBox()).width).toBeGreaterThan(1400); }
 });

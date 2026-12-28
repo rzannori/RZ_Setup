@@ -1,5 +1,14 @@
 # Storia delle modifiche
 
+## V3.3 (28/12/2026)
+- Manuali: dopo un aggiornamento l'app rilegge tutte le schede dal Drive, così arrivano anche quelli saltati da una versione precedente. Una versione vecchia non può più cancellarli.
+- PDF: se il caricamento non riesce lo dice in una finestra con «Riprova»; dopo il collegamento a Google si riprende dal PDF. Se non ci sono altre modifiche in sospeso il manuale si salva da solo.
+- Elenchi richiudibili in Progetto, Escursioni, Hardware e Radio, con riassunto ed esito nella riga. Si aprono da soli quelli da rivedere; «Apri tutto» e «Chiudi tutto».
+- Comandi e interruttori sul disegno della radio: davanti, dietro ed elenco; sul PC i richiami accanto al disegno.
+- Corretti i numeri degli stick: lo stick sinistro su/giù è P4, destra/sinistra è P3, come sul pannello della DS-24.
+- Sul PC le pagine usano tutto lo schermo.
+- Pulsanti per aprire Ballast Archive, RZ Angle e Flight Dashboard.
+
 ## V3.2 (27/12/2026)
 - Manuali in Dati generali: link, oppure PDF caricati in «RZ Dati/manuali» (serve il Drive collegato).
 - La foto del modello si aggiunge in Dati generali e compare in piccolo nelle altre pagine. Si cambia o si toglie toccandola.

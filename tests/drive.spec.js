@@ -84,7 +84,24 @@ test('bozza aperta: la sincronizzazione non la tocca; token scaduto e file radio
 test('manuali in PDF: piccoli e grandi vanno in «RZ Dati/manuali» e arrivano sull’altro dispositivo', async ({ browser }, info) => {
   const d = drive(), a = await dispositivo(browser, d, info), b = await dispositivo(browser, d, info); await importa(a, file()); await a.reload(); await sinc(a); if (await a.locator('dialog [data-a=dnuovi]').count()) await conferma(a);
   await a.goto('./?m=pp'); const pdf = (name, n) => ({ name, mimeType: 'application/pdf', buffer: Buffer.alloc(n, 65) });
-  for (const [f, n] of [['Istruzioni.pdf', 2000], ['Grande.pdf', 6e6]]) { await a.setInputFiles('#f_doc', pdf(f, n)); await expect(a.locator('#msg')).toContainText('Manuale caricato'); await a.click('[data-a=salva]'); }
+  for (const [f, n] of [['Istruzioni.pdf', 2000], ['Grande.pdf', 6e6]]) { await a.setInputFiles('#f_doc', pdf(f, n)); await expect(a.locator('#msg')).toContainText('Manuale caricato e salvato'); await expect(a.locator('.doc .lnk', { hasText: f.slice(0, -4) })).toBeVisible(); await expect(a.locator('#salva')).toBeHidden(); }
   const dir = Object.values(d.files).filter(f => f.name === 'manuali' && f.folder); expect(dir).toHaveLength(1); const M = Object.values(d.files).filter(f => f.parent === dir[0].id); expect(M.map(f => [f.name, f.data.length])).toEqual([['Prova 1 - Istruzioni.pdf', 2000], ['Prova 1 - Grande.pdf', 6e6]]);
   await sinc(a); await b.reload(); await sinc(b); await b.goto('./?m=pp'); await expect(b.locator('.doc .lnk')).toHaveText(['Istruzioni', 'Grande']); await expect(b.locator('.doc .lnk').first()).toHaveAttribute('href', 'https://drive.google.com/file/d/' + M[0].id + '/view'); expect([...a.errs, ...b.errs]).toEqual([]);
+});
+test('manuali: arrivano anche a chi li aveva saltati con una versione vecchia, e una versione vecchia non li cancella', async ({ browser }, info) => {
+  const d = drive(), a = await dispositivo(browser, d, info), b = await dispositivo(browser, d, info); await a.reload(); await b.reload(); await importa(a, file()); await sinc(a); await a.evaluate(() => { const c = DB.cards.pp; c.manuale.doc = [{ n: 'Libretto', u: 'https://esempio.it/a.pdf' }]; c.manuale.nuovo = { x: 1 }; touch(c); }); await sinc(a); await sinc(b);
+  const doc = async p => (await db(p)).cards.pp.manuale.doc.map(x => x.n); expect(await doc(b)).toEqual(['Libretto']);
+  /* com’era dopo la V3.1: scheda letta senza manuali, segnata come aggiornata */
+  await b.evaluate(() => { DB.cards.pp.manuale.doc = []; save(true); delete gd.ver; gdSave(); }); await b.reload(); await sinc(b); expect(await doc(b)).toEqual(['Libretto']);
+  await scrivi(b, 'pp', 'costruttore', 'Uno'); await sinc(b); expect(d.leggi('pp.json').manuale.nuovo).toEqual({ x: 1 });
+  /* un dispositivo V3.1 riscrive la scheda senza il campo dei manuali */
+  const f = Object.values(d.files).find(x => x.name === 'pp.json'), o = JSON.parse(f.data); delete o.manuale.doc; o.manuale.gen.costruttore = 'Vecchia'; o.updatedAt = Date.now() + 5; f.data = Buffer.from(JSON.stringify(o));
+  await sinc(a); await sinc(a); await sinc(b); for (const p of [a, b]) { expect(await doc(p)).toEqual(['Libretto']); expect((await db(p)).cards.pp.manuale.gen.costruttore).toBe('Vecchia'); } expect(d.leggi('pp.json').manuale.doc).toHaveLength(1);
+  d.scritti.length = 0; await sinc(a); await sinc(b); expect(d.scritti).toEqual([]); expect([...a.errs, ...b.errs]).toEqual([]);
+});
+test('PDF non caricato: lo dice in una finestra; collegamento scaduto: dopo Google si riprende dal PDF', async ({ browser }, info) => {
+  const d = drive(), a = await dispositivo(browser, d, info); await a.reload(); await importa(a, file()); await sinc(a); await a.goto('./?m=pp'); await a.waitForFunction(() => !gdP); const pdf = { name: 'Istruzioni.pdf', mimeType: 'application/pdf', buffer: Buffer.alloc(2000, 65) };
+  await a.route('https://www.googleapis.com/upload/**', r => r.abort()); await a.setInputFiles('#f_doc', pdf); await expect(a.locator('dialog')).toContainText('PDF non caricato'); await expect(a.locator('dialog [data-a=pickdoc]')).toHaveText('Riprova'); await a.click('dialog [data-a=close]'); await expect(a.locator('.doc')).toHaveCount(0);
+  await a.evaluate(() => { gd.exp = 1; gdSave(); }); await a.route('https://accounts.google.com/**', r => r.fulfill({ contentType: 'text/html', body: 'google' })); await a.click('[data-a=pickdoc]'); const [q] = await Promise.all([a.waitForRequest(/accounts\.google/), a.click('[data-a=dcoldoc]')]);
+  await a.goto('./#access_token=TOK&expires_in=3599&state=' + new URL(q.url()).searchParams.get('state')); await expect(a).toHaveURL(/\?m=pp$/); await expect(a.locator('dialog')).toContainText('Ora scegli il PDF'); await a.reload(); await expect(a.locator('dialog')).toBeHidden(); expect(a.errs).toEqual([]);
 });
