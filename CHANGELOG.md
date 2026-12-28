@@ -4,6 +4,7 @@
 - Set Up si legge soltanto: progetto, misurato e scostamento, con la provenienza. In alto il riepilogo «da rivedere / da misurare / ok»; un numero giallo segna le fasi con valori da rivedere.
 - «Scrivi a mano» resta come riserva in ogni parte. I valori già scritti sono conservati; se c'è una misura, vale la misura.
 - Le misure della bilancia e di RZ Angle (`misure/bilancia.csv`, `misure/escursioni.csv`) si leggono da sole a ogni sincronizzazione. Se il nome non corrisponde con certezza a una scheda, l'app chiede il modello.
+- Pagina iniziale: a sinistra le app che danno i dati, con i loro loghi, collegate a «RZ Dati» e alla scheda. Si aprono toccandole. Il logo c'è anche accanto ai link dentro la scheda.
 - «Aggiorna dalla radio» nella sezione Radio e nelle Escursioni, con avviso se il file è di un altro modello.
 
 ## V3.4 (28/12/2026)
