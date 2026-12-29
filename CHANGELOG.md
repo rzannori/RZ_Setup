@@ -1,6 +1,7 @@
 # Storia delle modifiche
 
 ## V3.7 (29/12/2026)
+- `angle/` V5.2 PROVA: a misura finita si apre il Confronto (progetto, SX, DX, differenza); da lì si corregge SX, DX o tutte e due con la differenza dal vivo e si torna al Confronto prima di salvare.
 - Le misure di RZ Angle possono avere l'offset registrato in ogni fase: offset, su e giù si confrontano direttamente con il progetto. Quelle senza offset continuano a usare «con offset».
 - Le corse in giù si leggono senza segno meno.
 - `angle/` V5.1 PROVA: una scelta sola (Escursioni con 2 sensori, Goniometro con quelli accesi); modello e superficie prima della misura; zero una volta in Normale, poi offset e corse per ogni fase con il progetto accanto.
