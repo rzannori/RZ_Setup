@@ -55,7 +55,9 @@ await p.waitForTimeout(1200); await shot("home");
 console.log("Misura completa con la XIAO finta");
 await p.click("#hDemo");
 ok(await until(() => window.RZA.V && window.RZA.view === "meas"), "demo: arrivano le righe (unite dai pezzi di 20 caratteri)");
-const scegli = async (n, f) => { await p.waitForSelector("#cScelta:not([hidden])"); if (await p.isVisible("[data-sc=n0]")) await p.click("[data-sc=n0]"); await p.click("[data-sc=n" + n + "]"); if (f) await p.click("[data-sc=" + f + "]"); };
+const manda = async c => { await p.evaluate(c => send(c), c); await p.waitForTimeout(300); };   // comandi dati dal hub: l'app segue la XIAO
+const scegli = async (n, f) => { await p.waitForSelector("#cScelta:not([hidden])"); if (f === "g") await p.click("[data-sc=g]"); else if (f) await manda(n === 2 ? "incl2" : "incl"); };
+await scegli(1); ok(/Escursioni.*accendi la XIAO DX.*Goniometro/.test(await text("#cScelta")), "con un sensore: Escursioni spente, Goniometro acceso");
 await scegli(1); ok(/Goniometro/.test(await text("#cScelta")) && /Escursioni/.test(await text("#cScelta")), "1 sensore: Goniometro / Escursioni");
 ok(/DEMO 87%/.test(await text("#conn")), "barra: DEMO e batteria");
 await shot("menu");
@@ -109,16 +111,16 @@ await p.fill("#svModel", "Pike Precision 2"); await p.fill("#svFaseM", "Termica 
 await p.click("#svSup button[data-x='Flap']");
 await shot("salva");
 await p.click("#svOk");
-ok(/Pike Precision 2 · Termica stretta · Flap/.test(await text("#okX")) && !(await p.isVisible("#okFase")), "messaggio «salvata»; un sensore: niente «altra fase»");
+ok(/Pike Precision 2 · Flap · Termica stretta/.test(await text("#okX")) && !(await p.isVisible("#okFase")), "messaggio «salvata»; un sensore: niente «altra fase»");
 const rows = await p.evaluate(() => window.RZA.rows.map(r => window.RZA.csvRow(r)));
 ok(rows.length === 1, "una riga nell'archivio del telefono");
 const c = (rows[0] || "").split(";");
-ok(c.length === 15 && c[3] === "Pike Precision 2" && c[4] === "Termica stretta" && c[5] === "Flap" && c[6] === "50" && /^12,9\d$/.test(c[7]) && /^12,9\d$/.test(c[8]) && /^-10,[34]\d$/.test(c[10]) && /^angle-\d+$/.test(c[14]),
+ok(c.length === 17 && c[3] === "Pike Precision 2" && c[4] === "Termica stretta" && c[5] === "Flap" && c[6] === "50" && /^12,9\d$/.test(c[7]) && /^12,9\d$/.test(c[8]) && /^-10,[34]\d$/.test(c[10]) && c[14] === "" && /^angle-\d+$/.test(c[16]),
   "riga CSV come il hub + uid: " + rows[0]);
 ok(/^\d\d\/\d\d\/\d{4}$/.test(c[0]) && /^\d\d:\d\d$/.test(c[1]) && c[2] === "", "data, ora; id vuoto per un modello non in elenco");
 await p.click("#okSup");
 ok(await until(() => window.RZA.view === "meas" && window.RZA.V[0] === 6), "Nuova misura: di nuovo la SX");
-await p.click("#back"); await p.click("#back");
+await p.click("#back");
 ok(await until(() => window.RZA.V[0] === 1), "freccia: menu della XIAO");
 await p.click("#back");
 ok(await p.isVisible("#vHome") && /Misura/.test(await text("#hContinue")), "seconda freccia: schermata iniziale, XIAO ancora collegata");
@@ -128,7 +130,7 @@ ok(/Non collegato/.test(await text("#drvSt")) && /Da inviare al Drive: 1/.test(a
 await shot("archivio");
 const [dl] = await Promise.all([p.waitForEvent("download"), p.click("#archExport")]);
 const csv = fs.readFileSync(await dl.path(), "utf8");
-ok(csv.charCodeAt(0) === 0xFEFF && csv.slice(1).startsWith("data;ora;id_modello;modello;fase;superficie;R_mm;max_sx_mm;max_dx_mm;diff_max_mm;min_sx_mm;min_dx_mm;diff_min_mm;zero_dx_sx_mm;uid\r\n") && csv.includes(rows[0] + "\r\n"),
+ok(csv.charCodeAt(0) === 0xFEFF && csv.slice(1).startsWith("data;ora;id_modello;modello;fase;superficie;R_mm;max_sx_mm;max_dx_mm;diff_max_mm;min_sx_mm;min_dx_mm;diff_min_mm;zero_dx_sx_mm;offset_sx_mm;offset_dx_mm;uid\r\n") && csv.includes(rows[0] + "\r\n"),
   "CSV esportato: BOM, intestazione di escursioni_fasi.csv, riga");
 
 console.log("Goniometro, R, parametri");
@@ -164,7 +166,7 @@ console.log("Due sensori (V3.x «Dual sensor»)");
 await goHome(); await p.click("#hContinue"); await p.waitForTimeout(300);
 if (await scr() !== 1) await p.click("#back");
 ok(await until(() => window.RZA.V[0] === 1), "menu della XIAO");
-await scegli(1); await p.click("[data-sc=n0]"); ok(/DX non collegata/.test(await text("#cScelta")), "senza DX: lo dice");
+await scegli(1); ok(/DX non collegata/.test(await text("#cScelta")), "senza DX: lo dice");
 await p.click("#dDx");
 ok(await until(() => window.RZA.V[25] === 1), "XIAO DX finta accesa: valore 25 = 1 (collegata)");
 ok(await until(() => /DX 72%/.test(document.getElementById("cScelta").textContent)), "menu: batteria della DX");
@@ -184,18 +186,14 @@ ok(await until(() => window.RZA.pop === "stab") && /Zero di SX e DX/.test(await 
 ok(await until(() => window.RZA.pop === "dirok"), "zero fatto: finestra della diretta");
 await p.click("#popA");
 ok(await until(() => window.RZA.V[0] === 12 && !window.RZA.pop), "schermata 12 «Diretta»");
-ok(await p.isVisible("#mDual") && await p.isVisible("#dTab") && !(await p.isVisible("#mOne")), "due letture (SX, DX) e tabella Max/min");
-ok(/Registra/.test(await text("#bA")) && /Menu/.test(await text("#bB")), "registrazione col pulsante (predefinita): Registra / Menu");
+ok(await p.isVisible("#mDual") && !(await p.isVisible("#mOne")) && /Scegli/.test(await text("#bA")), "diretta avviata dal hub: due letture, l'app chiede cosa si misura");
 ok(await p.isVisible("#sfBar2"), "diretta: c'è anche la lancetta della DX");
 const stick = async u => { await p.evaluate(u => { window.RZA.fake.stick = u; }, u); await p.waitForTimeout(2600); };
 await stick(1);
-ok(/Verso opposto/.test(await text("#l2")), "alettoni: «Verso opposto» riconosciuto da solo");
-await p.click("#bA"); await p.waitForTimeout(400);
-ok(/\+34,[12]\d/.test(await text("#dXs")) && /−19,[2-4]\d/.test(await text("#dMd")) && /–/.test(await text("#dMs")), "Registra (stick a destra): Max SX e min DX insieme");
-await stick(-1); await p.click("#bA"); await p.waitForTimeout(400);
-ok(/Risultato/.test(await text("#bA")) && /Ripeti/.test(await text("#bB")) && /registrati/.test(await text("#l1")), "Registra (stick a sinistra): tutti e quattro, bottoni Risultato / Ripeti");
-await shot("diretta");
-await stick(0); await p.click("#bA");
+await manda("rec");
+ok(await p.evaluate(() => V[T.HAMAXS] && V[T.HAMIND] && !V[T.HAMINS]), "rec del hub: Max SX e min DX insieme");
+await stick(-1); await manda("rec");
+await stick(0); await manda("dx");
 ok(await until(() => window.RZA.view === "res"), "Risultato");
 await p.waitForTimeout(1300);
 ok(/2 sensori/.test(await text("#vRes h2")) && !(await p.isVisible("#rZbox")), "Risultato «2 sensori», senza riga dello zero DX");
@@ -251,17 +249,17 @@ ok(await until(() => window.RZA.view === "res"), "Torna al confronto: Risultato"
 await p.waitForTimeout(1300);
 ok((await p.getAttribute("#rXf", "class")) === "ok" && (await p.getAttribute("#rNf", "class")) === "ok" && !(await p.isVisible("#rFix")) && !(await p.isVisible("#redM")),
   "Risultato coi valori NUOVI della DX: tutto verde, niente finestra (" + await text("#rXd") + " / " + await text("#rNd") + ")");
-await p.click("#rSave"); await p.selectOption("#svMod", "Pike Precision 2"); await p.fill("#svFaseM", "Normale"); await p.click("#svSup button[data-x='Alettoni']"); await p.click("#svOk"); await p.click("#okFine");
+await p.click("#rSave"); await p.selectOption("#svMod", "Pike Precision 2"); await p.fill("#svFaseM", "Normale"); await p.click("#svSup button[data-x='Alettoni']"); await p.click("#svOk"); await p.waitForSelector("#okM.on"); ok(!(await p.isVisible("#okFasi")), "misura del hub: niente scelta della fase"); await p.click("#okFine");
 { const r = await p.evaluate(() => window.RZA.csvRow(window.RZA.rows[window.RZA.rows.length - 1])).then(x => x.split(";"));
-  ok(r[4] === "Normale" && r[5] === "Alettoni" && /^34,[12]\d$/.test(r[7]) && /^34,[12]\d$/.test(r[8]) && /^-20,[78]\d$/.test(r[11]) && r[13] === "", "Salva dopo la correzione: valori nuovi della DX (" + r.join(";") + ")"); }
+  ok(r[4] === "Normale" && r[5] === "Alettoni" && /^34,[12]\d$/.test(r[7]) && /^34,[12]\d$/.test(r[8]) && /^-20,[78]\d$/.test(r[11]) && r[13] === "" && r[14] === "" && r[15] === "", "Salva dopo la correzione: valori nuovi della DX (" + r.join(";") + ")"); }
 // caso 3: un solo valore rosso (il Max) → basta registrare quello
 await until(() => window.RZA.V[0] === 1);
 await p.evaluate(() => { window.RZA.fake.gain = 0.93; });
 await scegli(2, "e"); await until(() => window.RZA.pop === "dirok"); await p.click("#popA"); await until(() => window.RZA.V[0] === 12 && !window.RZA.pop);
-await stick(-1); await p.click("#bA"); await p.waitForTimeout(300);     // SX min, DX Max (corto: rosso)
+await stick(-1); await manda("rec");     // SX min, DX Max (corto: rosso)
 await p.evaluate(() => { window.RZA.fake.gain = 1; });
-await stick(1); await p.click("#bA"); await p.waitForTimeout(300);      // SX Max, DX min giusto
-await stick(0); await p.click("#bA");
+await stick(1); await manda("rec");      // SX Max, DX min giusto
+await stick(0); await manda("dx");
 ok(await until(() => window.RZA.view === "res"), "secondo Risultato");
 await p.waitForTimeout(1300);
 ok((await p.getAttribute("#rXf", "class")) === "bad" && (await p.getAttribute("#rNf", "class")) === "ok" && await p.isVisible("#redM"), "rosso solo il Max: finestra «Differenze rosse»");
@@ -285,9 +283,7 @@ await p.click("#rail .tab[data-v=meas]"); await p.waitForTimeout(300);
 if (await p.evaluate(() => window.RZA.view) === "res") await p.click("#rMenu"); else if (await scr() !== 1) await p.click("#back");
 ok(await until(() => window.RZA.V[0] === 1 && window.RZA.view === "meas"), "di nuovo il menu della XIAO");
 await scegli(2, "e"); await until(() => window.RZA.pop === "dirok"); await p.click("#popA");
-ok(/Fine adesso/.test(await text("#bA")), "automatica: bottoni Fine adesso / Ricomincia");
 await p.click("#dAuto");
-ok(await until(() => document.querySelectorAll("#dTab .dots i.on").length >= 4, null, 12000), "pallini delle corse uguali");
 ok(await until(() => window.RZA.view === "res", null, 40000), "automatica: la misura si chiude da sola (3 corse uguali)");
 await p.evaluate(() => { window.RZA.fake.auto = false; window.RZA.fake.stick = 0; });
 

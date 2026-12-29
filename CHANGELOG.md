@@ -1,5 +1,10 @@
 # Storia delle modifiche
 
+## V3.7 (29/12/2026)
+- Le misure di RZ Angle possono avere l'offset registrato in ogni fase: offset, su e giù si confrontano direttamente con il progetto. Quelle senza offset continuano a usare «con offset».
+- Le corse in giù si leggono senza segno meno.
+- `angle/` V5.1 PROVA: una scelta sola (Escursioni con 2 sensori, Goniometro con quelli accesi); modello e superficie prima della misura; zero una volta in Normale, poi offset e corse per ogni fase con il progetto accanto.
+
 ## V3.6 (29/12/2026)
 - Le misure di RZ Angle hanno la fase di volo. Quelle vecchie la prendono dal nome («Falco termica» → Falco, Termica), anche se erano già nella scheda.
 - Escursioni: in ogni fase il confronto tiene conto dell'offset di progetto, perché lo zero si fa una volta sola in Normale.
