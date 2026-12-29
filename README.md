@@ -11,7 +11,7 @@ Il template è uguale per tutti: dati generali, baricentro, escursioni, valori d
 |---|---|---|
 | Radio Jeti | `.jsn` | sezioni della radio |
 | Bilancia (RZ Hub) | `misure/bilancia.csv` | baricentro e peso |
-| RZ Angle, RZ Hub | `misure/escursioni.csv` | escursioni |
+| RZ Angle, RZ Hub | `misure/escursioni.csv`, `misure/escursioni_fasi.csv` (con la colonna `fase`) | escursioni |
 | A mano | nell'app | dati generali, foto, manuali, riferimenti, hardware, note |
 
 RZ Ballast Archive non è necessario: serve solo ai modelli con zavorra. Se il nome non è riconosciuto l'app chiede una volta a quale modello appartiene e lo ricorda (`alias`).
@@ -22,6 +22,9 @@ RZ Ballast Archive non è necessario: serve solo ai modelli con zavorra. Se il n
 - Fase 3: misure lette da sole (fatta, V3.5); restano i voli.
 - Da fare: link ai log dei voli. Per ogni modello l'elenco dei suoi voli («RZ Dati/voli»), con il collegamento che li apre in Flight Dashboard.
 
+## Copia di prova di RZ Angle (`angle/`)
+RZ Angle V5.0 PROVA: prima 1 o 2 sensori, poi Goniometro o Escursioni; al salvataggio modello, fase e superficie. È separata da quella in uso (`RZ_Angle`): chiavi `angp_*`, cache `rz-angle-prova-*`, file `misure/escursioni_fasi.csv`. Il ritorno da Google passa dall'indirizzo di RZ Setup, che la riconosce da `state=angle.…`. Il firmware della XIAO non cambia. Prove: `tests/angle.spec.js` e `node tests/angle-run.mjs`. Dopo una modifica aggiornare l'hash della CSP di `angle/index.html`.
+
 ## Più avanti
 - RZ Hub: alzare il limite di 12 modelli (prima va controllata la memoria) e lista a scorrere per sceglierli.
 - Allegare un PDF a un modello (con il collegamento al Drive).
@@ -30,9 +33,9 @@ RZ Ballast Archive non è necessario: serve solo ai modelli con zavorra. Se il n
 ## Dati di una scheda (`setup/<id>.json`)
 `{app:"rz-setup", schema:2, id, name, alias, nata, updatedAt, importedAt, jeti:{…}, misure:{cdg:[…], esc:[…]}, manuale:{nomi, note, controlli, testo, gen, ele, rif, tipo, fasi, servi, righe, cos, doc}, foto, fotop?}`
 - `jeti`: dati del file radio. Ogni importazione lo sostituisce per intero. I numeri di serie non vengono salvati.
-- `misure`: ogni riga una volta sola (`uid`), dalla più recente. `no:true` = esclusa dall'utente.
+- `misure`: ogni riga una volta sola (`uid`), dalla più recente. `no:true` = esclusa dall'utente, `inv:true` = su e giù scambiati dall'utente, `fase` = nome della fase (vuota = Normale). Lo zero è fatto in Normale: nelle altre fasi si confronta con progetto + offset.
 - `manuale.rif` sono i valori di progetto del costruttore, `manuale.cos` i valori costruiti scritti a mano (S/D = sinistra/destra). Se c'è una misura, vale la misura.
-- Fasi di volo: Normale usa le chiavi semplici (`su0`, `giu0`, `po0` = offset, + giù), le altre aggiungono la fase (`su0__vel`, `cos.su0S__vel`). `manuale.fasi` = `{id: nome}` scelte dall'utente; se è vuoto valgono quelle del file radio.
+- Fasi di volo: Normale usa le chiavi semplici (`su0`, `giu0`, `po0` = offset, + su), le altre aggiungono la fase (`su0__vel`, `cos.su0S__vel`). `manuale.fasi` = `{id: nome}` scelte dall'utente; se è vuoto valgono quelle del file radio.
 - `schema` 2 (V3.1): pesi in grammi (`peso`), apertura e superficie in `rif`, direzionale in due voci (`su3`/`giu3`, coda a V `vd`/`vdg`). `converti()` aggiorna le schede più vecchie. `fotop` = foto della pagina Progetto.
 - `manuale`: solo ciò che scrive l'utente. L'importazione non lo tocca mai. Le chiavi seguono la funzione (`servo:257` = Alettone 1), non la posizione.
 - I nomi di comandi e interruttori sono in `radio.nomi` e valgono per tutti i modelli.

@@ -1,5 +1,12 @@
 # Storia delle modifiche
 
+## V3.6 (29/12/2026)
+- Le misure di RZ Angle hanno la fase di volo. Quelle vecchie la prendono dal nome («Falco termica» → Falco, Termica), anche se erano già nella scheda.
+- Escursioni: in ogni fase il confronto tiene conto dell'offset di progetto, perché lo zero si fa una volta sola in Normale.
+- «Scambia ↑ e ↓» per una misura fatta con il verso al contrario, con avviso quando sembra il caso.
+- Butterfly: il costruito si legge dalle misure «Butterfly alettoni / flap / elevatore».
+- `angle/`: copia di prova di RZ Angle V5.0, separata da quella in uso.
+
 ## V3.5 (28/12/2026)
 - Set Up si legge soltanto: progetto, misurato e scostamento, con la provenienza. In alto il riepilogo «da rivedere / da misurare / ok»; un numero giallo segna le fasi con valori da rivedere.
 - «Scrivi a mano» resta come riserva in ogni parte. I valori già scritti sono conservati; se c'è una misura, vale la misura.
