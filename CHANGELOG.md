@@ -1,5 +1,8 @@
 # Storia delle modifiche
 
+## V3.8 (29/12/2026)
+- Set Up, Escursioni: «Azzera misure di RZ Angle» toglie dalla scheda tutte le misure fatte fino a quel momento, su tutti i dispositivi; il file sul Drive non cambia, ma le righe vecchie non rientrano più. Valori di progetto e scritti a mano restano.
+
 ## V3.7 (29/12/2026)
 - `angle/` V5.2 PROVA: a misura finita si apre il Confronto (progetto, SX, DX, differenza); da lì si corregge SX, DX o tutte e due con la differenza dal vivo e si torna al Confronto prima di salvare.
 - Le misure di RZ Angle possono avere l'offset registrato in ogni fase: offset, su e giù si confrontano direttamente con il progetto. Quelle senza offset continuano a usare «con offset».

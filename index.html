@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-URcdtAJjNbPE9235P+OECyCqeYw1mOy7ui6kDjJNqhI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://www.googleapis.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-NZm1ORfVCenu9z+i0/y7BD14Zi24Qi4Hbec8lASOfOw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://www.googleapis.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>RZ Setup</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -191,7 +191,7 @@ table.cf input{max-width:170px}#testo{min-height:50vh}section>.act{max-width:340
 const THEMES={blue:'Blu',light:'Chiaro',dark:'Scuro'};
 let theme='blue';try{const v=localStorage.getItem('rzSetupAspetto');if(THEMES[v])theme=v}catch(e){}
 document.documentElement.dataset.theme=theme;
-const VER='3.7';
+const VER='3.8';
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -337,7 +337,7 @@ function cleanCard(c){c=obj(c);if(!okId(c.id))return null;const m=obj(c.manuale)
   const rif=texts(m.rif),cos=texts(m.cos),gen=texts(m.gen);converti(num(c.schema)||1,gen,rif,cos);
   return {...ignoti(c,CAMPI),app:'rz-setup',schema:2,id:c.id,name:str(c.name)||c.id,alias:[...new Set(arr(c.alias).map(str).filter(Boolean))].slice(0,20),nata:str(c.nata),updatedAt:num(c.updatedAt),importedAt:num(c.importedAt),...(c.solo?{solo:true}:{}),jeti:j,
     foto:typeof c.foto==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(c.foto)?c.foto:'',...(typeof c.fotop==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(c.fotop)?{fotop:c.fotop}:{}),   // fotop = foto della pagina Progetto
-    misure:{cdg:cleanMis(obj(c.misure).cdg,['peso','cdg','ant','post']),esc:cleanMis(obj(c.misure).esc,['r','suS','suD','giuS','giuD','zero','ofS','ofD'])},
+    /* az = momento in cui le misure di RZ Angle sono state azzerate: quelle fatte prima non rientrano, neanche dal Drive */misure:{...(num(obj(c.misure).az)?{az:num(c.misure.az)}:{}),cdg:cleanMis(obj(c.misure).cdg,['peso','cdg','ant','post']),esc:cleanMis(obj(c.misure).esc,['r','suS','suD','giuS','giuD','zero','ofS','ofD']).filter(x=>!vecchia(x,num(obj(c.misure).az)))},
     manuale:{...ignoti(m,CAMPIM),nomi:texts(m.nomi),note:texts(m.note),tipo:cleanTipo(m.tipo),fasi:Object.fromEntries(Object.entries(texts(m.fasi)).filter(([i])=>/^[a-z0-9]{1,30}$/.test(i)).map(([i,n])=>[i,n.slice(0,40)])),cos,servi:texts(m.servi),righe:Object.fromEntries(['gen','rif','ele'].map(g=>[g,arr(obj(m.righe)[g]).filter(x=>x&&(str(x.n)||str(x.v))).slice(0,100).map(x=>({n:str(x.n).slice(0,80),v:str(x.v).slice(0,300)}))])),controlli:/* tolti dalle pagine nella V2.0: i testi già scritti restano nei dati */arr(m.controlli).filter(x=>x&&typeof x.t==='string'&&x.t.trim()).map(x=>({t:x.t.slice(0,500),ok:!!x.ok})),testo:noteLavori(typeof m.testo==='string'?m.testo.slice(0,20000):'',m.lavori),
       gen,rif,ele:oldServi(texts(m.ele)),
       /* manuali: n = nome, u = indirizzo (per i PDF caricati, quello su Google Drive) */doc:arr(m.doc).map(x=>({n:str(obj(x).n),u:typeof obj(x).u==='string'?url(x.u.slice(0,2000)):''})).filter(x=>x.u).slice(0,50)}}}
@@ -354,6 +354,7 @@ function converti(sch,gen,rif,cos){const v=rif.pesokg||gen.pesokg||gen.peso;if(v
 function oldServi(e){if(e.servi){e.altro=(e.altro?e.altro+' · ':'')+'Servi: '+e.servi;delete e.servi}return e}
 /* dalla più recente; senza data in fondo */
 const mTime=x=>{const a=/^(\d\d)\/(\d\d)\/(\d{4})$/.exec(x.data);return a?a[3]+a[2]+a[1]+(x.ora||'').padStart(5,'0'):''};
+const daAngle=x=>{const a=/^angle-(\d{13})/.exec(x.uid);return a?+a[1]:0},vecchia=(x,az)=>!!az&&daAngle(x)>0&&daAngle(x)<=az;   // l’uid di RZ Angle contiene il momento della misura
 function cleanMis(l,f){const s=new Set();return arr(l).filter(x=>x&&typeof x.uid==='string'&&x.uid&&!s.has(x.uid)&&s.add(x.uid)).map(x=>{const o={uid:x.uid.slice(0,200),data:str(x.data),ora:str(x.ora)};if(x.sup)o.sup=str(x.sup);if(x.fase)o.fase=str(x.fase).slice(0,40);if(x.inv)o.inv=true;  /* fase = nome della fase di volo (vuota = Normale); inv = su e giù scambiati dall’utente */
   if(x.no)o.no=true;  /* no = esclusa dall’utente */
   f.forEach(k=>o[k]=typeof x[k]==='number'&&Number.isFinite(x[k])?x[k]:null);return o}).sort((a,b)=>mTime(b).localeCompare(mTime(a)))}
@@ -719,7 +720,7 @@ function parts(k){const R=k.manuale.rif,te=TOLE,FF=fasi(k);let fz=FF.some(x=>x[0
     <h3>Note di progetto</h3><textarea id="rif_libero" data-p="rif.libero" maxlength="2000" aria-label="Note di progetto" placeholder="Campo libero">${esc(R.libero||'')}</textarea>
     <h3>Foto</h3>${k.fotop?fotoBtn(k.fotop,'fotop','Foto del progetto'):'<p class="muted" style="margin:0">Per esempio la tabella del costruttore.</p><button class="act" data-a="pickfotop">Aggiungi foto</button>'}`),
     sec('note','Note','',`<label class="f" for="testo" style="margin-top:0">Scrivi e poi tocca «Salva»</label><textarea id="testo" maxlength="20000">${esc(k.manuale.testo)}</textarea>`)].flat(),
-    setup:[al1(sec('cdg','Baricentro e peso','',tot+bar+cb+manBtn('cdg')+escluse(k,'cdg')+`<div>${appLink('ballast')}</div>`),c1.no),al1(sec('esc','Escursioni','',tot+esc_+escluse(k,'esc')+`<p class="muted" style="margin:12px 0 0">${j?'D/R, Expo e percentuali: file radio'+(j.fileDate?' del '+day(j.fileDate):' '+esc(j.file)):'Manca il file della radio: senza, D/R ed Expo non si confrontano'}.</p><div class="lks">${appLink('angle')}<button class="x" data-a="agg">Aggiorna dalla radio</button></div>`),nE),al1(sec('bfly','Butterfly','',tot+bfly+fuori.filter(s=>s===CR).map(altra).join('')),c2.no),
+    setup:[al1(sec('cdg','Baricentro e peso','',tot+bar+cb+manBtn('cdg')+escluse(k,'cdg')+`<div>${appLink('ballast')}</div>`),c1.no),al1(sec('esc','Escursioni','',tot+esc_+escluse(k,'esc')+`<p class="muted" style="margin:12px 0 0">${j?'D/R, Expo e percentuali: file radio'+(j.fileDate?' del '+day(j.fileDate):' '+esc(j.file)):'Manca il file della radio: senza, D/R ed Expo non si confrontano'}.</p><div class="lks">${appLink('angle')}<button class="x" data-a="agg">Aggiorna dalla radio</button>${k.misure.esc.some(daAngle)?'<button class="x" data-a="azz">Azzera misure di RZ Angle</button>':''}</div>`),nE),al1(sec('bfly','Butterfly','',tot+bfly+fuori.filter(s=>s===CR).map(altra).join('')),c2.no),
     sec('ele','Hardware',contati(k,'ele'),`<p class="muted" style="margin:0 0 8px">I servi seguono il tipo di modello scelto in Progetto.</p>${acs((serviRighe(k).map(([h,F])=>ac('ele:'+h,h,F.some(x=>x.o)?'uscite '+F.filter(x=>x.o).map(x=>x.o).join(', '):'','n',`${F.map(x=>{const own=x.ok&&k.manuale.nomi['servo:'+x.c];return `<div class="srv"><label for="srv_${x.c}">${esc(own||x.l)}<span class="orig">${x.o?'uscita '+x.o+(own&&own!==x.l?' · '+esc(x.l):''):j?'non è nel file radio':''}</span></label><input type="text" id="srv_${x.c}" data-s1="${x.c}" maxlength="120" placeholder="Tipo di servo" value="${esc(k.manuale.servi[x.c]||'')}"></div>`}).join('')}${F.length>1?`<button class="x" tabindex="-1" data-a="copia" data-c="${F.map(x=>x.c).join()}">Copia il primo nelle righe vuote</button>`:''}`)).join('')||'<p class="muted">Scegli il tipo di modello in Progetto, o importa il file della radio.</p>')+ac('ele:comp','Componenti','ricevente, motore, regolatore, batteria…','n',fields('ele',ELE,k.manuale.ele,1,righe(k,'ele'))+piu('ele')))}${serviNascosti(k).length?`<p class="muted">Conservati, di superfici che ora non ci sono: ${esc(serviNascosti(k).join(' · '))}</p>`:''}`)].flat(),
     radio:(j?S2.flatMap(s=>secHtml(s,k)):sec('servi','Radio','','<p class="muted">Da completare: importa il file .jsn della radio.</p>'+imp)).map(x=>x.id==='servi'&&W.length?Object.assign(x,{al:1,h:`<div class="warn" style="margin:0 0 12px"><b>Da controllare</b><ul>${W.map(y=>`<li>${esc(y)}</li>`).join('')}</ul></div>`+x.h}):x)
       .concat(lost.length?sec('lost','Note senza riga nel file','',`<p class="muted">Queste voci non ci sono più nel file Jeti. I tuoi testi sono stati conservati.</p><table><tbody>${lost.map(x=>`<tr><td>${btn(x,k.manuale.nomi[x]||x)}${k.manuale.note[x]?`<span class="nt">${esc(k.manuale.note[x])}</span>`:''}</td></tr>`).join('')}</tbody></table>`):[])}}
@@ -791,7 +792,7 @@ const nomiVeri=id=>{const m=modelOf(id),c=DB.cards[id];return [m&&m.name,c&&c.na
 function conFase(nome){const w=str(nome).split(/[\s·_-]+/).filter(Boolean);if(w.length<2)return null;const f=FRE.find(y=>y[1].test(norm(w[w.length-1])));return f?{nome:w.slice(0,-1).join(' '),fase:FASI[f[0]]}:null}
 /* aggiunge le misure nuove alla scheda e completa la fase di quelle che ci sono già; true se è cambiato qualcosa */
 function aggiungi(c,g){const L=c.misure[g.kind],f=g.kind==='esc'&&!nomiVeri(c.id).includes(norm(g.nome))?conFase(g.nome):null;let n=0;
-  g.righe.forEach(y=>{const z=!y.fase&&f?Object.assign({},y,{fase:f.fase}):y,x=L.find(a=>a.uid===z.uid);if(!x){L.push(z);n++}else{let m=0;if(z.fase&&!x.fase){x.fase=z.fase;m=1}['ofS','ofD'].forEach(q=>{if(typeof z[q]==='number'&&typeof x[q]!=='number'){x[q]=z[q];m=1}});n+=m}});
+  g.righe.forEach(y=>{if(g.kind==='esc'&&vecchia(y,c.misure.az))return;const z=!y.fase&&f?Object.assign({},y,{fase:f.fase}):y,x=L.find(a=>a.uid===z.uid);if(!x){L.push(z);n++}else{let m=0;if(z.fase&&!x.fase){x.fase=z.fase;m=1}['ofS','ofD'].forEach(q=>{if(typeof z[q]==='number'&&typeof x[q]!=='number'){x[q]=z[q];m=1}});n+=m}});
   if(n)c.misure[g.kind]=cleanCard(c).misure[g.kind];return n}
 function guess(name,id){if(id&&(DB.cards[id]||modelOf(id)))return {id,sure:true};
   if(id&&DB.tolti.includes(id))return {id:'!',sure:false,tolto:true};
@@ -917,7 +918,7 @@ async function gdPut(id,name,dir,o){const blob=new Blob([JSON.stringify(o,null,1
 const contenuto=c=>JSON.stringify(Object.assign({},c,{updatedAt:0}),ord);
 function fondi(x,y){const [n,o]=x.updatedAt>=y.updatedAt?[x,y]:[y,x],r=clone(n),N=r.manuale,O=clone(o.manuale);
   if(o.jeti&&(!n.jeti||o.importedAt>n.importedAt)){r.jeti=clone(o.jeti);r.importedAt=o.importedAt}
-  r.foto=n.foto||o.foto;r.fotop=n.fotop||o.fotop;r.nata=n.nata||o.nata;r.alias=n.alias.concat(o.alias);['cdg','esc'].forEach(g=>r.misure[g]=r.misure[g].concat(clone(o.misure[g])));
+  r.foto=n.foto||o.foto;r.fotop=n.fotop||o.fotop;r.nata=n.nata||o.nata;r.alias=n.alias.concat(o.alias);['cdg','esc'].forEach(g=>r.misure[g]=r.misure[g].concat(clone(o.misure[g])));if(n.misure.az||o.misure.az)r.misure.az=Math.max(n.misure.az||0,o.misure.az||0);
   ['nomi','note','tipo','fasi','cos','servi','gen','rif','ele'].forEach(g=>N[g]=Object.assign({},O[g],N[g]));['gen','rif','ele'].forEach(g=>N.righe[g]=N.righe[g].concat(O.righe[g].filter(a=>!N.righe[g].some(b=>norm(b.n)===norm(a.n)))));
   if(!N.testo.includes(O.testo))N.testo=O.testo.includes(N.testo)?O.testo:N.testo+'\n\n'+O.testo;if(!N.controlli.length)N.controlli=O.controlli;N.doc=N.doc.concat(O.doc.filter(a=>!N.doc.some(b=>b.u===a.u)));
   const c=cleanCard(r);if(contenuto(c)!==contenuto(n))c.updatedAt=Math.max(Date.now(),n.updatedAt+1);return c}
@@ -927,11 +928,13 @@ function ricevi(id,o){o=obj(o);if(o.id!==id)return true;const L=DB.cards[id],s=g
     if(a){delete DB.cards[id];if(s!==L.updatedAt){const c=clone(L);c.id=a;DB.cards[a]=DB.cards[a]?fondi(DB.cards[a],c):c}}
     else if(L.updatedAt>t&&s!==L.updatedAt){delete gd.st[id];return true}else delete DB.cards[id];
     DB.via[id]={t,...(a?{a}:{}),s:1};return true}
-  const c=cleanCard(o);if(!c)return true;
+  let c=cleanCard(o);if(!c)return true;
   if(!L&&v){if(c.updatedAt!==s&&v.a){c.id=v.a;DB.cards[v.a]=DB.cards[v.a]?fondi(DB.cards[v.a],c):c}else if(c.updatedAt!==s&&c.updatedAt>v.t){DB.cards[id]=c;gd.st[id]=c.updatedAt;return true}
     delete v.s;return true}
   /* scheda scritta da una versione che non conosceva i manuali: quelli già qui restano */
   if(L&&L.manuale.doc.length&&!Array.isArray(obj(o.manuale).doc)){c.manuale.doc=clone(L.manuale.doc);c.updatedAt=Math.max(Date.now(),t+1)}
+  /* l’azzeramento delle misure non si perde, neanche se la scheda torna da una versione che non lo conosce */
+  if(L&&(L.misure.az||0)>(c.misure.az||0)){c.misure.az=L.misure.az;c=cleanCard(c);c.updatedAt=Math.max(Date.now(),t+1)}
   if(!L||(s===L.updatedAt&&t!==s))DB.cards[id]=c;else if(t!==L.updatedAt?t!==s:contenuto(c)!==contenuto(L))DB.cards[id]=fondi(L,c);
   gd.st[id]=t;return true}
 function gdSoon(){if(!gd.on)return;clearTimeout(gdT);gdT=setTimeout(()=>{if(gdOk())gdSync(false);else gdShow()},4000)}
@@ -1011,6 +1014,8 @@ function azione(D){
     azioni,apri:()=>{const i=ultimo();if(i){tab='modello';sub.modello='gen';go(i)}},vaigen:()=>{tab='modello';sub.modello='gen';page(cur);scrollTo(0,0)},fotodlg:()=>fotoDlg(D.v),doc:()=>docDlg(D.i),dodoc:()=>doDoc(D.i),pickdoc:pickDoc,deldoc:()=>{const c=card();c.manuale.doc.splice(+D.i,1);touch(c);$('dlg').close();refresh()},
     riga:()=>rigaDlg(D.g,D.i),doriga:()=>doRiga(D.g,D.i),delriga:()=>{const c=card();c.manuale.righe[D.g].splice(+D.i,1);touch(c);$('dlg').close();refresh()},
     copia:()=>{const C=D.c.split(','),c=card(),S=c.manuale.servi,v=S[C[0]];if(!v)return toast('Scrivi prima il servo nella prima riga.');C.forEach(x=>{if(!S[x])S[x]=v});touch(c);refresh()},
+    azz:()=>{const n=card().misure.esc.filter(daAngle).length;dlg(`<h2>Azzerare le misure di RZ Angle?</h2><p>«${esc(cardName(card()))}»: ${n===1?'si toglie 1 misura':'si tolgono '+n+' misure'} di escursioni e butterfly, anche dagli altri dispositivi. I valori di progetto e quelli scritti a mano restano.</p><button class="act danger" data-a="doazz">Azzera</button><button class="act" data-a="close">Annulla</button>`)},
+    doazz:()=>{const t=Date.now(),L=[DB.cards[cur],B&&B.id===cur?B.c:null].filter(Boolean);L.forEach(c=>{c.misure.az=t;c.misure.esc=c.misure.esc.filter(x=>!vecchia(x,t))});const c=DB.cards[cur];if(c)c.updatedAt=Math.max(t,c.updatedAt+1);if(B)tieni();$('dlg').close();if(save())toast('Misure di RZ Angle azzerate.');refresh()},
     delcard:()=>dlg('<h2>Eliminare la scheda?</h2><p>Si perdono i dati importati, le misure, la foto e le note di questo modello'+(gd.on?', anche sugli altri dispositivi collegati al Drive':' su questo dispositivo')+'. Il file Jeti e l’elenco dei modelli delle altre app non vengono toccati.</p><div class="two"><button class="act pri" data-a="close">Annulla</button><button class="act danger" data-a="dodel">Elimina</button></div>'),
     abbina,dcol:gdConnect,dcoldoc:()=>{gd.dopo=cur;gdConnect()},dsync:()=>gdSync(true),dradio:gdRadio,doff:()=>{gd={};gdSave();refresh()},dnuovi:nuoviOk,nonsolo:()=>{const c=DB.cards[cur];delete c.solo;touch(c);gd.on?gdSync(true):toast('Fatto. Si aggiunge al prossimo collegamento con il Drive.')},
     dodel:()=>{DB.via[cur]={t:Math.max(Date.now(),DB.cards[cur].updatedAt+1)};delete DB.cards[cur];save();$('dlg').close();go(null)}}[D.a]||(()=>{}))()}
