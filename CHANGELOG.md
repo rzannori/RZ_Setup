@@ -1,6 +1,8 @@
 # Storia delle modifiche
 
 ## V3.8 (29/12/2026)
+- Corse con il segno fisso: + in su e − in giù, in Progetto, Set Up e RZ Angle (`angle/` V5.3 PROVA). Non per direzionale e butterfly. Nei dati il numero resta senza segno.
+- Misure con un decimale solo a schermo, nelle due app; nei file restano i centesimi.
 - Set Up, Escursioni: «Azzera misure di RZ Angle» toglie dalla scheda tutte le misure fatte fino a quel momento, su tutti i dispositivi; il file sul Drive non cambia, ma le righe vecchie non rientrano più. Valori di progetto e scritti a mano restano.
 
 ## V3.7 (29/12/2026)

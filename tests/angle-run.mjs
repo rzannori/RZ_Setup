@@ -70,11 +70,11 @@ await p.click("#popA");
 ok(await until(() => !window.RZA.pop && window.RZA.V[0] === 7), "registrazione SX");
 ok(/Max: da registrare/.test(await text("#l1")) && /Registra Max/.test(await text("#bA")), "prima si registra il Max");
 await surf(15); await p.click("#bA"); await p.waitForTimeout(400);
-ok(/Max 12,9\d mm/.test(await text("#l1")) && /Registra min/.test(await text("#bA")), "Max SX 12,94 mm (R 50, 15°), poi il min");
-ok(/\+12,9\d/.test(await text("#mBig")), "lettura grande col segno: " + await text("#mBig"));
+ok(/Max 12,[89] mm/.test(await text("#l1")) && /Registra min/.test(await text("#bA")), "Max SX 12,94 mm (R 50, 15°), poi il min");
+ok(/\+12,9/.test(await text("#mBig")), "lettura grande col segno: " + await text("#mBig"));
 { const st = await p.getAttribute("#sfBar", "style"); ok(/rotate\(-1[45]/.test(st), "quadrante: superficie in su (+15°) = lancetta in alto (" + st + ")"); }
 await surf(-12); await p.click("#bA"); await p.waitForTimeout(400);
-ok(/min −10,[34]\d mm/.test(await text("#l2")) && /Avanti/.test(await text("#bA")) && /Ripeti/.test(await text("#bB")), "min SX ≈ −10,40: bottoni Avanti / Ripeti");
+ok(/min −10,[34] mm/.test(await text("#l2")) && /Avanti/.test(await text("#bA")) && /Ripeti/.test(await text("#bB")), "min SX ≈ −10,40: bottoni Avanti / Ripeti");
 await shot("rec-sx");
 await surf(0); await p.click("#bA");
 ok(await until(() => window.RZA.pop === "sxok"), "finestra «Escursione SX registrata»");
@@ -90,8 +90,8 @@ ok(await until(() => window.RZA.pop === "zerook", null, 6000), "zero DX portato 
 await p.click("#popA");
 ok(await until(() => window.RZA.V[0] === 10 && !window.RZA.pop), "confronto DX");
 await surf(1.3 + 15); await p.click("#bA"); await p.waitForTimeout(400);
-ok(/Max SX 12,9\d DX 12,9\d/.test(await text("#l1")) && (await p.getAttribute("#l1", "class")) === "ok", "Max DX col segno della SX, verde");
-ok(/^\+12,9\d$/.test(await text("#mBig")), "DX: lettura grande col segno della SX (XIAO girata): " + await text("#mBig"));
+ok(/Max SX 12,9 DX 12,9/.test(await text("#l1")) && (await p.getAttribute("#l1", "class")) === "ok", "Max DX col segno della SX, verde");
+ok(/^\+12,9$/.test(await text("#mBig")), "DX: lettura grande col segno della SX (XIAO girata): " + await text("#mBig"));
 await surf(1.3 - 9); await p.click("#bA"); await p.waitForTimeout(400);
 ok((await p.getAttribute("#l2", "class")) === "bad", "min DX diverso dalla SX: rosso");
 ok(/Risultato/.test(await text("#bA")), "con Max e min: bottone Risultato");
@@ -99,7 +99,7 @@ await shot("cmp-dx");
 await p.click("#bA");
 ok(await until(() => window.RZA.view === "res"), "pagina Risultato");
 await p.waitForTimeout(1800);                                     // i numeri «salgono» (animazione come Flight Dashboard)
-ok(/\+12,9\d/.test(await text("#rXs")) && /−10,[34]\d/.test(await text("#rNs")), "tabella: SX");
+ok(/\+12,9/.test(await text("#rXs")) && /−10,[34]/.test(await text("#rNs")), "tabella: SX");
 ok((await p.getAttribute("#rXf", "class")) === "ok" && (await p.getAttribute("#rNf", "class")) === "bad", "differenze: Max verde, min rosso");
 await shot("risultato");
 
@@ -141,7 +141,7 @@ ok(await until(() => window.RZA.pop === "goniook"), "Goniometro: zero calcolato"
 ok(await until(() => !window.RZA.pop, null, 4000), "la finestra si chiude da sola");
 await p.fill("#mR", "100"); await p.press("#mR", "Enter");
 ok(await until(() => window.RZA.V[2] === 100), "R 100 mm mandata alla XIAO (setr)");
-await surf(10); ok(/\+17,3\d/.test(await text("#mBig")) && /10,0°/.test(await text("#mDeg")), "mm e gradi con R 100: " + await text("#mBig") + " " + await text("#mDeg"));
+await surf(10); ok(/\+17,[34]/.test(await text("#mBig")) && /10,0°/.test(await text("#mDeg")), "mm e gradi con R 100: " + await text("#mBig") + " " + await text("#mDeg"));
 await shot("goniometro");
 await goHome(); await p.click("#hSetup");
 ok(await p.isVisible("#rail .tab[data-v=setup][aria-selected=true]"), "barra dei pomelli: Set up acceso");
@@ -177,7 +177,7 @@ await p.evaluate(() => { window.RZA.fake.stick = 1; }); await p.waitForTimeout(1
 ok(await p.isVisible("#dials2") && !(await p.isVisible("#surf")) && await p.isVisible("#mDual"), "Goniometro con la DX: due quadranti e due letture");
 { const tl = await p.getAttribute("#sfBar_L", "transform"), tr = await p.getAttribute("#sfBar_R", "transform");
   ok(/rotate\(-(19|20)\./.test(tl) && /rotate\((11|12)\./.test(tr), "lancette: SX su 20°, DX giù 12° (alettoni) (" + tl + " / " + tr + ")"); }
-ok(/\+34,[12]\d/.test(await text("#dNs")) && /20,0°/.test(await text("#dGs")), "SX: mm e gradi (" + await text("#mDual") + ")");
+ok(/\+34,[12]/.test(await text("#dNs")) && /20,0°/.test(await text("#dGs")), "SX: mm e gradi (" + await text("#mDual") + ")");
 await shot("goniometro-2");
 await p.evaluate(() => { window.RZA.fake.stick = 0; }); await p.click("#bB");
 ok(await until(() => window.RZA.V[0] === 1), "di nuovo il menu");
@@ -197,7 +197,7 @@ await stick(0); await manda("dx");
 ok(await until(() => window.RZA.view === "res"), "Risultato");
 await p.waitForTimeout(1300);
 ok(/2 sensori/.test(await text("#vRes h2")) && !(await p.isVisible("#rZbox")), "Risultato «2 sensori», senza riga dello zero DX");
-ok(/\+34,[12]\d/.test(await text("#rXs")) && /\+31,[89]\d|\+32,0\d/.test(await text("#rXd")) && (await p.getAttribute("#rXf", "class")) === "bad",
+ok(/\+34,[12]/.test(await text("#rXs")) && /\+31,[89]|\+32,[01]/.test(await text("#rXd")) && (await p.getAttribute("#rXf", "class")) === "bad",
   "Max SX 34,2 / DX 93 % = 31,9 mm (R 100): differenza rossa (" + await text("#rXs") + " / " + await text("#rXd") + ")");
 // V4.0: finestra «Differenze rosse» con la tabella
 ok(await p.isVisible("#redM") && /Differenze rosse/.test(await text("#redT")) && (await p.getAttribute("#qXf", "class")) === "bad" && (await p.getAttribute("#qNf", "class")) === "bad",
@@ -220,7 +220,7 @@ ok(/Regola il rosso e Registra/.test(await text("#l1")) && /Registra/.test(await
 await p.click("#bA"); await p.waitForTimeout(300);
 ok((await cls("#dXd")) === "gr" && /Annulla/.test(await text("#bB")), "Registra al neutro: non registra niente");
 await stick(-1);   // alettoni: stick a sinistra = DX in su (Max)
-ok(/Max: differenza −[01],\d\d mm/.test(await text("#l1")) && (await cls("#l1")) === "bad", "a fondo corsa: «Max: differenza» rossa dal vivo (" + await text("#l1") + ")");
+ok(/Max: differenza −[01],\d mm/.test(await text("#l1")) && (await cls("#l1")) === "bad", "a fondo corsa: «Max: differenza» rossa dal vivo (" + await text("#l1") + ")");
 await p.click("#bA"); await p.waitForTimeout(300);
 ok((await cls("#dXd")) === "" && (await cls("#dXf")) === "bad" && /Registra/.test(await text("#bA")) && /Ripeti/.test(await text("#bB")), "valore registrato ancora rosso: DX bianca, resta «Registra», «Ripeti»");
 await stick(0);
@@ -230,7 +230,7 @@ ok((await cls("#dXd")) === "gr" && /Annulla/.test(await text("#bB")), "Ripeti: v
 await p.click("#bB");
 ok(await until(() => window.RZA.view === "res"), "Annulla: di nuovo il Risultato");
 await p.waitForTimeout(1300);
-ok(/\+31,[89]\d|\+32,0\d/.test(await text("#rXd")) && (await p.getAttribute("#rXf", "class")) === "bad", "Annulla: il Risultato è com'era (" + await text("#rXd") + ")");
+ok(/\+31,[89]|\+32,[01]/.test(await text("#rXd")) && (await p.getAttribute("#rXf", "class")) === "bad", "Annulla: il Risultato è com'era (" + await text("#rXd") + ")");
 ok(await p.isVisible("#redM"), "ancora rosso: la finestra «Differenze rosse» si riapre");
 // caso 2: Max e min rossi → «Torna al confronto» solo dopo averli sistemati tutti e due
 await p.click("#redB"); ok(/Quale lato/.test(await text("#redT")) && /Correggi SX/.test(await text("#redA")) && /Correggi DX/.test(await text("#redB")), "Correggi → scelta del lato");

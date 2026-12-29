@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-NZm1ORfVCenu9z+i0/y7BD14Zi24Qi4Hbec8lASOfOw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://www.googleapis.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-uUCDXVYdBuFRcC0t/pC07rtGWRxanbY+q5VEFyfgQHw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://www.googleapis.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>RZ Setup</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -257,6 +257,9 @@ const FASI={norm:'Normale',vel:'Velocità',ter:'Termica',dec:'Decollo',att:'Atte
 const FRE=[['norm',/^(NORM|STAND)/],['vel',/^(VEL|SPEED)/],['ter',/^(TERM|THERM)/],['att',/^(ATT|LAND)/],['dec',/^(DEC|LAN|LAUNCH)/],['acr',/^ACRO/]];
 /* offset: il + si vede sempre */
 const segno=v=>v&&dec(v)>0&&!/^\s*\+/.test(v)?'+'+v:v||'';
+/* corse: il segno è fisso, + in su e − in giù (non per il direzionale). Nei dati resta il numero senza segno */
+const nudo=v=>String(v||'').trim().replace(/^[+\-−]\s*/,''),conS=(v,s)=>!s?v||'':(dec(nudo(v))?s<0?'−':'+':'')+nudo(v),/* misure in mm: si vede un decimale solo, nei dati resta il valore completo */d1=v=>v===null||v===undefined?null:(v<0?-1:1)*Math.round(Math.abs(v)*10)/10,misS=(v,s)=>{const x=d1(v);return x===null?'–':(x*(s||1)<0?'−':x&&s?'+':'')+Math.abs(x).toFixed(1).replace('.',',')},
+  haSegno=n=>n!==3&&n!=='vd'&&n!=='aer',CORSA=/^(rif|cos)\.(su|giu)(0|1|2|4|ae|ai|fe|fi)(S|D)?(__|$)/;
 const conF=(q,f)=>f==='norm'?q:q+'__'+f,fDi=q=>(/__([a-z0-9]+)$/.exec(q)||[0,'norm'])[1];
 const fId=(l,usate)=>{const n=norm(l),x=FRE.find(y=>y[1].test(n));if(x&&!usate[x[0]])return x[0];const c=n.toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,20);return c?'c'+c:''};
 /* fase di una misura -> id; senza fase vale Normale */
@@ -302,10 +305,10 @@ function rifCampi(k){const T=tipo(k),R=k.manuale.rif,G=[];
   const old=F.flatMap(([f,n])=>ALL.filter(x=>!on.has(x[0])&&R[conF(x[0],f)]).map(x=>[conF(x[0],f),x[1]+(f==='norm'?'':', '+n)]));if(old.length)G.push([VECCHI,old]);return G}
 /* fasi tolte dall'elenco che hanno ancora valori */
 const fNascoste=k=>{const F=fasi(k).map(x=>x[0]);return [...fScritte(k)].filter(i=>!F.includes(i)).map(i=>FASI[i]||i.slice(1))};
-function matHtml(k){const R=k.manuale.rif,F=fasi(k),I=(q,l,[f,n],o)=>{const c=conF(q,f);return `<input type="text" id="rif_${c}" data-p="rif.${c}" maxlength="20"${/^(po|dr|ex)/.test(q)?'':' inputmode="decimal"'}${o?' data-opt="1"':''} aria-label="${esc(l+', '+n)}" value="${esc(q.startsWith('po')?segno(R[c]):R[c]||'')}">`};
+function matHtml(k){const R=k.manuale.rif,F=fasi(k),I=(q,l,[f,n],o)=>{const c=conF(q,f);return `<input type="text" id="rif_${c}" data-p="rif.${c}" maxlength="20"${/^(po|dr|ex)/.test(q)?'':' inputmode="decimal"'}${o?' data-opt="1"':''} aria-label="${esc(l+', '+n)}" value="${esc(q.startsWith('po')?segno(R[c]):CORSA.test('rif.'+c)?nudo(R[c]):R[c]||'')}">`};
   const tb=h=>`<div class="tw mx"><table><thead><tr><th scope="col"></th>${F.map(x=>`<th scope="col">${esc(x[1])}</th>`).join('')}</tr></thead><tbody>${h}</tbody></table></div>`,una=(q,l,s,o)=>`<tr><th scope="row">${l}</th>${F.map(f=>`<td>${I(q,s,f,o)}</td>`).join('')}</tr>`,
-    due=(l,s,V)=>`<tr class="c"><th scope="row">${l}</th>${F.map(f=>`<td><div class="du">${V.map(v=>`<span class="ar" aria-hidden="true">${v[1]}</span>`).join('')}${V.map(v=>I(v[0],s+' '+v[2],f)).join('')}</div></td>`).join('')}</tr>`,sm=V=>V.some(v=>R[v[0]])?V.map(v=>v[1]+' '+(R[v[0]]||'–')).join(' · ')+' mm':'';
-  return acs(matrice(k).map(([l,n])=>{const [a,b,p]=chiavi(n),V=n===3?[[a,'←','a sinistra'],[b,'→','a destra']]:[[a,'↑','su'],[b,'↓','giù']];
+    due=(l,s,V)=>`<tr class="c"><th scope="row">${l}</th>${F.map(f=>`<td><div class="du">${V.map(v=>`<span class="ar" aria-hidden="true">${v[1]}${v[3]?` <b>${v[3]<0?'−':'+'}</b>`:''}</span>`).join('')}${V.map(v=>I(v[0],s+' '+v[2],f)).join('')}</div></td>`).join('')}</tr>`,sm=V=>V.some(v=>R[v[0]])?V.map(v=>v[1]+' '+(conS(R[v[0]],v[3])||'–')).join(' · ')+' mm':'';
+  return acs(matrice(k).map(([l,n])=>{const [a,b,p]=chiavi(n),V=n===3?[[a,'←','a sinistra'],[b,'→','a destra']]:[[a,'↑','su',haSegno(n)?1:0],[b,'↓','giù',haSegno(n)?-1:0]];
     return ac('rif:'+n,l,sm(V),'n',tb((p?una(p,'Offset ± (mm)',l+' offset'):'')+due('Corsa (mm)',l,V)+una('dr'+n,'D/R (%)',l+' D/R',1)+una('ex'+n,'Expo (%)',l+' Expo',1)))}).join('')+rifCampi(k).map(([h,F])=>ac('rif:'+h,h,'','n',fields('rif',F,R,1))).join(''),'una')
     +`<h3>Miscelazioni</h3><p class="muted" style="margin:0 0 8px">Quanto si muove la superficie comandata, in mm, a fondo corsa. Compila solo quelle che servono.</p><div class="acs una">${miscele(k).map(m=>ac('mix:'+m[0],m[1],sm(m[4]),'f',tb(due('Corsa (mm)',m[1],m[4].map(v=>[v[0],v[1],v[2]||({'↑':'su','↓':'giù','←':'a sinistra','→':'a destra'})[v[1]]])))+(m[0]==='mef'?'<p class="muted" style="margin:0">Flap ↓ cabrando, ↑ picchiando.</p>':''))).join('')}</div>`}
 const VECCHI='Altri valori già scritti';
@@ -639,11 +642,11 @@ const piu=g=>`<button class="act" data-a="riga" data-g="${g}">+ Aggiungi riga</b
 const contati=(k,g)=>{const M=k.manuale,n=Object.values(M[g]).filter(Boolean).length+M.righe[g].filter(x=>x.v).length+(g==='ele'?serviLista(k).filter(x=>M.servi[x.c]).length:0);return n?n+(n===1?' compilato':' compilati'):'da completare'};
 const url=s=>{s=String(s||'').trim();if(!s)return '';try{const u=new URL(/^[a-z][a-z0-9+.-]*:/i.test(s)?s:'https://'+s);return /^https?:$/.test(u.protocol)&&u.hostname.includes('.')?u.href:''}catch(e){return ''}};
 const sito=k=>{const u=url(k.manuale.gen.link);return u?`<a class="lnk" href="${esc(u)}" target="_blank" rel="noopener noreferrer">Apri il sito del costruttore</a>`:''};
-/* differenza tra costruito e progetto. Tipi: abs = corsa (il segno non conta), seg = con segno, cdg, peso */
+/* differenza tra costruito e progetto. Tipi: abs = corsa (il segno non conta), cor = corsa misurata (positiva se va dalla parte giusta), seg = con segno, cdg, peso */
 const giu3=x=>Math.round(x*1000)/1000;
 const perc=v=>{const a=String(v??'').replace(/%/g,'').split('/').map(dec);return !a.length||a.length>2||a.includes(null)?null:a.length===1?[a[0],a[0]]:a};
 function diffe(v,rif,tol,m){if(m==='pct'){const a=perc(v),b=perc(rif);return !a||!b?['','']:a.join()===b.join()?['ok','✓ uguale']:['fuori','! diverso']}
-  const x=m==='peso'?gr(rif):dec(rif);if(m==='peso')v=gr(v);if(v===null||x===null)return ['',''];const d=giu3(m==='abs'?Math.abs(v)-Math.abs(x):v-x);
+  const x=m==='peso'?gr(rif):dec(rif);if(m==='peso')v=gr(v);if(v===null||x===null)return ['',''];if(/^(abs|cor|seg)$/.test(m))v=d1(v);const d=(m==='cdg'||m==='peso'?giu3:d1)(m==='abs'?Math.abs(v)-Math.abs(x):v-x);
   const s=d===0?'uguale':(d>0?'+':'−')+it(Math.abs(d),undefined)+(m==='peso'?' g':' mm')+(m==='cdg'?d>0?' più indietro':' più avanti':'');
   if(tol===null||m==='peso')return ['',s];
   const ok=Math.abs(d)<=Math.abs(tol)+1e-9;return ok?['ok','✓ '+s]:['fuori','! '+s]}
@@ -653,9 +656,10 @@ const prog=(v,u)=>v?`<span class="pg">${esc(v)}${u||''}</span>`:'<span class="mu
 /* Set Up si legge soltanto. «Scrivi a mano» apre le caselle di un blocco, per ciò che bilancia, RZ Angle e radio non dicono */
 let MAN=new Set(),inMano=false;
 const manBtn=q=>`<button class="x mano" data-a="mano" data-v="${q}" aria-pressed="${MAN.has(q)}">${MAN.has(q)?'Chiudi le caselle':'Scrivi a mano'}</button>`;
-const cella=(k,v,key,rif,tol,m,nome)=>{const a=k.manuale.cos[key],u=m==='peso'?' g':m==='pct'?'%':' mm';return v!==null&&v!==undefined?`<td><b>${fmt(v)}${u}</b>${dfHtml(v,rif,tol,m)}${a?`<span class="orig">a mano: ${esc(a)}</span>`:''}</td>`
-  :inMano?`<td><input type="text" id="cos_${key}" data-p="cos.${key}" maxlength="20"${m==='seg'||m==='pct'?'':' inputmode="decimal"'} aria-label="${esc(nome)}, costruito" value="${esc(m==='seg'?segno(a):a||'')}">${dfHtml(m==='pct'?a:dec(a),rif,tol,m,key)}</td>`
-  :a?`<td><b class="vh">${esc(m==='seg'?segno(a):a)}${u}</b>${dfHtml(m==='pct'?a:dec(a),rif,tol,m)}<span class="orig">a mano</span></td>`
+const cella=(k,v,key,rif,tol,m,nome,s=0)=>{   /* s = segno della corsa: +1 su, −1 giù. La differenza resta «quanto più lunga o più corta» */
+  const a=k.manuale.cos[key],u=m==='peso'?' g':m==='pct'?'%':' mm';return v!==null&&v!==undefined?`<td><b>${m==='cdg'||m==='peso'?fmt(v):misS(v,m==='seg'?1:s)}${u}</b>${dfHtml(v,rif,tol,s?'cor':m)}${a?`<span class="orig">a mano: ${esc(conS(a,s))}</span>`:''}</td>`
+  :inMano?`<td><input type="text" id="cos_${key}" data-p="cos.${key}" maxlength="20"${m==='seg'||m==='pct'?'':' inputmode="decimal"'} aria-label="${esc(nome)}, costruito" value="${esc(m==='seg'?segno(a):s?nudo(a):a||'')}">${dfHtml(m==='pct'?a:dec(a),rif,tol,m,key)}</td>`
+  :a?`<td><b class="vh">${esc(m==='seg'?segno(a):conS(a,s))}${u}</b>${dfHtml(m==='pct'?a:dec(a),rif,tol,m)}<span class="orig">a mano</span></td>`
   :rif?'<td><span class="dm" data-q>da misurare</span></td>':'<td><span class="dm">–</span></td>'};
 /* conta gli esiti in un pezzo di pagina */
 const conta=h=>{h=h.split(LEG).join('');const n=x=>(h.match(x)||[]).length;return {no:n(/class="df fuori"/g),ok:n(/class="df ok"/g),man:h.split('<details class="ac"').filter(x=>/class="dm" data-q|data-r="[^"]+"[^>]*><\/span>/.test(x)).length}};   // «da misurare» conta le superfici, non le singole caselle
@@ -667,7 +671,7 @@ function superfici(k,f){const T=tipo(k),L=matrice(k).map(([l,n])=>[l,n,n===0?T.a
   if(f==='norm'&&rifCampi(k).some(g=>g[0]==='Aerofreni'))L.push(['Aerofreni','aer',1]);return L}
 let faseOn='norm';
 const noBtn=(g,x)=>`<button class="x" data-a="excl" data-g="${g}" data-u="${esc(x.uid)}">${x.no?'Riammetti':'Escludi misura'}</button>`;
-const escluse=(k,g)=>{const L=k.misure[g].filter(x=>x.no);return L.length?`<details class="old"><summary>Misure escluse (${L.length})</summary>${L.map(x=>`<div class="chk"><span class="g">${g==='cdg'?fmt(x.cdg)+' mm, '+fmt(x.peso)+' g':esc(x.sup||'Superficie')+', ↑ '+fmt(x.suS)+' / '+fmt(x.suD)+' mm'}<span class="orig">${esc(quando(x))}</span></span>${noBtn(g,x)}</div>`).join('')}</details>`:''};
+const escluse=(k,g)=>{const L=k.misure[g].filter(x=>x.no);return L.length?`<details class="old"><summary>Misure escluse (${L.length})</summary>${L.map(x=>`<div class="chk"><span class="g">${g==='cdg'?fmt(x.cdg)+' mm, '+fmt(x.peso)+' g':esc(x.sup||'Superficie')+', ↑ '+misS(x.suS)+' / '+misS(x.suD)+' mm'}<span class="orig">${esc(quando(x))}</span></span>${noBtn(g,x)}</div>`).join('')}</details>`:''};
 const neg=v=>v===null||v===undefined?null:-v;
 /* nomi delle misure in butterfly, come li scrive RZ Angle */
 const BN={ba:'Butterfly alettoni',bae:'Butterfly alettoni esterni',bai:'Butterfly alettoni interni',bf:'Butterfly flap',bfe:'Butterfly flap esterni',bfi:'Butterfly flap interni',be:'Butterfly elevatore'},BNI=Object.values(BN);
@@ -679,21 +683,21 @@ function parts(k){const R=k.manuale.rif,te=TOLE,FF=fasi(k);let fz=FF.some(x=>x[0
   const FR=(s,l)=>`<span class="u" role="img" aria-label="${l}">${s}</span> (mm)`;
   /* corse contate dall'offset registrato (senza offset: dallo zero di Normale), sempre positive se vanno nel verso giusto */
   const meno=(a,b)=>a===null||a===undefined?null:giu3(a-(b||0)),su=(x,l)=>meno(x['su'+l],x['of'+l]),giu=(x,l)=>neg(meno(x['giu'+l],x['of'+l])),conO=x=>x.ofS!==null&&x.ofS!==undefined||x.ofD!==null&&x.ofD!==undefined;
-  const row=x=>`${conO(x)?`<tr><td>Offset ± (mm)</td><td>${fmt(x.ofS)}</td><td>${fmt(x.ofD)}</td></tr>`:''}<tr><td>${FR('↑','Su')}</td><td>${fmt(su(x,'S'))}</td><td>${fmt(su(x,'D'))}</td></tr><tr><td>${FR('↓','Giù')}</td><td>${fmt(giu(x,'S'))}</td><td>${fmt(giu(x,'D'))}</td></tr>`;
+  const row=(x,z=/Timone|direzionale/i.test(x.sup||'')?0:1)=>`${conO(x)?`<tr><td>Offset ± (mm)</td><td>${misS(x.ofS,1)}</td><td>${misS(x.ofD,1)}</td></tr>`:''}<tr><td>${FR('↑','Su')}</td><td>${misS(su(x,'S'),z)}</td><td>${misS(su(x,'D'),z)}</td></tr><tr><td>${FR('↓','Giù')}</td><td>${misS(giu(x,'S'),-z)}</td><td>${misS(giu(x,'D'),-z)}</td></tr>`;
   /* misure di una superficie: la più recente si confronta col progetto, le altre restano nello storico */
   const mis=s=>E.filter(x=>(x.sup||'Superficie')===s&&fMis(x.fase,FO)===fz),sotto=L=>L.length?`<p class="muted" style="margin:4px 0 0">${esc(quando(L[0]))}${L[0].r!==null?' · raggio '+fmt(L[0].r)+' mm':''} ${noBtn('esc',L[0])} <button class="x" data-a="scambia" data-u="${esc(L[0].uid)}">Scambia ↑ e ↓</button></p>${L.length>1?`<details class="old"><summary>Misure precedenti (${L.length-1})</summary>${L.slice(1).map(y=>`<p class="muted" style="margin:8px 0 0">${esc(quando(y))}</p><table class="st"><tbody>${row(y)}</tbody></table>`).join('')}</details>`:''}`:'';
   /* lo zero si fa una volta sola, in Normale: nelle altre fasi la corsa misurata contiene l'offset (+ = su). Si confronta con progetto + offset */
   const j0=k.jeti,SF=superfici(k,fz),blocco=([tit,n,due,sup])=>{inMano=MAN.has('esc:'+n);const L=sup?mis(sup):[],x=L[0]||{},ofp=fz!=='norm'?giu3((dec(R[conF('po'+n,fz)])||0)-(dec(R['po'+n])||0)):0,co=conO(x),of=L.length&&!co?ofp:0,d2=due||L.length,H=d2?['','Progetto','SX','DX']:['','Progetto','Costruito'],[qs,qg,qp]=n==='aer'?['aer']:chiavi(n);
-    const riga=(l,q,a,b,m='abs',h,so=0)=>{const pr=R[K(q)],at=so&&dec(pr)!==null?String(giu3(Math.abs(dec(pr))+so)):pr;return `<tr><td>${h||l+' (mm)'}</td><td>${prog(m==='seg'?segno(pr):pr,' mm')}${at!==pr?`<span class="orig">con offset: ${fmt(+at)}</span>`:''}</td>${d2?cella(k,a,K(q+'S'),a===null||a===undefined?pr:at,te,m,tit+' '+l+' sinistra')+cella(k,b,K(q+'D'),b===null||b===undefined?pr:at,te,m,tit+' '+l+' destra'):cella(k,null,K(q+'S'),pr,te,m,tit+' '+l)}</tr>`};
+    const z=haSegno(n)?1:0,riga=(l,q,a,b,m='abs',h,so=0,s=0)=>{const pr=s?nudo(R[K(q)]):R[K(q)],at=so&&dec(pr)!==null?String(giu3(Math.abs(dec(pr))+so)):pr;return `<tr><td>${h||l+' (mm)'}</td><td>${prog(m==='seg'?segno(pr):conS(pr,s),' mm')}${at!==pr?`<span class="orig">con offset: ${misS(+at,s)}</span>`:''}</td>${d2?cella(k,a,K(q+'S'),a===null||a===undefined?pr:at,te,m,tit+' '+l+' sinistra',s)+cella(k,b,K(q+'D'),b===null||b===undefined?pr:at,te,m,tit+' '+l+' destra',s):cella(k,null,K(q+'S'),pr,te,m,tit+' '+l,s)}</tr>`};
     const lato=(l,q,c,h)=>`<tr><td>${h}</td><td>${prog(R[K(q)],' mm')}</td>${cella(k,null,K(c),R[K(q)],te,'abs',tit+' '+l)}</tr>`;
-    const rows=n==='aer'?[riga('Apertura',qs)]:n===3&&!L.length?[lato('A sinistra',qs,'su3S',FR('←','A sinistra')),lato('A destra',qg,'su3D',FR('→','A destra'))]:[riga('Su',qs,su(x,'S'),su(x,'D'),'abs',FR('↑','Su'),of),riga('Giù',qg,giu(x,'S'),giu(x,'D'),'abs',FR('↓','Giù'),-of)];
+    const rows=n==='aer'?[riga('Apertura',qs)]:n===3&&!L.length?[lato('A sinistra',qs,'su3S',FR('←','A sinistra')),lato('A destra',qg,'su3D',FR('→','A destra'))]:[riga('Su',qs,su(x,'S'),su(x,'D'),'abs',FR(z&&inMano?'↑ +':'↑','Su'),of,z),riga('Giù',qg,giu(x,'S'),giu(x,'D'),'abs',FR(z&&inMano?'↓ −':'↓','Giù'),-of,-z)];
     if(qp&&co)rows.unshift(`<tr><td>Offset ± (mm)</td><td>${prog(segno(R[K(qp)]),' mm')}${dec(R[qp])?`<span class="orig">rispetto a Normale: ${fmt(ofp)}</span>`:''}</td>${cella(k,x.ofS,K(qp+'S'),R[K(qp)]?String(ofp):'',te,'seg',tit+' offset sinistra')}${cella(k,x.ofD,K(qp+'D'),R[K(qp)]?String(ofp):'',te,'seg',tit+' offset destra')}</tr>`);
     else if(qp)rows.unshift(L.length&&!inMano&&!k.manuale.cos[K(qp+'S')]&&!k.manuale.cos[K(qp+'D')]?`<tr><td>Offset ± (mm)</td><td>${prog(segno(R[K(qp)]),' mm')}</td><td colspan="2"><span class="muted">${fz==='norm'?'zero della misura':'già dentro le corse'}</span></td></tr>`:riga('Offset',qp,null,null,'seg','Offset ± (mm)'));
     /* su e giù scambiati: se letti al contrario tornano molto meglio, lo si dice */
-    const S0=dec(R[K(qs)]),G0=qg?dec(R[K(qg)]):null,sg0=L.length&&n!=='aer'&&S0!==null&&G0!==null&&x.suS!==null&&x.giuS!==null?[[S0+of,G0-of],[su(x,'S'),giu(x,'S')]]:null,er=(a,b)=>Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1]),
+    const S0=dec(nudo(R[K(qs)])),G0=qg?dec(nudo(R[K(qg)])):null,sg0=L.length&&n!=='aer'&&S0!==null&&G0!==null&&x.suS!==null&&x.giuS!==null?[[S0+of,G0-of],[su(x,'S'),giu(x,'S')]]:null,er=(a,b)=>Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1]),
       scam=sg0&&er(sg0[0],sg0[1])>4*te&&er(sg0[0],[sg0[1][1],sg0[1][0]])<er(sg0[0],sg0[1])*.5?'<div class="warn">Su e giù sembrano scambiati. Controlla il verso in RZ Angle: alzando la superficie il numero deve essere positivo. Se è così, tocca «Scambia ↑ e ↓».</div>':'';if(n!=='aer')[['dr','D/R (%)',0],['ex','Expo (%)',1]].forEach(([q,l,e])=>{const c=q+n,pr=R[K(c)],x=drRadio(k,n,fz,e);if(!x){if(!j0||pr||k.manuale.cos[K(c)])rows.push(`<tr><td>${l}</td><td>${prog(pr,'%')}</td>${cella(k,null,K(c),pr,null,'pct',tit+' '+l).replace('<td>',`<td colspan="${H.length-2}">`)}</tr>`);return}
       const ok=x.L.map(y=>diffe(y,pr,null,'pct')),s=ok.find(y=>y[0]==='ok')||ok[0];rows.push(`<tr><td>${l}</td><td>${prog(pr,'%')}</td><td colspan="${H.length-2}"><b>${esc(x.L.join(' · '))}%</b> <span class="muted">dalla radio${x.sw&&x.L.length>1?', con '+esc(x.sw):''}</span><span class="df ${s[0]}">${s[1]}</span></td></tr>`)});
-    const u=R[K(qs)],w=qg&&R[K(qg)],[f1,f2]=n===3?['←','→']:['↑','↓'];return ac('esc:'+n,tit,u||w?`${f1} ${u||'–'}${qg?` · ${f2} ${w||'–'}`:''} mm`:'','c',cfTab(H,rows)+scam+sotto(L)+manBtn('esc:'+n))};
+    const u=R[K(qs)],w=qg&&R[K(qg)],[f1,f2]=n===3?['←','→']:['↑','↓'];return ac('esc:'+n,tit,u||w?`${f1} ${conS(u,z)||'–'}${qg?` · ${f2} ${conS(w,-z)||'–'}`:''} mm`:'','c',cfTab(H,rows)+scam+sotto(L)+manBtn('esc:'+n))};
   /* miscelazioni: i mm si scrivono a mano, accanto c'è la percentuale della radio */
   const Tm=tipo(k),mixBl=m=>{inMano=MAN.has('mix:'+m[0]);const d2=m[5]===1?Tm.fla!=='1':m[5]===0&&Tm.ali!=='1',x=mixRadio(k,m,fz),u=m[4].map(v=>R[K(v[0])]);
     return ac('mix:'+m[0],m[1],[u.some(Boolean)?m[4].map((v,i)=>v[1]+' '+(u[i]||'–')).join(' · ')+' mm':'',x?x.t:''].filter(Boolean).join(' · '),'m',cfTab(d2?['','Progetto','SX','DX']:['','Progetto','Costruito'],m[4].map(([q,f,w],i)=>`<tr><td><span class="u" aria-hidden="true">${f}</span> (mm)${w?`<span class="orig qd">${w}</span>`:''}</td><td>${prog(u[i],' mm')}</td>${(d2?[['S',' sinistra'],['D',' destra']]:[['S','']]).map(([z,l])=>cella(k,null,K(q+z),u[i],te,'abs',m[1]+' '+f+l)).join('')}</tr>`))+manBtn('mix:'+m[0]))};
@@ -1028,7 +1032,7 @@ document.addEventListener('change',e=>{const t=e.target;
   const h={f_foto:f=>setFoto(f[0]),f_fotop:f=>setFoto(f[0],1),f_doc:f=>setDoc(f[0]),f_jeti:f=>readJeti(f),f_bak:f=>restore(f[0])}[t.id];
   if(h&&t.files.length){const f=[...t.files];t.value='';h(f)}});
 document.addEventListener('input',e=>{const {p,x,s1}=e.target.dataset;
-  if(cur&&(p||x||s1)){const c=card(),M=c.manuale,v=e.target.value.trim(),put=(o,k)=>{if(v)o[k]=v;else delete o[k]};let g='ele';
+  if(cur&&(p||x||s1)){const c=card(),M=c.manuale,v=CORSA.test(p||'')?nudo(e.target.value):e.target.value.trim(),put=(o,k)=>{if(v)o[k]=v;else delete o[k]};let g='ele';
     if(p){const q=p.split('.');g=q[0];put(M[g],q[1])}else if(x){const q=x.split('.');g=q[0];M.righe[g][+q[1]].v=v}else put(M.servi,s1);
     touch(c);const s=document.querySelector('#app .sum'),d=p&&$('df_'+p.split('.')[1]);if(d&&g==='cos'){const [a,b]=diffe(d.dataset.m==='pct'?v:dec(v),d.dataset.r,dec(d.dataset.tol),d.dataset.m);d.className='df '+a;d.textContent=b}stati();if(s&&g!=='cos')s.textContent=contati(c,g);if(p==='gen.link')$('sito').innerHTML=sito(c)}
   if(e.target.id==='testo'&&cur){const c=card();c.manuale.testo=e.target.value;touch(c)}});
@@ -1039,7 +1043,9 @@ document.addEventListener('keydown',e=>{const x=e.target;if(e.key!=='Enter'||e.i
   if(x.closest('dialog')){const b=document.querySelector('#dlg .act.pri');if(b)b.click();return}
   const L=[...document.querySelectorAll('#app input[type=text]')],y=L[L.indexOf(x)+(e.shiftKey?-1:1)];if(y){vai(y);y.select()}});
 /* offset positivi: aggiunge il + quando si esce dalla casella */
-document.addEventListener('focusout',e=>{const p=e.target.dataset&&e.target.dataset.p;if(p&&/^(rif|cos)\.(po|be)/.test(p))e.target.value=segno(e.target.value.trim())});
+document.addEventListener('focusout',e=>{const p=e.target.dataset&&e.target.dataset.p;if(p&&/^(rif|cos)\.(po|be)/.test(p))e.target.value=segno(e.target.value.trim());
+  /* corse: il segno è già scritto sopra la casella */
+  if(p&&CORSA.test(p)){const v=e.target.value.trim(),x=nudo(v),su=/\.su/.test(p);if(v!==x){e.target.value=x;if(dec(x)&&/^[-−]/.test(v)===su)toast(su?'In su il segno è sempre +.':'In giù il segno è sempre −.')}}});
 /* PC: chiudendo la scheda del browser con modifiche da salvare, chiede conferma */
 addEventListener('beforeunload',e=>{if(B&&!viaGoogle){e.preventDefault();e.returnValue=''}});
 addEventListener('popstate',()=>{if($('dlg').open)$('dlg').close();if(!B)return route();
