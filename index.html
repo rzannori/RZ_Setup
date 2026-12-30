@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-uUCDXVYdBuFRcC0t/pC07rtGWRxanbY+q5VEFyfgQHw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://www.googleapis.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-nDeUcpYQH18Xk+OYIYpyfxRKSM5R0XqWOD9BzNNKJUs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://www.googleapis.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>RZ Setup</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -76,7 +76,7 @@ dialog h2{font-size:19px;color:var(--ink)}
 #msg{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 108px);transform:translateX(-50%);width:max-content;max-width:90vw;background:#0c1e30;color:#fff;border:1px solid #47617c;border-radius:12px;padding:12px 16px;z-index:40}
 #msg:empty{display:none}
 /* testata */
-header .crumb{margin-left:auto;font-size:12px;letter-spacing:.16em;color:#9fc0e6;white-space:nowrap}header button{width:100%}header img{height:30px;width:auto}
+header .crumb{margin-left:auto;font-size:12px;letter-spacing:.16em;color:#9fc0e6;white-space:nowrap}header{display:flex;align-items:center;gap:12px}header button{flex:1;min-width:0}header .ind{flex:none;text-transform:none;letter-spacing:0;font-size:16px;padding:0 12px;border:1px solid #ffffff4d;border-radius:12px}header img{height:30px;width:auto}header button>span{white-space:nowrap}@media(max-width:480px){header .crumb{display:none}}
 .hero{border-left:4px solid var(--hd)}
 /* sezioni: una alla volta */
 .chips{display:flex;flex-wrap:wrap;gap:10px 8px;margin:0 0 18px}
@@ -107,7 +107,7 @@ button.ren{display:flex;align-items:flex-end;gap:6px;width:100%;min-height:38px;
 .hero.p{display:flex;align-items:center;gap:14px}.hero.p>div{min-width:0}.mini{flex:none;width:72px;height:54px;padding:0;border:0;border-radius:10px;overflow:hidden;background:none}.mini img{display:block;width:100%;height:100%;object-fit:cover}
 .doc{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)}.doc .lnk,.doc>span{flex:1;min-width:0;overflow-wrap:anywhere}
 /* Salva / Annulla: prende il posto della testata, solo con modifiche da salvare, così non copre e non sposta nulla */
-.salva{position:fixed;left:0;right:0;top:0;z-index:21;display:flex;align-items:center;justify-content:center;gap:10px;padding:calc(env(safe-area-inset-top) + 6px) 14px 6px;background:#0c1e30;border-bottom:2px solid #ffb347;color:#fff}
+.salva{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 56px);z-index:21;display:flex;align-items:center;justify-content:center;gap:10px;padding:6px 14px;background:#0c1e30;border-bottom:2px solid #ffb347;color:#fff}
 .salva[hidden]{display:none}.salva p{flex:1;max-width:460px;margin:0;font-size:14px;font-weight:700;line-height:1.2}.salva button.act{width:auto;min-height:44px;margin:0;padding:8px 16px 8px 30px}
 input,textarea,select{scroll-margin:80px 20px 130px 100px}
 .tutto{display:block;margin:0 0 0 auto;color:var(--hd)}
@@ -174,7 +174,7 @@ table.cf input{max-width:170px}#testo{min-height:50vh}section>.act{max-width:340
 </style>
 </head>
 <body>
-<header><button data-a="home" aria-label="RZ Setup, vai alla pagina iniziale"><img src="icons/logo.webp" alt=""><span>RZ Setup</span><span class="crumb" id="bk"></span></button></header>
+<header><button class="ind" data-a="ind">‹ Indietro</button><button data-a="home" aria-label="RZ Setup, vai alla pagina iniziale"><img src="icons/logo.webp" alt=""><span>RZ Setup</span><span class="crumb" id="bk"></span></button></header>
 <main id="app"></main>
 <nav class="rail" id="rail" aria-label="Sezioni"></nav>
 <div class="salva" id="salva" role="region" aria-label="Modifiche da salvare" hidden><p>Modifiche da salvare</p><button class="act" data-a="annulla">Annulla</button><button class="act pri" data-a="salva">Salva</button></div>
@@ -191,7 +191,7 @@ table.cf input{max-width:170px}#testo{min-height:50vh}section>.act{max-width:340
 const THEMES={blue:'Blu',light:'Chiaro',dark:'Scuro'};
 let theme='blue';try{const v=localStorage.getItem('rzSetupAspetto');if(THEMES[v])theme=v}catch(e){}
 document.documentElement.dataset.theme=theme;
-const VER='3.8';
+const VER='3.9';
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -530,7 +530,7 @@ const rail=al=>{$('rail').innerHTML=`<button data-a="home">${ico('home','kn','#2
 const logo=k=>`<img src="icons/app-${k}.webp" alt="" width="36" height="36">`;
 function fonti(){const N=[['#2be06a','Ballast Archive','modelli','ballast'],['#58b4ff','RZ Hub','peso e baricentro','','setup'],['#ffb347','RZ Angle','escursioni','angle'],['#b78bff','Radio Jeti','file .jsn','','radio'],['#35d6e6','Flight Dashboard','voli','volo']];
   return `<div class="dia"><nav class="fon" aria-label="Da dove arrivano i dati">${N.map(([c,n,d,k,i])=>{const h=(k?logo(k):`<span class="fi"><svg viewBox="0 0 24 24" aria-hidden="true">${ICO[i]}</svg></span>`)+`<span class="ft"><b>${n}</b><small>${d}</small></span>`,s=`class="nd" style="--c:${c}"`;
-    return k?`<a ${s} href="${APP[k][1]}" target="_blank" rel="noopener">${h}</a>`:i==='radio'?`<button ${s} data-a="pickjeti">${h}</button>`:`<div ${s}>${h}</div>`}).join('')}</nav>
+    return k?`<a ${s} ${appHref(k)}>${h}</a>`:i==='radio'?`<button ${s} data-a="pickjeti">${h}</button>`:`<div ${s}>${h}</div>`}).join('')}</nav>
   <svg class="fil" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${N.map(([c],i)=>{const d=`M0 ${10+i*20}C55 ${10+i*20} 45 74 100 74`;return `<path d="${d}" stroke="${c}"/><path class="pt" style="animation-delay:-${i*.7}s" d="${d}" stroke="${c}"/>`}).join('')}</svg>
   <div class="cen"><img class="wpil" src="icons/pilot.png" alt=""><button class="rzd" data-a="imp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h6l2 2h10v11H3z"/></svg><b>RZ Dati</b><small>Google Drive</small></button><i class="esce" aria-hidden="true"></i></div></div>`}
 function home(){cur=null;document.body.className='wel';document.title='RZ Setup';rail();
@@ -632,8 +632,11 @@ const tuttoTx=()=>{const b=document.querySelector('.tutto');if(b)b.textContent=[
 document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('ac')&&d.isConnected){AP[d.dataset.ac]=d.open;tuttoTx()}},true);
 /* porta il cursore su una casella, aprendo l’elenco che la contiene */
 const vai=x=>{for(let d=x.closest('details');d;d=d.parentElement.closest('details'))d.open=true;x.focus()};
-const APP={ballast:['Ballast Archive','https://rzannori.github.io/RZBallastArchive/'],angle:['RZ Angle','https://rzannori.github.io/RZ_Angle/'],volo:['Flight Dashboard','https://rzannori.github.io/rz-flight-dashboard/']};
-const appLink=k=>`<a class="lnk app" href="${APP[k][1]}" target="_blank" rel="noopener"><img src="icons/app-${k}.webp" alt="" width="44" height="44">Apri ${APP[k][0]}</a>`;
+const APP={ballast:['Ballast Archive','https://rzannori.github.io/RZBallastArchive/'],angle:['RZ Angle','https://rzannori.github.io/RZ_Setup/angle/'],volo:['Flight Dashboard','https://rzannori.github.io/rz-flight-dashboard/']};
+/* sull'iPhone il Bluetooth c'è solo in Bluefy: RZ Angle si apre direttamente lì */
+const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const inBf=k=>k==='angle'&&IOS&&!navigator.bluetooth,appHref=k=>inBf(k)?`href="bluefy://open?url=${encodeURIComponent(APP[k][1])}" data-a="bluefy"`:`href="${APP[k][1]}" target="_blank" rel="noopener"`;
+const appLink=k=>`<a class="lnk app" ${appHref(k)}><img src="icons/app-${k}.webp" alt="" width="44" height="44">Apri ${APP[k][0]}${inBf(k)?' in Bluefy':''}</a>${inBf(k)?'<button class="x" data-a="copiabf">Copia l’indirizzo</button>':''}`;
 const imp='<button class="act pri" data-a="pickjeti">Importa file</button>';
 const fields=(g,F,v,two,extra)=>`<div${two?' class="grid"':''}>${F.map(([k,l])=>`<div><label class="f" for="${g}_${k}">${esc(l)}</label><input type="text" id="${g}_${k}" data-p="${g}.${k}" maxlength="300"${g==='rif'&&!/^(be|po|dr|ex)/.test(k)?' inputmode="decimal"':''} value="${esc(g==='rif'&&/^(be|po)/.test(k)?segno(v[k]):v[k]||'')}"></div>`).join('')}${extra||''}</div>`;
 /* righe aggiunte dall’utente: come le altre voci; toccando il nome si cambia o si toglie */
@@ -745,7 +748,13 @@ const KU='rzSetupUltimo';
 const ricorda=id=>{try{localStorage.setItem(KU,id)}catch(e){}};
 const ultimo=()=>{let i='';try{i=localStorage.getItem(KU)||''}catch(e){}const v=DB.via[i];if(!DB.cards[i]&&v&&v.a)i=v.a;return DB.cards[i]?i:''};
 const refresh=()=>{const y=scrollY;cur?page(cur):$('tema')?setupPage():route();scrollTo(0,y)};
-function go(id,push){if(push!==false)try{history.pushState(null,'',id?'?m='+encodeURIComponent(id):location.pathname)}catch(e){}
+/* Indietro: la sezione vista prima, poi la pagina iniziale */
+let PREV=[];
+function indietro(){const p=PREV.pop();if(!cur||!p)return go(null);[tab,sub]=p;page(cur);scrollTo(0,0)}
+/* se Bluefy non parte la pagina resta in vista: si propone di copiare l'indirizzo */
+function apriBf(){const t=Date.now();setTimeout(()=>{if(document.visibilityState==='visible'&&Date.now()-t<4000&&!$('dlg').open)dlg(`<h2>Bluefy non si è aperta?</h2><p>Se non compare, copia l’indirizzo e incollalo in Bluefy, poi salvalo nei suoi preferiti. Se non ce l’hai, installa l’app gratuita «Bluefy – Web BLE Browser» dall’App Store.</p><button class="act pri" data-a="copiabf" data-m="1">Copia l’indirizzo</button><button class="act" data-a="close">Chiudi</button>`)},2500)}
+async function copiaBf(){try{await navigator.clipboard.writeText(APP.angle[1]);toast('Indirizzo copiato: incollalo in Bluefy.')}catch(e){dlg(`<h2>Indirizzo di RZ Angle</h2><p>Tienilo premuto per copiarlo:</p><p style="user-select:all;-webkit-user-select:all;overflow-wrap:anywhere">${APP.angle[1]}</p><button class="act" data-a="close">Chiudi</button>`)}}
+function go(id,push){PREV=[];if(push!==false)try{history.pushState(null,'',id?'?m='+encodeURIComponent(id):location.pathname)}catch(e){}
   id?page(id):home();scrollTo(0,0)}
 function route(){const q=new URLSearchParams(location.search),m=q.get('m');m?page(m):q.get('p')==='setup'?setupPage():home()}
 function goSetup(){try{history.pushState(null,'','?p=setup')}catch(e){}setupPage();scrollTo(0,0)}
@@ -1005,17 +1014,17 @@ addEventListener('online',gdSoon);document.addEventListener('visibilitychange',(
 
 /* ================= 8. Eventi ================= */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const D=b.dataset;if(D.m)$('dlg').close();
-  if(B&&/^(home|tab|sub|imp|agg|abbina|pickjeti|pickbak|backup|azioni|vaigen)$/.test(D.a)){if(b.getAttribute('aria-current')==='true')return;return chiedi(()=>azione(D))}
+  if(B&&/^(home|ind|tab|sub|imp|agg|abbina|pickjeti|pickbak|backup|azioni|vaigen)$/.test(D.a)){if(b.getAttribute('aria-current')==='true')return;return chiedi(()=>azione(D))}
   azione(D)});
 function azione(D){
-  ({home:()=>go(null),tab:()=>{tab=D.v;page(cur);scrollTo(0,0)},sub:()=>{sub[tab]=D.v;page(cur);scrollTo(0,0)},imp:goSetup,pickjeti:()=>{perChi='';$('f_jeti').click()},agg:()=>{perChi=cur;$('f_jeti').click()},mano:()=>{const q=D.v;MAN.has(q)?MAN.delete(q):MAN.add(q);if(/:/.test(q))AP[q]=true;refresh();const b=document.querySelector(`[data-a=mano][data-v="${q}"]`),x=b&&b.parentElement.querySelector('input[type=text]');if(MAN.has(q)&&x)x.focus();else if(b)b.focus()},pickbak:()=>$('f_bak').click(),backup,
+  ({home:()=>go(null),ind:indietro,bluefy:apriBf,copiabf:copiaBf,tab:()=>{PREV.push([tab,{...sub}]);tab=D.v;page(cur);scrollTo(0,0)},sub:()=>{PREV.push([tab,{...sub}]);sub[tab]=D.v;page(cur);scrollTo(0,0)},imp:goSetup,pickjeti:()=>{perChi='';$('f_jeti').click()},agg:()=>{perChi=cur;$('f_jeti').click()},mano:()=>{const q=D.v;MAN.has(q)?MAN.delete(q):MAN.add(q);if(/:/.test(q))AP[q]=true;refresh();const b=document.querySelector(`[data-a=mano][data-v="${q}"]`),x=b&&b.parentElement.querySelector('input[type=text]');if(MAN.has(q)&&x)x.focus();else if(b)b.focus()},pickbak:()=>$('f_bak').click(),backup,
     edit:()=>{const r=(DB.cards[cur].jeti?sections(DB.cards[cur].jeti):[]).flatMap(s=>s.rows).find(x=>x.k===D.k);edit(D.k,D.ctl,r?r.label:D.k)},
     salva:()=>{registra();if(!B)MAN.clear();refresh()},annulla:()=>{butta();MAN.clear();refresh();toast('Modifiche annullate.')},psalva:()=>{$('dlg').close();registra();poi()},pno:()=>{$('dlg').close();butta();poi()},precupera:()=>{$('dlg').close();poi()},pbutta:()=>{$('dlg').close();butta()},
     tiporadio:()=>{const c=card();c.manuale.tipo={};touch(c);refresh()},
     saveedit:()=>saveEdit(D.k,D.ctl),close:()=>$('dlg').close(),doimport:doImport,link:linkDlg,dolink:doLink,newcard:()=>newDlg(),alias:aliasDlg,scambia:()=>{const c=card(),x=c.misure.esc.find(y=>y.uid===D.u);if(!x)return;if(x.inv)delete x.inv;else x.inv=true;touch(c);refresh()},excl:()=>{const c=card(),x=c.misure[D.g].find(y=>y.uid===D.u);if(!x)return;if(x.no)delete x.no;else x.no=true;touch(c);refresh()},delalias:()=>{const c=DB.cards[cur];c.alias.splice(+D.i,1);touch(c);$('dlg').close();refresh()},docreate:doCreate,rename:()=>newDlg(1),dorename:doRename,pickfoto:()=>$('f_foto').click(),delfoto:()=>{const c=card();c.foto='';sub.modello='gen';touch(c);refresh()},
     fase:()=>{faseOn=D.v;refresh()},fasi:fasiDlg,dofasi:doFasi,fasiradio:()=>{const c=card();c.manuale.fasi={};touch(c);$('dlg').close();refresh()},pickfotop:()=>$('f_fotop').click(),delfotop:()=>{const c=card();delete c.fotop;touch(c);refresh()},
     tutto:()=>{const L=[...document.querySelectorAll('#app .ac')],o=L.some(d=>!d.open);L.forEach(d=>{d.open=o;AP[d.dataset.ac]=o});tuttoTx()},lato:()=>{latoOn=D.v;refresh()},ctl:()=>{ctlOn=+D.v;refresh();const x=document.querySelector(`[data-a=ctl][data-v="${D.v}"]`);if(x)x.focus({preventScroll:true});$('det').scrollIntoView({block:'nearest'})},
-    azioni,apri:()=>{const i=ultimo();if(i){tab='modello';sub.modello='gen';go(i)}},vaigen:()=>{tab='modello';sub.modello='gen';page(cur);scrollTo(0,0)},fotodlg:()=>fotoDlg(D.v),doc:()=>docDlg(D.i),dodoc:()=>doDoc(D.i),pickdoc:pickDoc,deldoc:()=>{const c=card();c.manuale.doc.splice(+D.i,1);touch(c);$('dlg').close();refresh()},
+    azioni,apri:()=>{const i=ultimo();if(i){tab='modello';sub.modello='gen';go(i)}},vaigen:()=>{PREV.push([tab,{...sub}]);tab='modello';sub.modello='gen';page(cur);scrollTo(0,0)},fotodlg:()=>fotoDlg(D.v),doc:()=>docDlg(D.i),dodoc:()=>doDoc(D.i),pickdoc:pickDoc,deldoc:()=>{const c=card();c.manuale.doc.splice(+D.i,1);touch(c);$('dlg').close();refresh()},
     riga:()=>rigaDlg(D.g,D.i),doriga:()=>doRiga(D.g,D.i),delriga:()=>{const c=card();c.manuale.righe[D.g].splice(+D.i,1);touch(c);$('dlg').close();refresh()},
     copia:()=>{const C=D.c.split(','),c=card(),S=c.manuale.servi,v=S[C[0]];if(!v)return toast('Scrivi prima il servo nella prima riga.');C.forEach(x=>{if(!S[x])S[x]=v});touch(c);refresh()},
     azz:()=>{const n=card().misure.esc.filter(daAngle).length;dlg(`<h2>Azzerare le misure di RZ Angle?</h2><p>«${esc(cardName(card()))}»: ${n===1?'si toglie 1 misura':'si tolgono '+n+' misure'} di escursioni e butterfly, anche dagli altri dispositivi. I valori di progetto e quelli scritti a mano restano.</p><button class="act danger" data-a="doazz">Azzera</button><button class="act" data-a="close">Annulla</button>`)},

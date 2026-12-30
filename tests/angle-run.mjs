@@ -34,7 +34,8 @@ const shot = async n => { if (SHOTS) await p.screenshot({ path: path.join(SHOTS,
 const until = async (fn, arg, ms = 9000) => { try { await p.waitForFunction(fn, arg, { timeout: ms }); return true; } catch (e) { return false; } };
 const scr = () => p.evaluate(() => window.RZA.V && window.RZA.V[0]);
 const surf = async d => { await p.evaluate(d => { window.RZA.fake.surf = d; }, d); await p.waitForTimeout(1500); };   // il filtro della XIAO si assesta
-const goHome = async () => { for (let i = 0; i < 6 && !(await p.isVisible("#vHome")); i++) { await p.click("#back"); await p.waitForTimeout(500); } };
+const esci = async () => { await p.waitForTimeout(150); if (await p.evaluate(() => document.getElementById("msgM").classList.contains("on") && /non salvata/.test(document.getElementById("msgT").textContent))) await p.click("#msgOk"); };   // V5.4: conferma con corse non salvate
+const goHome = async () => { for (let i = 0; i < 6 && !(await p.isVisible("#vHome")); i++) { await p.click("#back"); await esci(); await p.waitForTimeout(500); } };
 
 console.log("Protocollo");
 await p.goto(url); await p.evaluate(() => localStorage.clear()); await p.reload(); await p.waitForTimeout(300);
@@ -271,7 +272,7 @@ await p.click("#bA");
 ok(await until(() => window.RZA.view === "res"), "Risultato");
 await p.waitForTimeout(1300);
 ok((await p.getAttribute("#rXf", "class")) === "ok" && !(await p.isVisible("#redM")), "Max corretto, min com'era: tutto verde");
-await p.click("#rMenu"); await until(() => window.RZA.V[0] === 1);
+await p.click("#rMenu"); await esci(); await until(() => window.RZA.V[0] === 1);
 await p.evaluate(() => { window.RZA.fake.auto = false; window.RZA.fake.stick = 0; });
 await goHome(); await p.click("#hSetup"); await p.click(".acc-h[data-acc=dual]");
 ok(/collegata · batteria 72%/.test(await text("#dualSt")) && await p.inputValue("#pNcor") === "3" && await p.inputValue("#pAtol") === "0.30", "Set up: stato della DX, corse 3, tolleranza 0,30");
@@ -280,7 +281,7 @@ ok((await p.getAttribute("#dRegP", "class")).includes("pri"), "Set up: registraz
 await p.click("#dRegA");
 ok(await until(() => window.RZA.V[32] === 1), "Set up: registrazione automatica scelta (setp;dauto;1)");
 await p.click("#rail .tab[data-v=meas]"); await p.waitForTimeout(300);
-if (await p.evaluate(() => window.RZA.view) === "res") await p.click("#rMenu"); else if (await scr() !== 1) await p.click("#back");
+if (await p.evaluate(() => window.RZA.view) === "res") { await p.click("#rMenu"); await esci(); } else if (await scr() !== 1) await p.click("#back");
 ok(await until(() => window.RZA.V[0] === 1 && window.RZA.view === "meas"), "di nuovo il menu della XIAO");
 await scegli(2, "e"); await until(() => window.RZA.pop === "dirok"); await p.click("#popA");
 await p.click("#dAuto");

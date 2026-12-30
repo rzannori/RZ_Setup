@@ -1,5 +1,10 @@
 # Storia delle modifiche
 
+## V3.9 (30/12/2026)
+- «‹ Indietro» in alto in ogni pagina: torna alla sezione vista prima, poi alla pagina iniziale. La barra «Modifiche da salvare» sta sotto e non lo copre più.
+- RZ Angle si apre nella copia di prova; sull'iPhone direttamente in Bluefy (l'unico browser con il Bluetooth), con «Copia l'indirizzo» di riserva.
+- `angle/` V5.4 PROVA: Indietro e Menu in ogni pagina e finestra. Indietro annulla l'ultima registrazione o torna al passo prima, anche con la freccia del browser; prima di perdere corse non salvate si chiede conferma. «Apri in Bluefy» e «Torna a RZ Setup». I messaggi si vedono anche nella schermata iniziale (restavano dietro).
+
 ## V3.8 (29/12/2026)
 - Corse con il segno fisso: + in su e − in giù, in Progetto, Set Up e RZ Angle (`angle/` V5.3 PROVA). Non per direzionale e butterfly. Nei dati il numero resta senza segno.
 - Misure con un decimale solo a schermo, nelle due app; nei file restano i centesimi.
