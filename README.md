@@ -22,8 +22,8 @@ RZ Ballast Archive non è necessario: serve solo ai modelli con zavorra. Se il n
 - Fase 3: misure lette da sole (fatta, V3.5); restano i voli.
 - Da fare: link ai log dei voli. Per ogni modello l'elenco dei suoi voli («RZ Dati/voli»), con il collegamento che li apre in Flight Dashboard.
 
-## Copia di prova di RZ Angle (`angle/`)
-RZ Angle V5.5 PROVA: Escursioni con 2 sensori, Goniometro con quelli accesi. Modello e superficie si scelgono prima, lo zero si fa una volta in Normale, poi in ogni fase si registrano offset e corse; prima di salvare si vede il confronto e si può correggere. Nel file `max_*` e `min_*` sono sempre contati dallo zero di Normale; `offset_sx_mm` e `offset_dx_mm` (colonne aggiunte dalla V5.1, vuote in Normale) si tolgono per avere le corse. Un file della V5.0 riceve le due colonne al primo invio. È separata da quella in uso (`RZ_Angle`): chiavi `angp_*`, cache `rz-angle-prova-*`, file `misure/escursioni_fasi.csv`. Il ritorno da Google passa dall'indirizzo di RZ Setup, che la riconosce da `state=angle.…`. Il firmware della XIAO non cambia. Prove: `tests/angle.spec.js` e `node tests/angle-run.mjs`. Dopo una modifica aggiornare l'hash della CSP di `angle/index.html`.
+## RZ Angle
+Dalla V5.5 è una sola, nel suo repository `RZ_Angle` (https://rzannori.github.io/RZ_Angle/). La cartella `angle/`, dove stava la copia di prova, rimanda lì. Nel file `escursioni_fasi.csv` `max_*` e `min_*` sono sempre contati dallo zero di Normale; `offset_sx_mm` e `offset_dx_mm` (vuote in Normale) si tolgono per avere le corse. Le prove insieme a RZ Setup sono in `tests/angle.spec.js`: serve la cartella `RZ_Angle` accanto a questa (o la variabile `RZ_ANGLE`).
 
 ## Più avanti
 - RZ Hub: alzare il limite di 12 modelli (prima va controllata la memoria) e lista a scorrere per sceglierli.

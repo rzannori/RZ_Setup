@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-nDeUcpYQH18Xk+OYIYpyfxRKSM5R0XqWOD9BzNNKJUs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://www.googleapis.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-kaFUl2bJYVe753shCk8TBeNAo31WkFS/cPywWlMTGk4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://www.googleapis.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>RZ Setup</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -191,7 +191,7 @@ table.cf input{max-width:170px}#testo{min-height:50vh}section>.act{max-width:340
 const THEMES={blue:'Blu',light:'Chiaro',dark:'Scuro'};
 let theme='blue';try{const v=localStorage.getItem('rzSetupAspetto');if(THEMES[v])theme=v}catch(e){}
 document.documentElement.dataset.theme=theme;
-const VER='3.9';
+const VER='4.0';
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -632,7 +632,7 @@ const tuttoTx=()=>{const b=document.querySelector('.tutto');if(b)b.textContent=[
 document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('ac')&&d.isConnected){AP[d.dataset.ac]=d.open;tuttoTx()}},true);
 /* porta il cursore su una casella, aprendo l’elenco che la contiene */
 const vai=x=>{for(let d=x.closest('details');d;d=d.parentElement.closest('details'))d.open=true;x.focus()};
-const APP={ballast:['Ballast Archive','https://rzannori.github.io/RZBallastArchive/'],angle:['RZ Angle','https://rzannori.github.io/RZ_Setup/angle/'],volo:['Flight Dashboard','https://rzannori.github.io/rz-flight-dashboard/']};
+const APP={ballast:['Ballast Archive','https://rzannori.github.io/RZBallastArchive/'],angle:['RZ Angle','https://rzannori.github.io/RZ_Angle/'],volo:['Flight Dashboard','https://rzannori.github.io/rz-flight-dashboard/']};
 /* sull'iPhone il Bluetooth c'è solo in Bluefy: RZ Angle si apre direttamente lì */
 const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const inBf=k=>k==='angle'&&IOS&&!navigator.bluetooth,appHref=k=>inBf(k)?`href="bluefy://open?url=${encodeURIComponent(APP[k][1])}" data-a="bluefy"`:`href="${APP[k][1]}" target="_blank" rel="noopener"`;
@@ -907,7 +907,7 @@ const gdOk=()=>!!gd.tok&&gd.exp>Date.now()+60000;
 let viaGoogle=false;   // si esce per il collegamento: niente avviso del browser, la bozza resta
 function gdConnect(){viaGoogle=true;gd.state=newId()+newId();gd.q=location.search;gdSave();
   location.href='https://accounts.google.com/o/oauth2/v2/auth?'+new URLSearchParams({client_id:GD.cid,redirect_uri:location.origin+location.pathname.replace(/index\.html$/,''),response_type:'token',scope:GD.scope,include_granted_scopes:'true',state:gd.state})}
-function gdReturn(){const h=location.hash;if(!/(^|[#&])(access_token|error)=/.test(h))return;const p=new URLSearchParams(h.slice(1));if(/^angle\./.test(p.get('state')||''))return location.replace('angle/'+h);   // la copia di prova di RZ Angle usa questo stesso indirizzo di ritorno
+function gdReturn(){const h=location.hash;if(!/(^|[#&])(access_token|error)=/.test(h))return;const p=new URLSearchParams(h.slice(1));
   const ok=gd.state&&p.get('state')===gd.state,q=str(gd.q);delete gd.state;delete gd.q;
   history.replaceState(null,'',location.pathname+(ok&&q[0]==='?'?q:''));
   if(ok&&p.get('access_token')){gd.tok=p.get('access_token');gd.exp=Date.now()+(num(p.get('expires_in'))||3600)*1000;gd.on=1;gdBack=true}else gdMsg='Accesso a Google non riuscito.';gdSave()}

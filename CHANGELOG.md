@@ -1,5 +1,8 @@
 # Storia delle modifiche
 
+## V4.0 (31/12/2026)
+- RZ Angle V5.5 diventa definitiva e torna al suo indirizzo (`RZ_Angle`): i collegamenti aprono quella. La copia di prova in `angle/` non c'è più e il vecchio indirizzo rimanda alla nuova.
+
 ## RZ Angle V5.5 PROVA (31/12/2026)
 - `angle/`: in Escursioni il quadrante torna grande e in primo piano, con le due lancette (punte colorate) e le letture a destra. Pulsanti subito sotto, dati registrati in fondo. RZ Setup resta alla V3.9.
 
