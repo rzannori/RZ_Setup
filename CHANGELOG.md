@@ -1,5 +1,8 @@
 # Storia delle modifiche
 
+## RZ Angle V5.5 PROVA (31/12/2026)
+- `angle/`: in Escursioni il quadrante torna grande e in primo piano, con le due lancette (punte colorate) e le letture a destra. Pulsanti subito sotto, dati registrati in fondo. RZ Setup resta alla V3.9.
+
 ## V3.9 (30/12/2026)
 - «‹ Indietro» in alto in ogni pagina: torna alla sezione vista prima, poi alla pagina iniziale. La barra «Modifiche da salvare» sta sotto e non lo copre più.
 - RZ Angle si apre nella copia di prova; sull'iPhone direttamente in Bluefy (l'unico browser con il Bluetooth), con «Copia l'indirizzo» di riserva.

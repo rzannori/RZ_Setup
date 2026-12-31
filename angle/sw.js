@@ -5,7 +5,7 @@
            Icone e manifest: dalla copia salvata, aggiornata in sottofondo.
      V1.0  copia salvata con aggiornamento in sottofondo ("stale-while-revalidate").
    Cambiare CACHE a ogni versione per eliminare i file vecchi. */
-const CACHE = "rz-angle-prova-v5.4";
+const CACHE = "rz-angle-prova-v5.5";
 const SHELL = [
   "./",
   "./index.html",
